@@ -1,4 +1,4 @@
-package com.example.myapplication;
+package com.example.cheongon;
 
 import org.junit.Test;
 
