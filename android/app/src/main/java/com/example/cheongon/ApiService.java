@@ -1,5 +1,4 @@
-package com.example.cheongon; // 여기도 패키지명 맞추기
-
+package com.example.cheongon;
 import java.util.List;
 import java.util.Map;
 
