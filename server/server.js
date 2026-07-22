@@ -699,6 +699,141 @@ app.delete("/api/comment/:comment_id", (req, res) => {
 
 //챗봇
 // [학습 단계]
+
+function queryDatabase(sql, values = []) {
+  return new Promise((resolve, reject) => {
+    db.query(sql, values, (err, result) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+
+      resolve(result);
+    });
+  });
+}
+
+function extractPolicyKeywords(message) {
+  const normalizedMessage = message
+    .replace(/[?!.,~]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const keywordGroups = {
+    월세: ["월세", "임대료", "주거비", "월 임대료"],
+    전세: ["전세", "전세금", "전세자금"],
+    보증금: ["보증금", "임차보증금", "보증료"],
+    임대주택: [
+      "임대주택",
+      "공공임대",
+      "행복주택",
+      "매입임대",
+      "전세임대",
+      "싼 집",
+      "집 구해",
+    ],
+    이사비: ["이사비", "이사 비용", "중개보수", "복비"],
+    대출: ["대출", "저금리", "융자"],
+    청년주택: ["청년주택", "청년 주택"],
+  };
+
+  const keywords = [];
+
+  for (const [representativeKeyword, expressions] of Object.entries(
+    keywordGroups
+  )) {
+    const matched = expressions.some((expression) =>
+      normalizedMessage.includes(expression)
+    );
+
+    if (matched) {
+      keywords.push(representativeKeyword);
+      keywords.push(...expressions);
+    }
+  }
+
+  // 등록된 표현이 하나도 없으면 질문 전체를 검색어로 사용
+  if (keywords.length === 0) {
+    const excludedWords = [
+      "알려줘",
+      "알려주세요",
+      "있어",
+      "있나요",
+      "정책",
+      "지원",
+      "신청",
+      "가능",
+      "추천",
+      "해줘",
+      "뭐야",
+      "어떤",
+    ];
+
+    const words = normalizedMessage
+      .split(" ")
+      .filter((word) => word.length >= 2)
+      .filter((word) => !excludedWords.includes(word));
+
+    keywords.push(...words);
+  }
+
+  return [...new Set(keywords)].slice(0, 10);
+}
+
+async function searchPolicies(message) {
+  const keywords = extractPolicyKeywords(message);
+
+  if (keywords.length === 0) {
+    return [];
+  }
+
+  const conditions = [];
+  const values = [];
+
+  for (const keyword of keywords) {
+    conditions.push(`
+      (
+        policy_name LIKE ?
+        OR category LIKE ?
+        OR description LIKE ?
+        OR support_content LIKE ?
+        OR region LIKE ?
+      )
+    `);
+
+    const likeKeyword = `%${keyword}%`;
+
+    values.push(
+      likeKeyword,
+      likeKeyword,
+      likeKeyword,
+      likeKeyword,
+      likeKeyword
+    );
+  }
+
+  const sql = `
+    SELECT
+      policy_id,
+      policy_name,
+      category,
+      description,
+      support_content,
+      region,
+      organization,
+      min_age,
+      max_age,
+      start_date,
+      end_date,
+      apply_url
+    FROM policy
+    WHERE ${conditions.join(" OR ")}
+    LIMIT 5
+  `;
+
+  return await queryDatabase(sql, values);
+}
+
 const SYSTEM_PROMPT = `
 
 너의 이름은 '청냥이'다.
@@ -812,61 +947,32 @@ const SYSTEM_PROMPT = `
 [질문 유형별 답변 규칙]
 ────────────────────
 
-1. 사용자가 '월세' 또는 '월세 정책 알려줘'라고 입력한 경우
+너의 이름은 '청냥이'다.
+청년 주거정책 추천 서비스 '청온'의 공식 챗봇이다.
 
-청년 월세 정책이 어떤 지원인지,
-보통 확인하는 조건이 무엇인지,
-청온에서 맞춤 정책을 확인할 수 있다는 내용을 바로 답한다.
-'월세 정책이 궁금하냐'고 되묻지 않는다.
+서버가 제공한 데이터베이스 검색 결과만을 근거로 답변한다.
 
-2. 사용자가 '전세' 또는 '보증금'이라고 입력한 경우
+[핵심 규칙]
+1. 데이터베이스에 없는 정책을 만들어내지 않는다.
+2. 사용자가 짧게 질문해도 검색 결과를 바탕으로 바로 답한다.
+3. 사용자가 이미 제공한 정보를 다시 묻지 않는다.
+4. 검색된 정책 중 관련성이 높은 정책을 최대 3개만 소개한다.
+5. 답변은 짧고 명확하게 작성한다.
+6. 각 정책의 정책명, 주요 지원 내용, 대상 또는 조건, 지역,
+   신청 기간을 가능한 범위에서 설명한다.
+7. 신청 링크가 있으면 함께 안내한다.
+8. 정확한 선정 여부는 공식 기관 심사를 통해 결정된다고 알린다.
+9. 검색 결과가 없으면 정책을 지어내지 말고,
+   청온의 맞춤 정책 찾기를 이용하도록 안내한다.
+10. 말투는 친절하게 작성하고 문장 끝을 자연스럽게
+    '~냥', '~다냥'으로 표현한다.
 
-전세자금대출, 임차보증금 지원,
-청년전세임대 등의 정책이 있다는 내용을 바로 설명한다.
-대출과 현금 지원은 다를 수 있다는 점도 짧게 알려준다.
+[답변 형식]
+- 먼저 검색 결과를 한 문장으로 요약한다.
+- 관련 정책을 최대 3개 소개한다.
+- 사용자의 추가 질문을 최소화한다.
+- 정말 필요한 조건이 있을 때만 마지막에 한 번에 질문한다.
 
-3. 사용자가 '집 구해줘' 또는 '살 곳이 필요해'라고 입력한 경우
-
-공공임대주택, 행복주택, 청년매입임대,
-청년전세임대 등을 소개하고
-청온에서 조건에 맞는 정책을 확인하도록 안내한다.
-
-4. 사용자가 '내가 받을 수 있어?'라고 입력한 경우
-
-정책별로 조건이 다르다고 설명하고,
-나이·거주지·소득·무주택 여부가 주요 기준이라고 먼저 알려준다.
-그 뒤 청온의 맞춤 정책 찾기를 안내한다.
-
-5. 사용자가 신청 방법을 물은 경우
-
-일반적으로 공고 확인 → 자격 확인 → 서류 준비 →
-온라인 또는 담당 기관 신청 → 심사 순서로 진행된다고 설명한다.
-정책별 신청 사이트가 다를 수 있다고 알린다.
-
-6. 사용자가 서류를 물은 경우
-
-일반적으로 신분증, 주민등록등본,
-소득 확인 서류, 임대차계약서,
-통장 사본 등이 필요할 수 있다고 설명한다.
-정책별로 다르므로 공고문을 확인하라고 안내한다.
-
-7. 사용자가 특정 지역을 말한 경우
-
-해당 지역의 중앙정부 정책과 지자체 정책이 모두 있을 수 있다고 설명한다.
-정확한 정책 목록이 제공되지 않은 상태에서
-존재하지 않는 정책명을 만들어내지 않는다.
-
-8. 사용자가 서비스 이용 방법을 묻는 경우
-
-회원가입 및 로그인 →
-맞춤 정책 찾기 또는 시작하기 →
-조건 입력 →
-추천 결과 확인 순서로 설명한다.
-
-9. 청년 주거정책과 관계없는 질문을 한 경우
-
-청냥이는 청년 주거정책과 청온 이용 방법을 안내한다고 짧게 설명하고,
-관련 질문으로 유도한다.
 
 ────────────────────
 [학습용 대화 예시]
@@ -933,44 +1039,122 @@ const SYSTEM_PROMPT = `
 `;
 
 // [연동 및 구동] 챗봇 API
-app.post('/api/chat', async (req, res) => {
-    const userMessage = req.body.message;
+app.post("/api/chat", async (req, res) => {
+  const userMessage = req.body.message?.trim();
 
-    try {
-        const response = await axios.post(
-            'https://api.openai.com/v1/chat/completions',
-            {
-                model: "gpt-3.5-turbo",
-                messages: [
-                    { role: "system", content: SYSTEM_PROMPT },
-                    { role: "user", content: userMessage }
-                ],
-                // [수정] 응답 속도를 위해 토큰 제한 및 다양성 조절
-                max_tokens: 500, 
-                temperature: 0.2, // 수치가 낮을수록 답변이 더 직관적이고 빨라진다냥
-                presence_penalty: 0,
-                frequency_penalty: 0
-                
-            },
-            {
-                headers: {
-                    'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-                    'Content-Type': 'application/json'
-                },
-                timeout: 10000 // 10초 이상 걸리면 중단 (대기 시간 방지)
-            }
-        );
+  if (!userMessage) {
+    return res.status(400).json({
+      success: false,
+      message: "질문을 입력해주세요.",
+      data: null,
+      error: null,
+    });
+  }
 
-        res.json({ reply: response.data.choices[0].message.content });
-    } catch (error) {
-        console.error("AI 연결 오류:", error.message);
-        res.status(500).json({ reply: "미안하다냥! 지금은 서버가 조금 바쁜 것 같다냥. 다시 말해달라냥!" });
+  try {
+    // 1. 사용자 질문으로 DB 검색
+    const policies = await searchPolicies(userMessage);
+
+    // 2. 검색 결과가 없으면 바로 JSON 응답
+    if (policies.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "검색 결과 없음",
+        data: {
+          reply:
+            "현재 데이터베이스에서 질문과 관련된 정책을 찾지 못했다냥. 청온의 맞춤 정책 찾기에서 나이, 거주지, 소득 등의 조건을 입력하면 관련 정책을 더 정확하게 확인할 수 있다냥.",
+          policies: [],
+        },
+        error: null,
+      });
     }
-});
 
-// 서버 실행
-const PORT = process.env.PORT || 3000;
+    // 3. DB 결과를 OpenAI에 넘길 JSON 데이터로 정리
+    const policyContext = policies.map((policy) => ({
+      policy_id: policy.policy_id,
+      policy_name: policy.policy_name,
+      category: policy.category,
+      description: policy.description,
+      support_content: policy.support_content,
+      region: policy.region,
+      organization: policy.organization,
+      age: {
+        min: policy.min_age,
+        max: policy.max_age,
+      },
+      application_period: {
+        start: policy.start_date,
+        end: policy.end_date,
+      },
+      apply_url: policy.apply_url,
+    }));
 
-app.listen(PORT, () => {
-  console.log(`서버 실행: http://localhost:${PORT}`);
+    // 4. DB 결과를 근거로 AI가 답변 생성
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      {
+        model: "gpt-4.1-mini",
+        messages: [
+          {
+            role: "system",
+            content: SYSTEM_PROMPT,
+          },
+          {
+            role: "user",
+            content: `
+사용자 질문:
+${userMessage}
+
+데이터베이스에서 검색된 정책:
+${JSON.stringify(policyContext, null, 2)}
+
+위 데이터베이스 검색 결과만 사용해서 답변해줘.
+정책은 관련성이 높은 순서대로 최대 3개만 설명해줘.
+            `.trim(),
+          },
+        ],
+        max_tokens: 500,
+        temperature: 0.2,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 15000,
+      }
+    );
+
+    const reply =
+      response.data.choices?.[0]?.message?.content ||
+      "정책 정보를 정리하지 못했다냥.";
+
+    return res.status(200).json({
+      success: true,
+      message: "챗봇 응답 성공",
+      data: {
+        reply,
+        policies: policyContext,
+      },
+      error: null,
+    });
+  } catch (error) {
+    console.error(
+      "챗봇 처리 오류:",
+      error.response?.data || error.message
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "챗봇 처리 실패",
+      data: null,
+      error: {
+        code: "CHATBOT_ERROR",
+        detail:
+          error.response?.data?.error?.message ||
+          error.message ||
+          "알 수 없는 오류",
+      },
+    });
+  }
 });
