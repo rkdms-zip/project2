@@ -23,10 +23,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".Main"></activity>
 
         <activity
             android:name=".LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SignupActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".FindPasswordActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".Main"
             android:exported="false" />
     </application>
 

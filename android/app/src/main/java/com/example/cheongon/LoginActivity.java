@@ -1,8 +1,10 @@
 package com.example.cheongon;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,6 +14,8 @@ public class LoginActivity extends AppCompatActivity {
     EditText etId;
     EditText etPassword;
     Button btnLogin;
+    TextView tvSignUp;
+    TextView tvFindPassword;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,6 +26,8 @@ public class LoginActivity extends AppCompatActivity {
         etId = findViewById(R.id.etId);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
+        tvSignUp = findViewById(R.id.tvSignUp);
+        tvFindPassword = findViewById(R.id.tvFindPassword);
 
         btnLogin.setOnClickListener(view -> {
 
@@ -44,6 +50,22 @@ public class LoginActivity extends AppCompatActivity {
                     Toast.LENGTH_SHORT
             ).show();
 
+        });
+
+        tvSignUp.setOnClickListener(view -> {
+            Intent intent = new Intent(
+                    LoginActivity.this,
+                    SignupActivity.class
+            );
+            startActivity(intent);
+        });
+
+        tvFindPassword.setOnClickListener(view -> {
+            Intent intent = new Intent(
+                    LoginActivity.this,
+                    FindPasswordActivity.class
+            );
+            startActivity(intent);
         });
     }
 }
