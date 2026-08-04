@@ -441,7 +441,7 @@ for (const p of result) {
     const baseScore = 50;
 
     const incomeSim = incomeSimilarity(
-        p.income,
+        p.user_income,
         p.max_income
     );
 
