@@ -297,80 +297,73 @@ app.post("/api/user-conditions", (req, res) => {
   );
 });
 
-// 최신 조건 기준 추천 정책 조회
+// 코사인 유사도 계산
+function cosine(a, b) {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+
+  if (normA === 0 || normB === 0) return 0;
+
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+// 소득 비교용 계산
+function incomeSimilarity(userIncome, maxIncome) {
+  if (!maxIncome || maxIncome <= 0)
+    return 1;
+
+  if (userIncome <= maxIncome)
+    return 1;
+
+  const diff = userIncome - maxIncome;
+
+  return Math.max(0, 1 - diff / maxIncome);
+}
+
+// 점수 계산 후 추천 알고리즘
 app.get("/api/recommendations/:users_id", (req, res) => {
   const users_id = req.params.users_id;
 
   const sql = `
     SELECT
-      p.policy_id AS id,
-      p.policy_name AS title,
-      p.description AS description,
-      p.region AS region,
-      p.category AS category,
-      p.end_date AS end_date,
-      p.apply_url AS apply_url,
+        p.policy_id AS id,
+        p.policy_name AS title,
+        p.description AS description,
+        p.region AS region,
+        p.category AS category,
+        p.end_date AS end_date,
+        p.apply_url AS apply_url,
 
-      CASE
-        WHEN p.end_date IS NULL THEN '상시'
-        ELSE DATE_FORMAT(p.end_date, '%Y-%m-%d')
-      END AS deadlineText,
+        CASE
+          WHEN p.end_date IS NULL THEN '상시'
+          ELSE DATE_FORMAT(p.end_date, '%Y-%m-%d')
+        END AS deadlineText,
 
-      CASE
-        -- 거주지 불일치
-        WHEN p.region IS NOT NULL
-         AND u.region IS NOT NULL
-         AND p.region NOT LIKE CONCAT('%', u.region, '%')
-        THEN 0
+        p.min_age,
+        p.max_age,
+        p.gender_condition,
+        p.military_condition,
+        p.employment_condition,
+        p.min_income,
+        p.max_income,
+        p.household_condition,
+        p.vulnerable_condition,
 
-        -- 나이 불일치
-        WHEN (p.min_age IS NOT NULL AND u.age < p.min_age)
-          OR (p.max_age IS NOT NULL AND u.age > p.max_age)
-        THEN 0
-
-        -- 성별 불일치
-        WHEN p.gender_condition IS NOT NULL
-         AND p.gender_condition <> u.gender
-        THEN 0
-
-        -- 병역 상태 불일치
-        WHEN p.military_condition IS NOT NULL
-         AND p.military_condition <> u.military_status
-        THEN 0
-
-        -- 재직 상태 불일치
-        WHEN p.employment_condition IS NOT NULL
-         AND p.employment_condition <> u.employment_status
-        THEN 0
-
-        ELSE
-        (
-          50
-          +
-          CASE
-            WHEN (p.min_income IS NULL OR p.min_income <= u.income)
-             AND (p.max_income IS NULL OR p.max_income >= u.income)
-            THEN 20
-            ELSE 0
-          END
-          +
-          CASE
-            WHEN p.household_condition IS NOT NULL
-             AND p.household_condition = u.household_type
-            THEN 15
-            ELSE 0
-          END
-          +
-          CASE
-            WHEN p.vulnerable_condition IS NOT NULL
-             AND p.vulnerable_condition = u.vulnerable_status
-            THEN 15
-            ELSE 0
-          END
-        )
-      END AS score,
-
-      '조건 기반으로 추천되었습니다.' AS reason
+        u.region AS user_region,
+        u.gender,
+        u.age,
+        u.military_status,
+        u.employment_status,
+        u.income,
+        u.household_type,
+        u.vulnerable_status
 
     FROM user_conditions u
     JOIN policy p
@@ -402,8 +395,6 @@ app.get("/api/recommendations/:users_id", (req, res) => {
         END
       ) >= CURDATE()
 
-    HAVING score > 0
-    ORDER BY score DESC
   `;
 
   db.query(sql, [users_id, users_id], (err, result) => {
@@ -414,8 +405,85 @@ app.get("/api/recommendations/:users_id", (req, res) => {
         error: err.sqlMessage,
       });
     }
+    const recommendations = [];
 
-    res.json(result);
+for (const p of result) {
+
+    if (
+        p.region &&
+        p.user_region &&
+        !p.region.includes(p.user_region)
+    ) continue;
+
+    if (
+        p.gender_condition &&
+        p.gender_condition !== "무관" &&
+        p.gender_condition !== p.gender
+    ) continue;
+
+    if (
+        (p.min_age && p.age < p.min_age) ||
+        (p.max_age && p.age > p.max_age)
+    ) continue;
+
+    if (
+        p.military_condition &&
+        p.military_condition !== "무관" &&
+        !p.military_condition.includes(p.military_status)
+    ) continue;
+
+    if (
+        p.employment_condition &&
+        p.employment_condition !== "무관" &&
+        !p.employment_condition.includes(p.employment_status)
+    ) continue;
+
+    const baseScore = 50;
+
+    const incomeSim = incomeSimilarity(
+        p.income,
+        p.max_income
+    );
+
+    const householdSim =
+        !p.household_condition ||
+        p.household_condition === "무관" ||
+        (p.household_type && p.household_condition.includes(p.household_type))
+            ? 1 : 0;
+
+    const vulnerableSim =
+        !p.vulnerable_condition ||
+        p.vulnerable_condition === "무관" ||
+        p.vulnerable_condition.includes(p.vulnerable_status)
+            ? 1 : 0;
+
+    const similarity = cosine(
+        [1,1,1],
+        [incomeSim, householdSim, vulnerableSim]
+    );
+
+    const score = Number(
+        (baseScore + similarity * 50).toFixed(2)
+    );
+
+    recommendations.push({
+        id: p.id,
+        title: p.title,
+        description: p.description,
+        region: p.region,
+        category: p.category,
+        end_date: p.end_date,
+        apply_url: p.apply_url,
+        deadlineText: p.deadlineText,
+        score: score,
+        reason: "코사인 유사도 기반 추천"
+    });
+}
+
+recommendations.sort((a,b)=>b.score-a.score);
+
+res.json(recommendations);
+
   });
 });
 
@@ -1157,4 +1225,11 @@ ${JSON.stringify(policyContext, null, 2)}
       },
     });
   }
+});
+
+// 서버 실행
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`서버 실행: http://localhost:${PORT}`);
 });
