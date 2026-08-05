@@ -27,7 +27,7 @@
             android:layout_centerInParent="true"
             android:text="추천 정책"
             android:textColor="#000"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <TextView
