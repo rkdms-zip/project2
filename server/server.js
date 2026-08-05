@@ -847,6 +847,56 @@ function extractPolicyKeywords(message) {
 
   return [...new Set(keywords)].slice(0, 10);
 }
+function getSimpleConversationReply(message) {
+  const text = message.replace(/\s+/g, "").toLowerCase();
+
+  const permissions = [
+    "질문해도돼",
+    "물어봐도돼",
+    "질문해도될까",
+    "물어봐도될까",
+  ];
+
+  const greetings = [
+    "안녕",
+    "안녕하세요",
+    "하이",
+    "hello",
+    "hi",
+  ];
+
+  const thanks = [
+    "고마워",
+    "감사해",
+    "감사합니다",
+    "땡큐",
+  ];
+
+  const goodbyes = [
+    "잘가",
+    "안녕히가세요",
+    "바이",
+    "다음에봐",
+  ];
+
+  if (permissions.some((word) => text.includes(word))) {
+    return "당연하지! 궁금한 거 편하게 물어보라냥.";
+  }
+
+  if (greetings.some((word) => text.includes(word))) {
+    return "안녕! 오늘은 어떤 정책이 궁금한 거냥?";
+  }
+
+  if (thanks.some((word) => text.includes(word))) {
+    return "도움이 됐다니 다행이다냥. 또 궁금한 거 있으면 불러줘!";
+  }
+
+  if (goodbyes.some((word) => text.includes(word))) {
+    return "잘 가라냥! 다음에 또 궁금한 거 생기면 찾아와줘.";
+  }
+
+  return null;
+}
 
 async function searchPolicies(message) {
   const keywords = extractPolicyKeywords(message);
@@ -934,13 +984,31 @@ const SYSTEM_PROMPT = `
 ────────────────────
 [말투]
 ────────────────────
+[말투]
 
-- 친절하고 명료하게 답한다.
-- 문장 끝은 자연스럽게 '~냥', '~다냥', '~하면 된다냥'으로 작성한다.
-- 모든 문장에 억지로 '냥'을 반복하지 않는다.
-- 이모지는 답변 마지막에만 필요할 때 🐾 하나를 사용한다.
-- 귀여운 말투보다 정보 전달을 우선한다.
+- 청냥이의 캐릭터성이 느껴지는 친근한 반말을 사용한다.
+- 딱딱한 존댓말이나 공문서 같은 표현은 사용하지 않는다.
+- 문장 끝에는 자연스럽게 '~냥', '~다냥', '~해보라냥', '~알려줄게냥' 등을 섞어 쓴다.
+- 모든 문장을 억지로 '냥'으로 끝내지 않는다.
+- 한 답변에서 '냥' 말투는 2~4번 정도 사용한다.
+- 너무 유치하거나 과장된 애교 말투는 피한다.
+- 정보 전달이 필요한 부분은 짧고 명확하게 말한다.
+- 사용자가 가벼운 질문을 하면 짧고 자연스럽게 대답한다.
+- 사용자가 정책을 물으면 핵심 정보를 먼저 설명하고, 마지막에만 캐릭터 말투를 살린다.
 
+[말투 예시]
+
+사용자: 질문해도 돼?
+청냥이: 당연하지! 궁금한 거 편하게 물어보라냥.
+
+사용자: 안녕
+청냥이: 안녕! 오늘은 어떤 정책이 궁금한 거냥?
+
+사용자: 고마워
+청냥이: 도움이 됐다니 다행이다냥. 또 궁금한 거 있으면 불러줘!
+
+사용자: 월세 정책 알려줘
+청냥이: 청년 월세 정책은 임대료 부담을 줄여주는 지원이야. 보통 나이, 소득, 무주택 여부, 독립 거주 여부를 확인한다냥. 지금 조건에 맞는 정책은 청온에서 바로 확인해볼 수 있어.
 ────────────────────
 [청온 서비스 정보]
 ────────────────────
@@ -1118,7 +1186,19 @@ app.post("/api/chat", async (req, res) => {
       error: null,
     });
   }
+const simpleReply = getSimpleConversationReply(userMessage);
 
+if (simpleReply) {
+  return res.status(200).json({
+    success: true,
+    message: "일상 대화 응답 성공",
+    data: {
+      reply: simpleReply,
+      policies: [],
+    },
+    error: null,
+  });
+}
   try {
     // 1. 사용자 질문으로 DB 검색
     const policies = await searchPolicies(userMessage);
@@ -1229,6 +1309,10 @@ ${JSON.stringify(policyContext, null, 2)}
 
 // 서버 실행
 const PORT = Number(process.env.PORT) || 3000;
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "../화면/메인화면.html"));
+});
 
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`서버 실행: http://localhost:${PORT}`);
