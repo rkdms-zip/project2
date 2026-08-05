@@ -1228,8 +1228,12 @@ ${JSON.stringify(policyContext, null, 2)}
 });
 
 // 서버 실행
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
-app.listen(PORT, "0.0.0.0", () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`서버 실행: http://localhost:${PORT}`);
+});
+
+server.on("error", (err) => {
+  console.error("서버 실행 오류:", err);
 });
