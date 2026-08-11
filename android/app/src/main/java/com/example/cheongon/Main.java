@@ -1,4 +1,5 @@
 package com.example.cheongon;
+
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -7,9 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
-
-import com.example.cheongon.R;
 
 public class Main extends AppCompatActivity {
 
@@ -23,6 +23,10 @@ public class Main extends AppCompatActivity {
     private TextView btnLogin;
     private TextView btnSignUp;
     private TextView btnLogout;
+
+    private TextView btnMenu;
+    private TextView drawerHome;
+    private TextView drawerPolicy;
 
     private SharedPreferences loginPreferences;
 
@@ -42,27 +46,58 @@ public class Main extends AppCompatActivity {
         btnSignUp = findViewById(R.id.btnSignUp);
         btnLogout = findViewById(R.id.btnLogout);
 
+        btnMenu = findViewById(R.id.btnMenu);
+        drawerHome = findViewById(R.id.drawerHome);
+        drawerPolicy = findViewById(R.id.drawerPolicy);
+
         loginPreferences =
                 getSharedPreferences("loginInfo", MODE_PRIVATE);
 
-        // 현재 로그인 상태에 맞춰 메뉴 표시
         updateDrawerLoginState();
 
+        // 햄버거 메뉴 열기
+        btnMenu.setOnClickListener(view -> {
+            drawerLayout.openDrawer(GravityCompat.START);
+        });
+
+        // 로그인
         btnLogin.setOnClickListener(view -> {
-            Intent intent = new Intent(Main.this, LoginActivity.class);
+            Intent intent =
+                    new Intent(Main.this, LoginActivity.class);
             startActivity(intent);
         });
 
+        // 회원가입
         btnSignUp.setOnClickListener(view -> {
-            Intent intent = new Intent(Main.this, SignupActivity.class);
+            Intent intent =
+                    new Intent(Main.this, SignupActivity.class);
             startActivity(intent);
         });
 
+        // 홈
+        drawerHome.setOnClickListener(view -> {
+            drawerLayout.closeDrawers();
+        });
+
+        // 정책 찾기
+        drawerPolicy.setOnClickListener(view -> {
+            Intent intent =
+                    new Intent(Main.this, RecommendationActivity.class);
+            startActivity(intent);
+
+            drawerLayout.closeDrawers();
+        });
+
+        // 로그인 후 프로필 클릭
         layoutLoggedIn.setOnClickListener(view -> {
-            Intent intent = new Intent(Main.this, MyPageActivity.class);
+            Intent intent =
+                    new Intent(Main.this, MyPageActivity.class);
             startActivity(intent);
+
+            drawerLayout.closeDrawers();
         });
 
+        // 로그아웃
         btnLogout.setOnClickListener(view -> {
             loginPreferences.edit()
                     .clear()
@@ -71,27 +106,12 @@ public class Main extends AppCompatActivity {
             updateDrawerLoginState();
             drawerLayout.closeDrawers();
         });
-
-        // 로그인, 회원가입 버튼
-        TextView btnLogin = findViewById(R.id.btnLogin);
-        TextView btnSignUp = findViewById(R.id.btnSignUp);
-
-        btnLogin.setOnClickListener(v -> {
-            Intent intent = new Intent(Main.this, LoginActivity.class);
-            startActivity(intent);
-        });
-
-        btnSignUp.setOnClickListener(v -> {
-            Intent intent = new Intent(Main.this, SignupActivity.class);
-            startActivity(intent);
-        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
 
-        // 로그인 화면에서 메인으로 돌아왔을 때 다시 갱신
         updateDrawerLoginState();
     }
 
@@ -101,16 +121,21 @@ public class Main extends AppCompatActivity {
                 loginPreferences.getBoolean("isLoggedIn", false);
 
         if (isLoggedIn) {
+
             layoutLoggedOut.setVisibility(View.GONE);
             layoutLoggedIn.setVisibility(View.VISIBLE);
             layoutMemberMenu.setVisibility(View.VISIBLE);
 
             String userName =
-                    loginPreferences.getString("userName", "사용자");
+                    loginPreferences.getString(
+                            "userName",
+                            "사용자"
+                    );
 
             tvUserName.setText(userName + "님");
 
         } else {
+
             layoutLoggedOut.setVisibility(View.VISIBLE);
             layoutLoggedIn.setVisibility(View.GONE);
             layoutMemberMenu.setVisibility(View.GONE);

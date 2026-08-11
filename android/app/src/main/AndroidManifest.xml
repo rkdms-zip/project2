@@ -15,7 +15,7 @@
         android:theme="@style/Theme.MyApplication"
         tools:targetApi="31">
         <activity
-            android:name=".MainActivity"
+            android:name=".Main"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -35,11 +35,8 @@
         <activity
             android:name=".FindPasswordActivity"
             android:exported="false" />
+        <activity android:name="RecommendationActivity" />
 
-        <activity
-            android:name=".Main"
-            android:exported="true">
-        </activity>
     </application>
 
 </manifest>
