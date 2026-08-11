@@ -1,4 +1,4 @@
-package com.example.cheongon;
+package com.example.cheongon.recommendation;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,14 +9,16 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.cheongon.R;
+
 import java.util.List;
 
 public class PolicyAdapter
         extends RecyclerView.Adapter<PolicyAdapter.PolicyViewHolder> {
 
-    private List<RecommendationActivity> policyList;
+    private List<Recommendation> policyList;
 
-    public PolicyAdapter(List<RecommendationActivity> policyList) {
+    public PolicyAdapter(List<Recommendation> policyList) {
         this.policyList = policyList;
     }
 
@@ -39,7 +41,7 @@ public class PolicyAdapter
             int position
     ) {
 
-        RecommendationActivity policy = policyList.get(position);
+        Recommendation policy = policyList.get(position);
 
         holder.txtCategory.setText(policy.getCategory());
         holder.txtTitle.setText(policy.getTitle());

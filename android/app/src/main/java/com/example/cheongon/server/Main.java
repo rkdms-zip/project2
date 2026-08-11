@@ -1,4 +1,4 @@
-package com.example.cheongon;
+package com.example.cheongon.server;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -10,6 +10,12 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+
+import com.example.cheongon.mypage.MyPageActivity;
+import com.example.cheongon.R;
+import com.example.cheongon.login.SignupActivity;
+import com.example.cheongon.login.LoginActivity;
+import com.example.cheongon.recommendation.Recommendation;
 
 public class Main extends AppCompatActivity {
 
@@ -82,7 +88,7 @@ public class Main extends AppCompatActivity {
         // 정책 찾기
         drawerPolicy.setOnClickListener(view -> {
             Intent intent =
-                    new Intent(Main.this, RecommendationActivity.class);
+                    new Intent(Main.this, Recommendation.class);
             startActivity(intent);
 
             drawerLayout.closeDrawers();

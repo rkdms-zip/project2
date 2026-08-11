@@ -1,8 +1,12 @@
-package com.example.cheongon;
+package com.example.cheongon.server;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
+
+import com.example.cheongon.API.ApiClient;
+import com.example.cheongon.API.ApiService;
+import com.example.cheongon.R;
 
 public class MainActivity extends AppCompatActivity {
 

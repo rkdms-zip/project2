@@ -1,6 +1,6 @@
-package com.example.cheongon;
+package com.example.cheongon.recommendation;
 
-public class RecommendationActivity {
+public class Recommendation {
 
     private int id;
     private String title;

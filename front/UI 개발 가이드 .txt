@@ -1,5 +1,29 @@
-!!!! MainActivity는 서버 연결용임 건들 ㄴㄴ 메인 화면 자바는 Main.java 건들여야 됨 !!!!
+!!!! MainActivity는 서버 연결용임 건들 ㄴㄴ 메인 화면 자바는 Main.java 건드려야 됨 !!!!
 
+---------------------------------------------------------------------------------
+파일 정리
+API: 
+- ApiClient 서버 연결 설정
+- ApiService 서버 API 요청
+
+login:
+- FindPasswordActivity
+- LoginActivity
+- SignupActivity
+
+mypage:
+- MyPageActivity
+
+recommendation:
+- ConditionInputActivity
+- PolicyAdapter 정책 카드 연결
+- RecommendationActivity 정책 결과 화면
+- Recommendation 정책 데이터 연결
+
+server:
+- Main 메인 화면 
+- MainActivity 서버 연결용
+---------------------------------------------------------------------------------
 
 대표 컬러: #2563EB
 
@@ -12,6 +36,20 @@
 상단 바 높이 70dp로 통일 
 
 결과 뽑을 때 catogory_sub, category 둘 다 써도 될 듯
+
+공통 코드
+뒤로 가기 xml코드 
+<ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_centerVertical="true"
+            android:src="@drawable/ic_back" />
+
+뒤로가기 자바 코드
+btnBack.setOnClickListener(view -> {
+    finish();
+});
 
 하단 바 코드
 <!-- 하단 바 -->
@@ -72,7 +110,7 @@
                 android:textSize="10sp" />
         </LinearLayout>
 
-        <!-- 캘린더 -->
+        <!-- 취업 도구 -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
