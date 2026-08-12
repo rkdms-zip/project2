@@ -847,56 +847,6 @@ function extractPolicyKeywords(message) {
 
   return [...new Set(keywords)].slice(0, 10);
 }
-function getSimpleConversationReply(message) {
-  const text = message.replace(/\s+/g, "").toLowerCase();
-
-  const permissions = [
-    "질문해도돼",
-    "물어봐도돼",
-    "질문해도될까",
-    "물어봐도될까",
-  ];
-
-  const greetings = [
-    "안녕",
-    "안녕하세요",
-    "하이",
-    "hello",
-    "hi",
-  ];
-
-  const thanks = [
-    "고마워",
-    "감사해",
-    "감사합니다",
-    "땡큐",
-  ];
-
-  const goodbyes = [
-    "잘가",
-    "안녕히가세요",
-    "바이",
-    "다음에봐",
-  ];
-
-  if (permissions.some((word) => text.includes(word))) {
-    return "당연하지! 궁금한 거 편하게 물어보라냥.";
-  }
-
-  if (greetings.some((word) => text.includes(word))) {
-    return "안녕! 오늘은 어떤 정책이 궁금한 거냥?";
-  }
-
-  if (thanks.some((word) => text.includes(word))) {
-    return "도움이 됐다니 다행이다냥. 또 궁금한 거 있으면 불러줘!";
-  }
-
-  if (goodbyes.some((word) => text.includes(word))) {
-    return "잘 가라냥! 다음에 또 궁금한 거 생기면 찾아와줘.";
-  }
-
-  return null;
-}
 
 async function searchPolicies(message) {
   const keywords = extractPolicyKeywords(message);
@@ -1186,36 +1136,111 @@ app.post("/api/chat", async (req, res) => {
       error: null,
     });
   }
-const simpleReply = getSimpleConversationReply(userMessage);
+function isPolicyQuestion(message) {
+  const text = message.replace(/\s+/g, "").toLowerCase();
 
-if (simpleReply) {
-  return res.status(200).json({
-    success: true,
-    message: "일상 대화 응답 성공",
-    data: {
-      reply: simpleReply,
-      policies: [],
-    },
-    error: null,
-  });
+  const policyKeywords = [
+    "정책",
+    "지원",
+    "지원금",
+    "월세",
+    "전세",
+    "보증금",
+    "주거",
+    "주택",
+    "임대",
+    "임대주택",
+    "행복주택",
+    "매입임대",
+    "전세임대",
+    "대출",
+    "주거비",
+    "이사비",
+    "보증료",
+    "신청",
+    "자격",
+    "지원대상",
+    "신청조건",
+    "소득조건",
+    "무주택"
+  ];
+
+  return policyKeywords.some((keyword) => text.includes(keyword));
 }
-  try {
-    // 1. 사용자 질문으로 DB 검색
-    const policies = await searchPolicies(userMessage);
 
-    // 2. 검색 결과가 없으면 바로 JSON 응답
-    if (policies.length === 0) {
-      return res.status(200).json({
-        success: true,
-        message: "검색 결과 없음",
-        data: {
-          reply:
-            "현재 데이터베이스에서 질문과 관련된 정책을 찾지 못했다냥. 청온의 맞춤 정책 찾기에서 나이, 거주지, 소득 등의 조건을 입력하면 관련 정책을 더 정확하게 확인할 수 있다냥.",
-          policies: [],
+try {
+  // 정책 관련 질문인지 먼저 판단
+  const policyQuestion = isPolicyQuestion(userMessage);
+
+  // =========================
+  // 일반 대화
+  // =========================
+  if (!policyQuestion) {
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      {
+        model: "gpt-4.1-mini",
+        messages: [
+          {
+            role: "system",
+            content: SYSTEM_PROMPT,
+          },
+          {
+            role: "user",
+            content: `
+사용자 메시지:
+${userMessage}
+
+이 메시지는 정책 데이터 검색이 필요한 질문이 아니다.
+데이터베이스나 정책 검색 결과를 언급하지 말고
+청냥이의 말투로 자연스럽게 대화해.
+            `.trim(),
+          },
+        ],
+        max_tokens: 250,
+        temperature: 0.5,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
         },
-        error: null,
-      });
-    }
+        timeout: 15000,
+      }
+    );
+
+    const reply =
+      response.data.choices?.[0]?.message?.content ||
+      "응? 다시 한 번 말해주라냥!";
+
+    return res.status(200).json({
+      success: true,
+      message: "일반 대화 응답 성공",
+      data: {
+        reply,
+        policies: [],
+      },
+      error: null,
+    });
+  }
+
+  // =========================
+  // 정책 관련 질문만 DB 검색
+  // =========================
+  const policies = await searchPolicies(userMessage);
+
+  if (policies.length === 0) {
+    return res.status(200).json({
+      success: true,
+      message: "검색 결과 없음",
+      data: {
+        reply:
+          "관련된 정책을 데이터베이스에서 찾지 못했다냥. 다른 표현으로 물어보거나 맞춤 정책 찾기를 이용해보라냥!",
+        policies: [],
+      },
+      error: null,
+    });
+  }
 
     // 3. DB 결과를 OpenAI에 넘길 JSON 데이터로 정리
     const policyContext = policies.map((policy) => ({
