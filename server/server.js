@@ -1172,7 +1172,7 @@ try {
   const policyQuestion = isPolicyQuestion(userMessage);
 
   // =========================
-  // 일반 대화
+  // 일반 대화 
   // =========================
   if (!policyQuestion) {
     const response = await axios.post(
