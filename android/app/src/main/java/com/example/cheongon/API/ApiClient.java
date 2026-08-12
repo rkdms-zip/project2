@@ -1,4 +1,4 @@
-package com.example.cheongon;
+package com.example.cheongon.API;
 
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;

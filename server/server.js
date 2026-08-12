@@ -557,7 +557,6 @@ app.get("/api/mypage/:users_id", (req, res) => {
 
       p.policy_name,
       p.category,
-      p.category_main,
       p.category_sub,
       p.description,
       p.support_content,
