@@ -35,11 +35,20 @@
         <activity
             android:name=".login.FindPasswordActivity"
             android:exported="false" />
-        <activity android:name=".recommendation.Recommendation"
+
+        <activity
+            android:name=".recommendation.Recommendation"
             tools:ignore="Instantiatable" />
 
         <activity
             android:name=".recommendation.ConditionInputActivity"
+            android:exported="false" />
+        <activity
+            android:name=".recommendation.PolicyDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".mypage.ChatbotActivity"
             android:exported="false" />
 
     </application>

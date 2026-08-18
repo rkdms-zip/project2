@@ -1,5 +1,6 @@
 package com.example.cheongon.server;
 
+import android.widget.FrameLayout;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -16,6 +17,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
+import com.example.cheongon.mypage.ChatbotActivity;
 
 public class Main extends AppCompatActivity {
 
@@ -36,12 +38,18 @@ public class Main extends AppCompatActivity {
 
     private SharedPreferences loginPreferences;
 
+    private FrameLayout bannerLayout;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         drawerLayout = findViewById(R.id.drawerLayout);
+
+        // 배너 레이아웃 연결 (XML의 id가 bannerLayout이어야 합니다)
+        bannerLayout = findViewById(R.id.bannerLayout);
 
         layoutLoggedOut = findViewById(R.id.layoutLoggedOut);
         layoutLoggedIn = findViewById(R.id.layoutLoggedIn);
@@ -64,6 +72,12 @@ public class Main extends AppCompatActivity {
         // 햄버거 메뉴 열기
         btnMenu.setOnClickListener(view -> {
             drawerLayout.openDrawer(GravityCompat.START);
+        });
+
+        // 챗봇 배너 클릭 시 챗봇 화면으로 이동
+        bannerLayout.setOnClickListener(view -> {
+            Intent intent = new Intent(Main.this, ChatbotActivity.class);
+            startActivity(intent);
         });
 
         // 로그인
