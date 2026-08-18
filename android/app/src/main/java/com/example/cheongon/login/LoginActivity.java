@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +19,7 @@ public class LoginActivity extends AppCompatActivity {
     Button btnLogin;
     TextView tvSignUp;
     TextView tvFindPassword;
+    ImageView btnBack;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,6 +32,11 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         tvSignUp = findViewById(R.id.tvSignUp);
         tvFindPassword = findViewById(R.id.tvFindPassword);
+        btnBack = findViewById(R.id.btnBack);
+
+        btnBack.setOnClickListener(view -> {
+            finish();
+        });
 
         btnLogin.setOnClickListener(view -> {
 

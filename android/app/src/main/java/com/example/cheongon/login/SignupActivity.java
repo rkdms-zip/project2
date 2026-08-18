@@ -3,6 +3,7 @@ package com.example.cheongon.login;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,6 +16,7 @@ public class SignupActivity extends AppCompatActivity {
     EditText etSignupPassword;
     EditText etSignupPasswordCheck;
     Button btnSignup;
+    ImageView btnBack;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,6 +28,12 @@ public class SignupActivity extends AppCompatActivity {
         etSignupPassword = findViewById(R.id.etSignupPassword);
         etSignupPasswordCheck = findViewById(R.id.etSignupPasswordCheck);
         btnSignup = findViewById(R.id.btnSignup);
+
+        btnBack = findViewById(R.id.btnBack);
+
+        btnBack.setOnClickListener(view -> {
+            finish();
+        });
 
         btnSignup.setOnClickListener(view -> {
 
