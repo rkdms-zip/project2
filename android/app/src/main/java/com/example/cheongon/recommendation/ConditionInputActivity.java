@@ -4,11 +4,15 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.core.view.GravityCompat;
 
 import com.example.cheongon.R;
 
@@ -31,6 +35,9 @@ public class ConditionInputActivity extends AppCompatActivity {
     private Button btnMale;
     private Button btnFemale;
     private Button btnMatching;
+    private DrawerLayout drawerLayout;
+    private TextView btnMenu;
+    ImageView btnBack;
 
     private int selectedCount = 0;
 
@@ -61,6 +68,19 @@ public class ConditionInputActivity extends AppCompatActivity {
         btnMale = findViewById(R.id.btnMale);
         btnFemale = findViewById(R.id.btnFemale);
         btnMatching = findViewById(R.id.btnMatching);
+
+        drawerLayout = findViewById(R.id.drawerLayout);
+        btnMenu = findViewById(R.id.btnMenu);
+
+        btnBack = findViewById(R.id.btnBack);
+
+        btnBack.setOnClickListener(view -> {
+            finish();
+        });
+
+        btnMenu.setOnClickListener(view -> {
+            drawerLayout.openDrawer(GravityCompat.START);
+        });
 
         // =========================
         // 연령 슬라이더

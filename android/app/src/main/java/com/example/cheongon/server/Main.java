@@ -15,7 +15,7 @@ import com.example.cheongon.mypage.MyPageActivity;
 import com.example.cheongon.R;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.login.LoginActivity;
-import com.example.cheongon.recommendation.Recommendation;
+import com.example.cheongon.recommendation.ConditionInputActivity;
 
 public class Main extends AppCompatActivity {
 
@@ -88,9 +88,8 @@ public class Main extends AppCompatActivity {
         // 정책 찾기
         drawerPolicy.setOnClickListener(view -> {
             Intent intent =
-                    new Intent(Main.this, Recommendation.class);
+                    new Intent(Main.this, ConditionInputActivity.class);
             startActivity(intent);
-
             drawerLayout.closeDrawers();
         });
 
