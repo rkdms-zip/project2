@@ -1,10 +1,13 @@
 package com.example.cheongon.recommendation;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -15,6 +18,10 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.core.view.GravityCompat;
 
 import com.example.cheongon.R;
+import com.example.cheongon.login.LoginActivity;
+import com.example.cheongon.login.SignupActivity;
+import com.example.cheongon.mypage.MyPageActivity;
+import com.example.cheongon.server.Main;
 
 public class ConditionInputActivity extends AppCompatActivity {
 
@@ -38,6 +45,21 @@ public class ConditionInputActivity extends AppCompatActivity {
     private DrawerLayout drawerLayout;
     private TextView btnMenu;
     ImageView btnBack;
+
+    // 햄버거 메뉴 요소들
+    private LinearLayout layoutLoggedOut;
+    private LinearLayout layoutLoggedIn;
+    private LinearLayout layoutMemberMenu;
+
+    private TextView tvUserName;
+    private TextView btnLogin;
+    private TextView btnSignUp;
+    private TextView btnLogout;
+
+    private TextView drawerHome;
+    private TextView drawerPolicy;
+
+    private SharedPreferences loginPreferences;
 
     private int selectedCount = 0;
 
@@ -74,12 +96,74 @@ public class ConditionInputActivity extends AppCompatActivity {
 
         btnBack = findViewById(R.id.btnBack);
 
+        // 햄버거 메뉴 요소 연결
+        layoutLoggedOut = findViewById(R.id.layoutLoggedOut);
+        layoutLoggedIn = findViewById(R.id.layoutLoggedIn);
+        layoutMemberMenu = findViewById(R.id.layoutMemberMenu);
+
+        tvUserName = findViewById(R.id.tvUserName);
+        btnLogin = findViewById(R.id.btnLogin);
+        btnSignUp = findViewById(R.id.btnSignUp);
+        btnLogout = findViewById(R.id.btnLogout);
+
+        drawerHome = findViewById(R.id.drawerHome);
+        drawerPolicy = findViewById(R.id.drawerPolicy);
+
+        loginPreferences =
+                getSharedPreferences("loginInfo", MODE_PRIVATE);
+
+        updateDrawerLoginState();
+
+        // 조건 입력 화면에서는 '정책 찾기' 숨김
+        drawerPolicy.setVisibility(View.GONE);
+
         btnBack.setOnClickListener(view -> {
             finish();
         });
 
         btnMenu.setOnClickListener(view -> {
             drawerLayout.openDrawer(GravityCompat.START);
+        });
+
+        // 로그인
+        btnLogin.setOnClickListener(view -> {
+            Intent intent =
+                    new Intent(ConditionInputActivity.this, LoginActivity.class);
+            startActivity(intent);
+        });
+
+        // 회원가입
+        btnSignUp.setOnClickListener(view -> {
+            Intent intent =
+                    new Intent(ConditionInputActivity.this, SignupActivity.class);
+            startActivity(intent);
+        });
+
+        // 홈
+        drawerHome.setOnClickListener(view -> {
+            Intent intent =
+                    new Intent(ConditionInputActivity.this, Main.class);
+            startActivity(intent);
+            drawerLayout.closeDrawers();
+        });
+
+        // 프로필
+        layoutLoggedIn.setOnClickListener(view -> {
+            Intent intent =
+                    new Intent(ConditionInputActivity.this, MyPageActivity.class);
+            startActivity(intent);
+
+            drawerLayout.closeDrawers();
+        });
+
+        // 로그아웃
+        btnLogout.setOnClickListener(view -> {
+            loginPreferences.edit()
+                    .clear()
+                    .apply();
+
+            updateDrawerLoginState();
+            drawerLayout.closeDrawers();
         });
 
         // =========================
@@ -255,6 +339,41 @@ public class ConditionInputActivity extends AppCompatActivity {
 
         });
 
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        updateDrawerLoginState();
+    }
+
+    // 로그인 상태에 따라 햄버거 메뉴를 변경
+    private void updateDrawerLoginState() {
+
+        boolean isLoggedIn =
+                loginPreferences.getBoolean("isLoggedIn", false);
+
+        if (isLoggedIn) {
+
+            layoutLoggedOut.setVisibility(View.GONE);
+            layoutLoggedIn.setVisibility(View.VISIBLE);
+            layoutMemberMenu.setVisibility(View.VISIBLE);
+
+            String userName =
+                    loginPreferences.getString(
+                            "userName",
+                            "사용자"
+                    );
+
+            tvUserName.setText(userName + "님");
+
+        } else {
+
+            layoutLoggedOut.setVisibility(View.VISIBLE);
+            layoutLoggedIn.setVisibility(View.GONE);
+            layoutMemberMenu.setVisibility(View.GONE);
+        }
     }
 
     // Spinner에 목록을 넣는 공통 함수
