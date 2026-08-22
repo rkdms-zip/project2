@@ -9,7 +9,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
-
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 
@@ -34,17 +33,19 @@ public class SignupActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_signup);
 
+        // XML 연결
         etSignupId = findViewById(R.id.etSignupId);
         etSignupPassword = findViewById(R.id.etSignupPassword);
         etSignupPasswordCheck = findViewById(R.id.etSignupPasswordCheck);
         btnSignup = findViewById(R.id.btnSignup);
-
         btnBack = findViewById(R.id.btnBack);
 
+        // 뒤로가기
         btnBack.setOnClickListener(view -> {
             finish();
         });
 
+        // 회원가입 버튼
         btnSignup.setOnClickListener(view -> {
 
             String id = etSignupId.getText().toString().trim();
@@ -52,16 +53,19 @@ public class SignupActivity extends AppCompatActivity {
             String passwordCheck =
                     etSignupPasswordCheck.getText().toString().trim();
 
+            // 아이디 확인
             if (id.isEmpty()) {
                 etSignupId.setError("아이디를 입력해주세요.");
                 return;
             }
 
+            // 비밀번호 확인
             if (password.isEmpty()) {
                 etSignupPassword.setError("비밀번호를 입력해주세요.");
                 return;
             }
 
+            // 비밀번호 확인란
             if (passwordCheck.isEmpty()) {
                 etSignupPasswordCheck.setError(
                         "비밀번호를 다시 입력해주세요."
@@ -69,6 +73,7 @@ public class SignupActivity extends AppCompatActivity {
                 return;
             }
 
+            // 비밀번호 일치 확인
             if (!password.equals(passwordCheck)) {
                 etSignupPasswordCheck.setError(
                         "비밀번호가 일치하지 않습니다."
@@ -76,16 +81,19 @@ public class SignupActivity extends AppCompatActivity {
                 return;
             }
 
+            // Retrofit API 생성
             ApiService apiService = ApiClient
                     .getClient()
                     .create(ApiService.class);
 
+            // 서버로 보낼 회원 정보
             Map<String, String> user = new HashMap<>();
 
             user.put("email", id);
             user.put("password", password);
             user.put("name", id);
 
+            // 회원가입 API 호출
             apiService.signup(user).enqueue(
                     new Callback<Map<String, Object>>() {
 
