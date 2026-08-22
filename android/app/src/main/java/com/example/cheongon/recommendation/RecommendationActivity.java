@@ -10,12 +10,15 @@ import com.example.cheongon.R;
 
 public class RecommendationActivity extends AppCompatActivity {
 
-
     ImageView btnBack;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recommendation);
+
+        btnBack = findViewById(R.id.btnBack);
+
         btnBack.setOnClickListener(view -> {
             finish();
         });
