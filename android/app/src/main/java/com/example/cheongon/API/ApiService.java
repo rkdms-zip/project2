@@ -20,7 +20,7 @@ public interface ApiService {
     );
 
     //ㅎㅇㄱㅇ
-    @POST("api/signup")
+    @POST("signup")
     Call<Map<String, Object>> signup(
             @Body Map<String, String> user
     );

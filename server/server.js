@@ -64,7 +64,10 @@ app.post("/signup", async (req, res) => {
         return res.status(400).send("이미 존재하는 이메일입니다.");
       }
 
-      res.send("회원가입 완료!");
+      res.status(201).json({
+    success: true,
+    message: "회원가입 완료!"
+});
     });
   } catch (err) {
     console.error("서버 오류:", err);
@@ -1327,4 +1330,6 @@ const server = app.listen(PORT, "0.0.0.0", () => {
 server.on("error", (err) => {
   console.error("서버 실행 오류:", err);
 });
+
+
 
