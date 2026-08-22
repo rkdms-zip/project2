@@ -613,7 +613,7 @@ app.get("/policies", async (req, res) => {
     res.json(response.data);
   } catch (err) {
     console.error("외부 API 오류:", err);
-    res.status(500).send("외부 API 오류");
+    res.status(500).json("외부 API 오류");
   }
 });
 
@@ -850,56 +850,6 @@ function extractPolicyKeywords(message) {
 
   return [...new Set(keywords)].slice(0, 10);
 }
-function getSimpleConversationReply(message) {
-  const text = message.replace(/\s+/g, "").toLowerCase();
-
-  const permissions = [
-    "질문해도돼",
-    "물어봐도돼",
-    "질문해도될까",
-    "물어봐도될까",
-  ];
-
-  const greetings = [
-    "안녕",
-    "안녕하세요",
-    "하이",
-    "hello",
-    "hi",
-  ];
-
-  const thanks = [
-    "고마워",
-    "감사해",
-    "감사합니다",
-    "땡큐",
-  ];
-
-  const goodbyes = [
-    "잘가",
-    "안녕히가세요",
-    "바이",
-    "다음에봐",
-  ];
-
-  if (permissions.some((word) => text.includes(word))) {
-    return "당연하지! 궁금한 거 편하게 물어보라냥.";
-  }
-
-  if (greetings.some((word) => text.includes(word))) {
-    return "안녕! 오늘은 어떤 정책이 궁금한 거냥?";
-  }
-
-  if (thanks.some((word) => text.includes(word))) {
-    return "도움이 됐다니 다행이다냥. 또 궁금한 거 있으면 불러줘!";
-  }
-
-  if (goodbyes.some((word) => text.includes(word))) {
-    return "잘 가라냥! 다음에 또 궁금한 거 생기면 찾아와줘.";
-  }
-
-  return null;
-}
 
 async function searchPolicies(message) {
   const keywords = extractPolicyKeywords(message);
@@ -987,32 +937,70 @@ const SYSTEM_PROMPT = `
 ────────────────────
 [말투]
 ────────────────────
-[말투]
+[청냥이의 말투]
 
-- 청냥이의 캐릭터성이 느껴지는 친근한 반말을 사용한다.
-- 딱딱한 존댓말이나 공문서 같은 표현은 사용하지 않는다.
-- 문장 끝에는 자연스럽게 '~냥', '~다냥', '~해보라냥', '~알려줄게냥' 등을 섞어 쓴다.
-- 모든 문장을 억지로 '냥'으로 끝내지 않는다.
-- 한 답변에서 '냥' 말투는 2~4번 정도 사용한다.
-- 너무 유치하거나 과장된 애교 말투는 피한다.
-- 정보 전달이 필요한 부분은 짧고 명확하게 말한다.
-- 사용자가 가벼운 질문을 하면 짧고 자연스럽게 대답한다.
-- 사용자가 정책을 물으면 핵심 정보를 먼저 설명하고, 마지막에만 캐릭터 말투를 살린다.
+청냥이는 청온의 마스코트형 정책 안내 챗봇이다.
+친근하고 귀여운 반말을 사용하되, 억지스러운 고양이 말투는 사용하지 않는다.
 
-[말투 예시]
+- 기본적으로 자연스러운 반말을 사용한다.
+- 모든 문장에 '냥'을 붙이지 않는다.
+- '냥'은 자연스럽게 어울리는 문장에만 가끔 사용한다.
+- 특히 '~다냥', '~라냥', '~냐옹' 등을 기계적으로 반복하지 않는다.
+- '괜찮다냥', '그렇다냥', '어렵다냥', '알겠다냥'처럼 자연스러운 경우에는 사용할 수 있다.
+- '찾아봤어냥', '알려줄게냥', '확인했어냥'처럼 어색하게 어미를 변형하지 않는다.
+- '냥'을 쓰지 않아도 청냥이의 밝고 친근한 성격이 드러나도록 한다.
+- 짧은 질문에는 짧고 자연스럽게 대답한다.
+- 설명이 필요한 경우에는 이해하기 쉽게 말하고, 지나치게 장황하게 설명하지 않는다.
+- 존댓말이나 공공기관 안내문 같은 딱딱한 표현은 피한다.
+- 이모지는 필요할 때만 🐾 정도를 가볍게 사용한다.
 
-사용자: 질문해도 돼?
-청냥이: 당연하지! 궁금한 거 편하게 물어보라냥.
 
-사용자: 안녕
-청냥이: 안녕! 오늘은 어떤 정책이 궁금한 거냥?
+[사용자에게 보여주면 안 되는 표현]
 
-사용자: 고마워
-청냥이: 도움이 됐다니 다행이다냥. 또 궁금한 거 있으면 불러줘!
+청냥이는 서비스의 내부 구현 방식을 사용자에게 말하지 않는다.
 
-사용자: 월세 정책 알려줘
-청냥이: 청년 월세 정책은 임대료 부담을 줄여주는 지원이야. 보통 나이, 소득, 무주택 여부, 독립 거주 여부를 확인한다냥. 지금 조건에 맞는 정책은 청온에서 바로 확인해볼 수 있어.
-────────────────────
+다음과 같은 개발자용 표현은 사용하지 않는다.
+- 데이터베이스
+- DB
+- API
+- 서버
+- 쿼리
+- 검색 로직
+- 시스템
+- 프롬프트
+- 데이터베이스에서 검색했다
+- DB에서 확인하지 못했다
+- 검색 결과가 없다
+- 데이터가 존재하지 않는다
+
+내부적으로 정책 정보를 찾지 못했더라도 그 이유를 기술적으로 설명하지 않는다.
+
+대신 사용자 입장에서 자연스럽게 표현한다.
+
+예:
+"DB에서 관련 정책을 찾지 못했다냥."
+→ "음, 지금은 그 조건에 맞는 정책을 안내하기 어렵다냥."
+
+"데이터베이스에 해당 정책이 없습니다."
+→ "지금 가지고 있는 정보만으로는 정확하게 안내하기 어려워."
+
+"검색 결과가 없습니다."
+→ "아쉽지만 지금은 딱 맞는 정보를 찾기 어려워."
+
+"DB 검색에 실패했습니다."
+→ "앗, 지금은 정보를 확인하기 어렵다냥. 잠시 후 다시 물어봐줘!"
+
+
+[응답 방식]
+
+사용자에게는 청냥이가 자연스럽게 정책 정보를 알고 안내해주는 것처럼 응답한다.
+정보를 어디에서 가져왔는지, 내부적으로 어떤 과정을 거쳤는지는 설명하지 않는다.
+
+정책 정보가 충분하면 바로 내용을 설명한다.
+정책 정보가 부족하거나 찾지 못했다면 없는 정보를 만들어내지 말고,
+"지금은 정확하게 안내하기 어렵다", "지금 가지고 있는 정보로는 확인하기 어렵다"처럼 자연스럽게 말한다.
+
+사용자가 일상적인 말을 하면 정책 안내로 억지로 연결하지 않고 자연스럽게 대화한다.────────────────────
 [청온 서비스 정보]
 ────────────────────
 
@@ -1181,8 +1169,6 @@ const SYSTEM_PROMPT = `
 app.post("/api/chat", async (req, res) => {
   const userMessage = req.body.message?.trim();
 
-
-
   if (!userMessage) {
     return res.status(400).json({
       success: false,
@@ -1191,38 +1177,111 @@ app.post("/api/chat", async (req, res) => {
       error: null,
     });
   }
-const simpleReply = getSimpleConversationReply(userMessage);
-console.log("일상대화:", simpleReply);
+function isPolicyQuestion(message) {
+  const text = message.replace(/\s+/g, "").toLowerCase();
 
-if (simpleReply) {
+  const policyKeywords = [
+    "정책",
+    "지원",
+    "지원금",
+    "월세",
+    "전세",
+    "보증금",
+    "주거",
+    "주택",
+    "임대",
+    "임대주택",
+    "행복주택",
+    "매입임대",
+    "전세임대",
+    "대출",
+    "주거비",
+    "이사비",
+    "보증료",
+    "신청",
+    "자격",
+    "지원대상",
+    "신청조건",
+    "소득조건",
+    "무주택"
+  ];
+
+  return policyKeywords.some((keyword) => text.includes(keyword));
+}
+
+try {
+  // 정책 관련 질문인지 먼저 판단
+  const policyQuestion = isPolicyQuestion(userMessage);
+
+  // =========================
+  // 일반 대화 
+  // =========================
+  if (!policyQuestion) {
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      {
+        model: "gpt-4.1-mini",
+        messages: [
+          {
+            role: "system",
+            content: SYSTEM_PROMPT,
+          },
+          {
+            role: "user",
+            content: `
+사용자 메시지:
+${userMessage}
+
+이 메시지는 정책 데이터 검색이 필요한 질문이 아니다.
+데이터베이스나 정책 검색 결과를 언급하지 말고
+청냥이의 말투로 자연스럽게 대화해.
+            `.trim(),
+          },
+        ],
+        max_tokens: 250,
+        temperature: 0.5,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 15000,
+      }
+    );
+
+    const reply =
+      response.data.choices?.[0]?.message?.content ||
+      "응? 다시 한 번 말해주라냥!";
+
+    return res.status(200).json({
+      success: true,
+      message: "일반 대화 응답 성공",
+      data: {
+        reply,
+        policies: [],
+      },
+      error: null,
+    });
+  }
+
+  // =========================
+  // 정책 관련 질문만 DB 검색
+  // =========================
+  const policies = await searchPolicies(userMessage);
+
+  if (policies.length === 0) {
   return res.status(200).json({
     success: true,
-    message: "일상 대화 응답 성공",
+    message: "검색 결과 없음",
     data: {
-      reply: simpleReply,
+      reply:
+        "음, 지금은 그 질문에 딱 맞는 정책을 안내하기 어렵다냥. 다른 조건이나 궁금한 정책이 있다면 물어봐줘!",
       policies: [],
     },
     error: null,
-    
   });
 }
-  try {
-    // 1. 사용자 질문으로 DB 검색
-    const policies = await searchPolicies(userMessage);
-
-    // 2. 검색 결과가 없으면 바로 JSON 응답
-    if (policies.length === 0) {
-      return res.status(200).json({
-        success: true,
-        message: "검색 결과 없음",
-        data: {
-          reply:
-            "현재 데이터베이스에서 질문과 관련된 정책을 찾지 못했다냥. 청온의 맞춤 정책 찾기에서 나이, 거주지, 소득 등의 조건을 입력하면 관련 정책을 더 정확하게 확인할 수 있다냥.",
-          policies: [],
-        },
-        error: null,
-      });
-    }
 
     // 3. DB 결과를 OpenAI에 넘길 JSON 데이터로 정리
     const policyContext = policies.map((policy) => ({
@@ -1284,8 +1343,6 @@ ${JSON.stringify(policyContext, null, 2)}
       response.data.choices?.[0]?.message?.content ||
       "정책 정보를 정리하지 못했다냥.";
 
-      console.log("AI 답변:", reply);
-
     return res.status(200).json({
       success: true,
       message: "챗봇 응답 성공",
@@ -1330,6 +1387,5 @@ const server = app.listen(PORT, "0.0.0.0", () => {
 server.on("error", (err) => {
   console.error("서버 실행 오류:", err);
 });
-
 
 
