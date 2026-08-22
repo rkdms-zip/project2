@@ -10,6 +10,16 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
 
+import com.example.cheongon.API.ApiClient;
+import com.example.cheongon.API.ApiService;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class SignupActivity extends AppCompatActivity {
 
     EditText etSignupId;
@@ -66,11 +76,60 @@ public class SignupActivity extends AppCompatActivity {
                 return;
             }
 
-            Toast.makeText(
-                    SignupActivity.this,
-                    "회원가입 기능을 연결할 예정입니다.",
-                    Toast.LENGTH_SHORT
-            ).show();
+            ApiService apiService = ApiClient
+                    .getClient()
+                    .create(ApiService.class);
+
+            Map<String, String> user = new HashMap<>();
+
+            user.put("email", id);
+            user.put("password", password);
+            user.put("name", id);
+
+            apiService.signup(user).enqueue(
+                    new Callback<Map<String, Object>>() {
+
+                        @Override
+                        public void onResponse(
+                                Call<Map<String, Object>> call,
+                                Response<Map<String, Object>> response
+                        ) {
+
+                            if (response.isSuccessful()) {
+
+                                Toast.makeText(
+                                        SignupActivity.this,
+                                        "회원가입이 완료되었습니다.",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+
+                                finish();
+
+                            } else {
+
+                                Toast.makeText(
+                                        SignupActivity.this,
+                                        "회원가입에 실패했습니다.",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(
+                                Call<Map<String, Object>> call,
+                                Throwable t
+                        ) {
+
+                            Toast.makeText(
+                                    SignupActivity.this,
+                                    "서버 연결에 실패했습니다: "
+                                            + t.getMessage(),
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+            );
         });
     }
 }

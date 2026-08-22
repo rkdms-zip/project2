@@ -1376,6 +1376,55 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../화면/메인화면.html"));
 });
 
+app.post("/api/signup", async (req, res) => {
+    try {
+        const { email, password, name } = req.body;
+
+        // 필수값 확인
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "이메일과 비밀번호를 입력해주세요."
+            });
+        }
+
+        // 이메일 중복 확인
+        const [existingUser] = await pool.execute(
+            "SELECT users_id FROM users WHERE email = ?",
+            [email]
+        );
+
+        if (existingUser.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: "이미 사용 중인 이메일입니다."
+            });
+        }
+
+        // 회원가입 저장
+        const [result] = await pool.execute(
+            `INSERT INTO users 
+            (email, password, name, created_at, updated_at)
+            VALUES (?, ?, ?, NOW(), NOW())`,
+            [email, password, name || null]
+        );
+
+        res.status(201).json({
+            success: true,
+            message: "회원가입 성공",
+            users_id: result.insertId
+        });
+
+    } catch (error) {
+        console.error("회원가입 오류:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "서버 오류"
+        });
+    }
+});
+
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`서버 실행: http://localhost:${PORT}`);
 });
