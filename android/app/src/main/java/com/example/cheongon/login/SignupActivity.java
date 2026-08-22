@@ -98,28 +98,22 @@ public class SignupActivity extends AppCompatActivity {
                     new Callback<Map<String, Object>>() {
 
                         @Override
-                        public void onResponse(
-                                Call<Map<String, Object>> call,
-                                Response<Map<String, Object>> response
-                        ) {
-
+                        public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                             if (response.isSuccessful()) {
-
-                                Toast.makeText(
-                                        SignupActivity.this,
-                                        "회원가입이 완료되었습니다.",
-                                        Toast.LENGTH_SHORT
-                                ).show();
-
+                                Toast.makeText(SignupActivity.this, "회원가입이 완료되었습니다.", Toast.LENGTH_SHORT).show();
                                 finish();
-
                             } else {
+                                // 👇 서버가 거절한 '진짜 이유'를 꺼내서 토스트로 띄워주는 마법의 코드
+                                String errorMessage = "회원가입 실패";
+                                try {
+                                    if (response.errorBody() != null) {
+                                        errorMessage = response.errorBody().string();
+                                    }
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
 
-                                Toast.makeText(
-                                        SignupActivity.this,
-                                        "회원가입에 실패했습니다.",
-                                        Toast.LENGTH_SHORT
-                                ).show();
+                                Toast.makeText(SignupActivity.this, "서버의 거절 사유: " + errorMessage, Toast.LENGTH_LONG).show();
                             }
                         }
 
