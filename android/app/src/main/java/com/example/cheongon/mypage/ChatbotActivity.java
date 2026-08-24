@@ -21,7 +21,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
-import com.example.cheongon.server.Main;
+import com.example.cheongon.main.Main;
 
 // Retrofit 관련 패키지 임포트 필요 (나중에 서버 연결 시)
 
