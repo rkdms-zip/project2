@@ -104,56 +104,56 @@ public class ChatbotActivity extends AppCompatActivity {
         // 뒤로가기
         btnBack.setOnClickListener(view -> finish());
 
-        // 햄버거 메뉴 열기
-        btnMenu.setOnClickListener(view -> drawerLayout.openDrawer(GravityCompat.START));
-
-        // 메시지 전송 버튼
-        btnSend.setOnClickListener(view -> sendMessage());
-
-        // ==========================================
-        // 햄버거 메뉴 리스너 설정
-        // ==========================================
-
-        // 로그인
-        btnLogin.setOnClickListener(view -> {
-            Intent intent = new Intent(ChatbotActivity.this, LoginActivity.class);
-            startActivity(intent);
-        });
-
-        // 회원가입
-        btnSignUp.setOnClickListener(view -> {
-            Intent intent = new Intent(ChatbotActivity.this, SignupActivity.class);
-            startActivity(intent);
-        });
-
-        // 홈 이동
-        drawerHome.setOnClickListener(view -> {
-            Intent intent = new Intent(ChatbotActivity.this, Main.class);
-            startActivity(intent);
-            drawerLayout.closeDrawers();
-        });
-
-        // 정책 찾기 이동
-        drawerPolicy.setOnClickListener(view -> {
-            Intent intent = new Intent(ChatbotActivity.this, ConditionInputActivity.class);
-            startActivity(intent);
-            drawerLayout.closeDrawers();
-        });
-
-        // 로그인 후 프로필 (마이페이지) 클릭
-        layoutLoggedIn.setOnClickListener(view -> {
-            Intent intent = new Intent(ChatbotActivity.this, MyPageActivity.class);
-            startActivity(intent);
-            drawerLayout.closeDrawers();
-        });
-
-        // 로그아웃
-        btnLogout.setOnClickListener(view -> {
-            loginPreferences.edit().clear().apply();
-            updateDrawerLoginState();
-            drawerLayout.closeDrawers();
-            Toast.makeText(this, "로그아웃 되었습니다.", Toast.LENGTH_SHORT).show();
-        });
+//        // 햄버거 메뉴 열기
+//        btnMenu.setOnClickListener(view -> drawerLayout.openDrawer(GravityCompat.START));
+//
+//        // 메시지 전송 버튼
+//        btnSend.setOnClickListener(view -> sendMessage());
+//
+//        // ==========================================
+//        // 햄버거 메뉴 리스너 설정
+//        // ==========================================
+//
+//        // 로그인
+//        btnLogin.setOnClickListener(view -> {
+//            Intent intent = new Intent(ChatbotActivity.this, LoginActivity.class);
+//            startActivity(intent);
+//        });
+//
+//        // 회원가입
+//        btnSignUp.setOnClickListener(view -> {
+//            Intent intent = new Intent(ChatbotActivity.this, SignupActivity.class);
+//            startActivity(intent);
+//        });
+//
+//        // 홈 이동
+//        drawerHome.setOnClickListener(view -> {
+//            Intent intent = new Intent(ChatbotActivity.this, Main.class);
+//            startActivity(intent);
+//            drawerLayout.closeDrawers();
+//        });
+//
+//        // 정책 찾기 이동
+//        drawerPolicy.setOnClickListener(view -> {
+//            Intent intent = new Intent(ChatbotActivity.this, ConditionInputActivity.class);
+//            startActivity(intent);
+//            drawerLayout.closeDrawers();
+//        });
+//
+//        // 로그인 후 프로필 (마이페이지) 클릭
+//        layoutLoggedIn.setOnClickListener(view -> {
+//            Intent intent = new Intent(ChatbotActivity.this, MyPageActivity.class);
+//            startActivity(intent);
+//            drawerLayout.closeDrawers();
+//        });
+//
+//        // 로그아웃
+//        btnLogout.setOnClickListener(view -> {
+//            loginPreferences.edit().clear().apply();
+//            updateDrawerLoginState();
+//            drawerLayout.closeDrawers();
+//            Toast.makeText(this, "로그아웃 되었습니다.", Toast.LENGTH_SHORT).show();
+//        });
     }
 
     private void updateDrawerLoginState() {
