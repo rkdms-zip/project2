@@ -146,21 +146,15 @@
                 app:cornerRadius="25dp" />
         </LinearLayout>
 
-        <!-- 하단 메뉴 (공통 푸터) -->
-        <!-- 여기에 공통 하단 바 코드가 들어갑니다 (생략) -->
-        <LinearLayout
+        <!-- 하단바 -->
+        <include
             android:id="@+id/bottomMenu"
+            layout="@layout/bottom_menu"
             android:layout_width="0dp"
             android:layout_height="80dp"
-            android:background="#FFFFFF"
-            android:elevation="10dp"
-            android:gravity="center"
-            android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
-            <!-- 하단 바 내용 생략 (기존 파일들과 동일하게 붙여넣어주세요) -->
-        </LinearLayout>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

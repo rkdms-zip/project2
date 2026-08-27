@@ -16,6 +16,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.example.cheongon.R;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
+import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.mypage.MyPageActivity;
 import com.example.cheongon.main.Main;
 
@@ -81,6 +82,8 @@ public class PolicyDetailActivity extends AppCompatActivity {
 //    }
 
     private void initViews() {
+
+        new BottomMenu(this);
         // 기존 상세정보 뷰 연결
         btnBack = findViewById(R.id.btnBack);
         tvCategory = findViewById(R.id.tvCategory);

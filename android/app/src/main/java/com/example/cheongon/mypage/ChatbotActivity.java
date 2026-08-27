@@ -15,13 +15,14 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
 import com.example.cheongon.main.Hamburger;
+import com.example.cheongon.main.BottomMenu; // 👈 하단 메뉴 기능 추가
 
 // 추후 API 연동 시 사용할 패키지
 // import com.example.cheongon.API.ApiClient;
 // import com.example.cheongon.API.ApiService;
 // import retrofit2.Call;
 // import retrofit2.Callback;
-//  import retrofit2.Response;
+// import retrofit2.Response;
 
 public class ChatbotActivity extends AppCompatActivity {
 
@@ -32,6 +33,7 @@ public class ChatbotActivity extends AppCompatActivity {
     private LinearLayout chatWindow;
     private EditText userInput;
     private Button btnSend;
+
     private Hamburger hamburger;
 
     @Override
@@ -39,7 +41,9 @@ public class ChatbotActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chatbot);
 
+        // 햄버거 메뉴와 하단 메뉴 모두 활성화
         hamburger = new Hamburger(this);
+        new BottomMenu(this);
 
         initViews();
         setupListeners();
@@ -52,7 +56,6 @@ public class ChatbotActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // 화면에 다시 돌아올 때 햄버거 메뉴의 로그인 정보도 새로고침
         if (hamburger != null) {
             hamburger.updateLoginState();
         }
