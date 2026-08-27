@@ -1,1 +1,3 @@
 android/.idea/
+android/app/src/main/java/com/example/cheongon/API/ApiClient.java
+server/node_modules/

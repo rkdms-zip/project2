@@ -1,6 +1,5 @@
 package com.example.cheongon.mypage;
 
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,73 +10,56 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.example.cheongon.R;
-import com.example.cheongon.login.LoginActivity;
-import com.example.cheongon.login.SignupActivity;
-import com.example.cheongon.recommendation.ConditionInputActivity;
-import com.example.cheongon.main.Main;
+import com.example.cheongon.main.Hamburger;
 
-// Retrofit 관련 패키지 임포트 필요 (나중에 서버 연결 시)
+// 추후 API 연동 시 사용할 패키지
+// import com.example.cheongon.API.ApiClient;
+// import com.example.cheongon.API.ApiService;
+// import retrofit2.Call;
+// import retrofit2.Callback;
+//  import retrofit2.Response;
 
 public class ChatbotActivity extends AppCompatActivity {
 
-    private DrawerLayout drawerLayout;
-    private TextView btnMenu;
-    private ImageView btnBack; // 👈 방금 추가하신 파란 바 뒤로가기 버튼
-
-    // 햄버거 메뉴 레이아웃 요소들
-    private LinearLayout layoutLoggedOut;
-    private LinearLayout layoutLoggedIn;
-    private LinearLayout layoutMemberMenu;
-
-    private TextView tvUserName;
-    private TextView btnLogin;
-    private TextView btnSignUp;
-    private TextView btnLogout;
-
-    private TextView drawerHome;
-    private TextView drawerPolicy;
-
-    private SharedPreferences loginPreferences;
+    private ImageView btnBack;
 
     // 챗봇 화면 요소들
     private ScrollView chatScrollView;
     private LinearLayout chatWindow;
     private EditText userInput;
     private Button btnSend;
+    private Hamburger hamburger;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chatbot);
 
-        loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);
+        hamburger = new Hamburger(this);
 
         initViews();
-        updateDrawerLoginState();
         setupListeners();
 
-        // 챗봇 첫 시작 인사말 추가
+        // 챗봇 첫 시작 인사말
         addAiMessage("안녕! 나는 청온의 도우미 청냥이야 🐾\n궁금한 거 물어봐줘!");
     }
 
+    // 화면에 다시 돌아올 때 햄버거 메뉴 로그인 정보 새로고침
     @Override
     protected void onResume() {
         super.onResume();
-        // 화면으로 다시 돌아올 때 로그인 상태 새로고침
-        updateDrawerLoginState();
+        // 화면에 다시 돌아올 때 햄버거 메뉴의 로그인 정보도 새로고침
+        if (hamburger != null) {
+            hamburger.updateLoginState();
+        }
     }
 
     private void initViews() {
-        // 공통 상단바 뷰
-        drawerLayout = findViewById(R.id.drawerLayout);
-        btnMenu = findViewById(R.id.btnMenu);
+        // 상단 뒤로가기
         btnBack = findViewById(R.id.btnBack);
 
         // 챗봇 영역 뷰
@@ -85,92 +67,14 @@ public class ChatbotActivity extends AppCompatActivity {
         chatWindow = findViewById(R.id.chatWindow);
         userInput = findViewById(R.id.userInput);
         btnSend = findViewById(R.id.btnSend);
-
-        // 햄버거 메뉴 내부 뷰
-        layoutLoggedOut = findViewById(R.id.layoutLoggedOut);
-        layoutLoggedIn = findViewById(R.id.layoutLoggedIn);
-        layoutMemberMenu = findViewById(R.id.layoutMemberMenu);
-
-        tvUserName = findViewById(R.id.tvUserName);
-        btnLogin = findViewById(R.id.btnLogin);
-        btnSignUp = findViewById(R.id.btnSignUp);
-        btnLogout = findViewById(R.id.btnLogout);
-
-        drawerHome = findViewById(R.id.drawerHome);
-        drawerPolicy = findViewById(R.id.drawerPolicy);
     }
 
     private void setupListeners() {
         // 뒤로가기
         btnBack.setOnClickListener(view -> finish());
 
-//        // 햄버거 메뉴 열기
-//        btnMenu.setOnClickListener(view -> drawerLayout.openDrawer(GravityCompat.START));
-//
-//        // 메시지 전송 버튼
-//        btnSend.setOnClickListener(view -> sendMessage());
-//
-//        // ==========================================
-//        // 햄버거 메뉴 리스너 설정
-//        // ==========================================
-//
-//        // 로그인
-//        btnLogin.setOnClickListener(view -> {
-//            Intent intent = new Intent(ChatbotActivity.this, LoginActivity.class);
-//            startActivity(intent);
-//        });
-//
-//        // 회원가입
-//        btnSignUp.setOnClickListener(view -> {
-//            Intent intent = new Intent(ChatbotActivity.this, SignupActivity.class);
-//            startActivity(intent);
-//        });
-//
-//        // 홈 이동
-//        drawerHome.setOnClickListener(view -> {
-//            Intent intent = new Intent(ChatbotActivity.this, Main.class);
-//            startActivity(intent);
-//            drawerLayout.closeDrawers();
-//        });
-//
-//        // 정책 찾기 이동
-//        drawerPolicy.setOnClickListener(view -> {
-//            Intent intent = new Intent(ChatbotActivity.this, ConditionInputActivity.class);
-//            startActivity(intent);
-//            drawerLayout.closeDrawers();
-//        });
-//
-//        // 로그인 후 프로필 (마이페이지) 클릭
-//        layoutLoggedIn.setOnClickListener(view -> {
-//            Intent intent = new Intent(ChatbotActivity.this, MyPageActivity.class);
-//            startActivity(intent);
-//            drawerLayout.closeDrawers();
-//        });
-//
-//        // 로그아웃
-//        btnLogout.setOnClickListener(view -> {
-//            loginPreferences.edit().clear().apply();
-//            updateDrawerLoginState();
-//            drawerLayout.closeDrawers();
-//            Toast.makeText(this, "로그아웃 되었습니다.", Toast.LENGTH_SHORT).show();
-//        });
-    }
-
-    private void updateDrawerLoginState() {
-        boolean isLoggedIn = loginPreferences.getBoolean("isLoggedIn", false);
-
-        if (isLoggedIn) {
-            layoutLoggedOut.setVisibility(View.GONE);
-            layoutLoggedIn.setVisibility(View.VISIBLE);
-            layoutMemberMenu.setVisibility(View.VISIBLE);
-
-            String userName = loginPreferences.getString("userName", "사용자");
-            tvUserName.setText(userName + "님");
-        } else {
-            layoutLoggedOut.setVisibility(View.VISIBLE);
-            layoutLoggedIn.setVisibility(View.GONE);
-            layoutMemberMenu.setVisibility(View.GONE);
-        }
+        // 메시지 전송 버튼
+        btnSend.setOnClickListener(view -> sendMessage());
     }
 
     private void sendMessage() {
@@ -184,26 +88,36 @@ public class ChatbotActivity extends AppCompatActivity {
         // 2. "생각 중..." 로딩 메시지 추가
         View loadingView = addAiMessage("생각 중...");
 
-        // 3. 서버(OpenAI)로 요청 보내기 (나중에 주석 풀고 구현하시면 됩니다!)
-        // TODO: ApiService를 이용해 POST /api/chat 통신 구현
+        // ===============================================
+        // 3. 서버(OpenAI 챗봇 API)로 요청 보내기 (TODO)
+        // ===============================================
         /*
-        ChatRequest request = new ChatRequest(text);
-        apiService.sendChatMessage(request).enqueue(new Callback<ChatResponse>() {
+        ApiService apiService = ApiClient.getClient().create(ApiService.class);
+
+        // 서버로 보낼 메시지 (예: Map 또는 DTO 활용)
+        Map<String, String> request = new HashMap<>();
+        request.put("message", text);
+
+        apiService.sendChatMessage(request).enqueue(new Callback<Map<String, Object>>() {
             @Override
-            public void onResponse(Call<ChatResponse> call, Response<ChatResponse> response) {
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                // 생각 중... 메시지 삭제
                 chatWindow.removeView(loadingView);
 
                 if (response.isSuccessful() && response.body() != null) {
-                    addAiMessage(response.body().getReply());
+                    // 서버 응답 구조(JSON)에 맞게 파싱해서 꺼내기
+                    // Map<String, Object> data = (Map<String, Object>) response.body().get("data");
+                    // String reply = (String) data.get("reply");
+                    // addAiMessage(reply);
                 } else {
                     addAiMessage("미안하다냥! 서버 연결에 문제가 생겼다냥 🐾");
                 }
             }
 
             @Override
-            public void onFailure(Call<ChatResponse> call, Throwable t) {
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
                 chatWindow.removeView(loadingView);
-                addAiMessage("서버 오류났다냥 🐾");
+                addAiMessage("서버 통신에 실패했다냥 🐾");
             }
         });
         */

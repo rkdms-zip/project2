@@ -21,7 +21,7 @@ public interface ApiService {
             @Path("users_id") int usersId
     );
 
-    //ㅎㅇㄱㅇ
+    // 회원가입
     @POST("signup")
     Call<Map<String, Object>> signup(
             @Body Map<String, String> user
@@ -32,6 +32,10 @@ public interface ApiService {
     Call<Map<String, Object>> login(
             @Body Map<String, String> user
     );
+
+    // 조건입력
+    @POST("api/user-conditions")
+    Call<Map<String, Object>> saveUserConditions(@Body Map<String, Object> conditions);
 
     // 찜 추가
     @POST("api/bookmark")
