@@ -68,9 +68,11 @@ public class Hamburger {
     private void setup() {
 
         // 햄버거 열기
-        btnMenu.setOnClickListener(view ->
-                drawerLayout.openDrawer(GravityCompat.START)
-        );
+        if (btnMenu != null) {
+            btnMenu.setOnClickListener(view ->
+                    drawerLayout.openDrawer(GravityCompat.START)
+            );
+        }
 
         // 로그인
         btnLogin.setOnClickListener(view ->

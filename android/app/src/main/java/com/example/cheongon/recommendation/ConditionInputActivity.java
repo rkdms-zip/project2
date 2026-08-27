@@ -3,6 +3,7 @@ package com.example.cheongon.recommendation;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -78,10 +79,14 @@ public class ConditionInputActivity extends AppCompatActivity {
                 int age = 19 + progress;
                 tvAge.setText(age + "세");
             }
+
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
         });
 
         // 스피너 항목 설정
@@ -203,7 +208,29 @@ public class ConditionInputActivity extends AppCompatActivity {
 
     // Spinner 공통 세팅 함수
     private void setSpinner(Spinner spinner, String[] items) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, items);
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items) {
+
+            // 1. 스피너가 닫혀있을 때
+            @Override
+            public View getView(int position, View convertView, android.view.ViewGroup parent) {
+                View view = super.getView(position, convertView, parent);
+                TextView tv = (TextView) view;
+                tv.setTextColor(android.graphics.Color.parseColor("#191F28"));
+                tv.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+                return view;
+            }
+
+            // 2. 스피너를 눌러서 아래로 펼쳐졌을 때
+            @Override
+            public View getDropDownView(int position, View convertView, android.view.ViewGroup parent) {
+                View view = super.getDropDownView(position, convertView, parent);
+                TextView tv = (TextView) view;
+                tv.setTextColor(android.graphics.Color.parseColor("#191F28"));
+                tv.setBackgroundColor(android.graphics.Color.parseColor("#FFFFFF"));
+                return view;
+            }
+        };
+
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
     }
