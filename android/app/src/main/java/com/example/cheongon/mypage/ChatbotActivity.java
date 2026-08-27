@@ -20,6 +20,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.example.cheongon.R;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
+import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.recommendation.ConditionInputActivity;
 import com.example.cheongon.main.Main;
 
@@ -57,6 +58,8 @@ public class ChatbotActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chatbot);
 
+        new BottomMenu(this);
+
         loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);
 
         initViews();
@@ -66,6 +69,8 @@ public class ChatbotActivity extends AppCompatActivity {
         // 챗봇 첫 시작 인사말 추가
         addAiMessage("안녕! 나는 청온의 도우미 청냥이야 🐾\n궁금한 거 물어봐줘!");
     }
+
+
 
     @Override
     protected void onResume() {

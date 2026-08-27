@@ -48,6 +48,14 @@
                         android:textSize="28sp" />
 
                     <!-- 로고 -->
+                    <ImageView
+                        android:layout_width="35dp"
+                        android:layout_height="35dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="청온 로고"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/logo" />
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -153,6 +161,7 @@
 
         </ScrollView>
 
+        <!-- 하단바 -->
         <include
             android:id="@+id/bottomMenu"
             layout="@layout/bottom_menu"
