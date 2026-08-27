@@ -51,6 +51,10 @@
             android:name=".mypage.ChatbotActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".mypage.MyPageActivity"
+            android:exported="false"/>
+
     </application>
 
 </manifest>

@@ -27,11 +27,11 @@ public interface ApiService {
             @Body Map<String, String> user
     );
 
-//    // 로그인
-//    @POST("login")
-//    Call<Map<String, Object>> login(
-//            @Body Map<String, String> user
-//    );
+    // 로그인
+    @POST("login")
+    Call<Map<String, Object>> login(
+            @Body Map<String, String> user
+    );
 
     // 찜 추가
     @POST("api/bookmark")

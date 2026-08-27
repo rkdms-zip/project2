@@ -12,7 +12,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
-import com.example.cheongon.server.Main;
+import com.example.cheongon.main.Main;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 
