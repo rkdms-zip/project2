@@ -58,6 +58,13 @@ public class Main extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // 🐾 우측 하단 플로팅 챗봇 버튼 클릭 시 챗봇 화면으로 이동
+        FrameLayout btnFloatingChatbot = findViewById(R.id.btnFloatingChatbot);
+        btnFloatingChatbot.setOnClickListener(view -> {
+            Intent intent = new Intent(Main.this, ChatbotActivity.class);
+            startActivity(intent);
+        });
+
     }
 
     @Override
