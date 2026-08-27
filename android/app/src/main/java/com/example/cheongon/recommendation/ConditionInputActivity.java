@@ -21,7 +21,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.mypage.MyPageActivity;
-import com.example.cheongon.server.Main;
+import com.example.cheongon.main.Main;
 
 public class ConditionInputActivity extends AppCompatActivity {
 
