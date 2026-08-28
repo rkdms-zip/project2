@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.cheongon.R;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
+import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 
@@ -48,9 +49,14 @@ public class ConditionInputActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_condition_input);
 
+        // 햄버거 메뉴
         hamburger = new Hamburger(this);
 
+        // 상단 헤더
         new TopHeader(this);
+
+        // 하단 메뉴
+        new BottomMenu(this);
 
         // XML 뷰 연결
         tvAge = findViewById(R.id.tvAge);

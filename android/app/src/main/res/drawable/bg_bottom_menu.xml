@@ -10,8 +10,8 @@
         android:color="#30000000" />
 
     <corners
-        android:topLeftRadius="20dp"
-        android:topRightRadius="20dp"
+        android:topLeftRadius="25dp"
+        android:topRightRadius="25dp"
         android:bottomLeftRadius="0dp"
         android:bottomRightRadius="0dp" />
 

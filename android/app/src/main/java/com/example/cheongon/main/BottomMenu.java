@@ -31,39 +31,46 @@ public class BottomMenu {
     private void setup() {
 
         // 홈
-        btnHome.setOnClickListener(view -> {
+        if (btnHome != null) {
+            btnHome.setOnClickListener(view -> {
 
-            if (!(activity instanceof Main)) {
-
-                Intent intent =
-                        new Intent(activity, Main.class);
-
-                activity.startActivity(intent);
-            }
-        });
+                if (!(activity instanceof Main)) {
+                    Intent intent = new Intent(activity, Main.class);
+                    activity.startActivity(intent);
+                    activity.finish();
+                }
+            });
+        }
 
         // 정책 찾기
-        btnPolicy.setOnClickListener(view -> {
+        if (btnPolicy != null) {
+            btnPolicy.setOnClickListener(view -> {
 
-            Intent intent =
-                    new Intent(
+                if (!(activity instanceof ConditionInputActivity)) {
+                    Intent intent = new Intent(
                             activity,
                             ConditionInputActivity.class
                     );
 
-            activity.startActivity(intent);
-        });
+                    activity.startActivity(intent);
+                }
+            });
+        }
 
         // 취업 도구
-        btnCalendar.setOnClickListener(view -> {
+        if (btnCalendar != null) {
+            btnCalendar.setOnClickListener(view -> {
 
-            // 취업 도구 Activity 만들어지면 연결
-        });
+                // 취업 도구 Activity 만들어지면 연결
+            });
+        }
 
         // 커뮤니티
-        btnMyPage.setOnClickListener(view -> {
+        if (btnMyPage != null) {
+            btnMyPage.setOnClickListener(view -> {
 
-            // 커뮤니티 Activity 만들어지면 연결
-        });
+                // 커뮤니티 Activity 만들어지면 연결
+            });
+        }
     }
 }

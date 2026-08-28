@@ -3,13 +3,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/bottomMenu"
     android:layout_width="match_parent"
-    android:layout_height="100dp"
+    android:layout_height="88dp"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginBottom="12dp"
     android:background="@drawable/bg_bottom_menu"
-    android:elevation="8dp"
+    android:elevation="10dp"
     android:gravity="center"
     android:orientation="horizontal"
-    android:paddingTop="5dp"
-    android:paddingBottom="4dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
 
 
