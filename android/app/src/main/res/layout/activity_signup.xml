@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="#FFFFFF">
 
-    <!-- 회원가입 화면 내용 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -28,7 +28,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="80dp"
+            android:layout_marginTop="50dp"
             android:text="회원가입"
             android:textColor="#2F6FED"
             android:textSize="28sp"
@@ -37,33 +37,49 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:text="청온과 함께 맞춤 정책을 찾아보세요"
             android:textColor="#555555"
             android:textSize="15sp" />
 
+        <!-- [수정] 아이디 입력칸 -->
+        <!-- DB의 name 컬럼에 저장되지만 화면에서는 아이디로 표시 -->
         <EditText
             android:id="@+id/etSignupId"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="40dp"
+            android:layout_marginTop="30dp"
             android:background="@drawable/edittext_background"
-            android:hint="이메일"
+            android:hint="아이디"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:inputType="text" />
 
+        <!-- [수정] 이메일 입력칸 -->
+        <EditText
+            android:id="@+id/etSignupEmail"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/edittext_background"
+            android:hint="이메일"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:inputType="textEmailAddress" />
+
+        <!-- 비밀번호 -->
         <EditText
             android:id="@+id/etSignupPassword"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/edittext_background"
-            android:hint="비밀번호"
+            android:hint="비밀번호 (영문, 숫자, 특수문자 8자 이상)"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:inputType="textPassword" />
 
+        <!-- 비밀번호 확인 -->
         <EditText
             android:id="@+id/etSignupPasswordCheck"
             android:layout_width="match_parent"
@@ -75,6 +91,7 @@
             android:paddingEnd="18dp"
             android:inputType="textPassword" />
 
+        <!-- 회원가입 버튼 -->
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSignup"
             android:layout_width="match_parent"

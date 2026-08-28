@@ -32,9 +32,13 @@ db.connect((err) => {
 
 // 회원가입
 app.post("/signup", async (req, res) => {
-  const { email, password, name } = req.body;
 
-  if (!email || !password || !name) {
+  // [수정] 앱에서는 user_id라는 이름으로 아이디를 받음
+  // DB 컬럼은 변경하지 않고 기존 name 컬럼에 저장
+  const { user_id, email, password } = req.body;
+
+  // [수정] name 대신 user_id 입력 여부 확인
+  if (!user_id || !email || !password) {
     return res.status(400).send("항목을 전부 입력해주세요.");
   }
 
@@ -56,18 +60,23 @@ app.post("/signup", async (req, res) => {
   try {
     const hashed = await bcrypt.hash(password, 10);
 
+    // [수정] DB 구조는 그대로 유지
+    // 앱에서 받은 user_id를 기존 DB의 name 컬럼에 저장
     const sql = "INSERT INTO users (email, password, name) VALUES (?, ?, ?)";
 
-    db.query(sql, [email, hashed, name], (err) => {
+    // [수정] 세 번째 값만 name 대신 user_id 사용
+    db.query(sql, [email, hashed, user_id], (err) => {
       if (err) {
         console.error("DB 쿼리 오류:", err);
-        return res.status(400).send("이미 존재하는 이메일입니다.");
+
+        // [수정] 아이디 또는 이메일 중복 오류를 하나의 메시지로 처리
+        return res.status(400).send("이미 사용 중인 아이디 또는 이메일입니다.");
       }
 
       res.status(201).json({
-    success: true,
-    message: "회원가입 완료!"
-});
+        success: true,
+        message: "회원가입 완료!"
+      });
     });
   } catch (err) {
     console.error("서버 오류:", err);
@@ -76,14 +85,119 @@ app.post("/signup", async (req, res) => {
 });
 
 
+// [추가] 아이디 자동 중복 확인
+// 앱의 user_id는 DB에서 기존 name 컬럼과 비교
+app.post("/api/check-id", (req, res) => {
+
+  const { user_id } = req.body;
+
+  if (!user_id) {
+    return res.status(400).json({
+      success: false,
+      available: false,
+      message: "아이디를 입력해주세요."
+    });
+  }
+
+  // [추가] DB 구조 변경 없이 기존 name 컬럼 사용
+  const sql = "SELECT users_id FROM users WHERE name = ?";
+
+  db.query(sql, [user_id], (err, result) => {
+    if (err) {
+      console.error("아이디 중복 확인 오류:", err);
+
+      return res.status(500).json({
+        success: false,
+        available: false,
+        message: "아이디 확인 중 오류가 발생했습니다."
+      });
+    }
+
+    // [추가] 이미 같은 아이디가 존재하는 경우
+    if (result.length > 0) {
+      return res.status(409).json({
+        success: false,
+        available: false,
+        message: "이미 사용 중인 아이디입니다."
+      });
+    }
+
+    // [추가] 사용 가능한 아이디인 경우
+    res.json({
+      success: true,
+      available: true,
+      message: "사용 가능한 아이디입니다."
+    });
+  });
+});
+
+
+// [추가] 이메일 자동 중복 확인
+app.post("/api/check-email", (req, res) => {
+
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({
+      success: false,
+      available: false,
+      message: "이메일을 입력해주세요."
+    });
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({
+      success: false,
+      available: false,
+      message: "올바른 이메일 형식이 아닙니다."
+    });
+  }
+
+  // [추가] 기존 email 컬럼에서 이메일 중복 확인
+  const sql = "SELECT users_id FROM users WHERE email = ?";
+
+  db.query(sql, [email], (err, result) => {
+    if (err) {
+      console.error("이메일 중복 확인 오류:", err);
+
+      return res.status(500).json({
+        success: false,
+        available: false,
+        message: "이메일 확인 중 오류가 발생했습니다."
+      });
+    }
+
+    // [추가] 이미 같은 이메일이 존재하는 경우
+    if (result.length > 0) {
+      return res.status(409).json({
+        success: false,
+        available: false,
+        message: "이미 사용 중인 이메일입니다."
+      });
+    }
+
+    // [추가] 사용 가능한 이메일인 경우
+    res.json({
+      success: true,
+      available: true,
+      message: "사용 가능한 이메일입니다."
+    });
+  });
+});
+
 
 // 로그인
 app.post("/login", async (req, res) => {
-  const { email, password } = req.body;
 
-  const sql = "SELECT * FROM users WHERE email = ?";
+  // [수정] 이메일 대신 앱에서 user_id를 받음
+  const { user_id, password } = req.body;
 
-  db.query(sql, [email], async (err, result) => {
+  // [수정] 기존 email 컬럼이 아닌 name 컬럼에서 아이디 검색
+  const sql = "SELECT * FROM users WHERE name = ?";
+
+  db.query(sql, [user_id], async (err, result) => {
     if (err) {
       console.error("DB 오류:", err);
       return res.status(500).send("DB 오류");
@@ -91,7 +205,8 @@ app.post("/login", async (req, res) => {
 
     if (result.length === 0) {
       return res.status(400).json({
-        message: "이메일 또는 비밀번호가 올바르지 않습니다.",
+        // [수정] 사용자에게 이메일이 아닌 아이디로 안내
+        message: "아이디 또는 비밀번호가 올바르지 않습니다.",
       });
     }
 
@@ -101,7 +216,8 @@ app.post("/login", async (req, res) => {
 
     if (!match) {
       return res.status(400).json({
-        message: "이메일 또는 비밀번호가 올바르지 않습니다.",
+        // [수정] 사용자에게 이메일이 아닌 아이디로 안내
+        message: "아이디 또는 비밀번호가 올바르지 않습니다.",
       });
     }
 
@@ -109,12 +225,16 @@ app.post("/login", async (req, res) => {
       message: "로그인 성공",
       user: {
         id: user.users_id,
+
+        // [수정] DB의 name 값을 앱에서는 user_id로 전달
+        user_id: user.name,
+
         email: user.email,
-        name: user.name,
       },
     });
   });
 });
+
 
 // 전체 정책 조회
 app.get("/api/policy", (req, res) => {

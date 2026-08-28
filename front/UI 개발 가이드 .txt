@@ -20,7 +20,7 @@ mypage:
 - MyPageActivity
 
 recommendation:
-- ConditionInputActivity
+- ConditionInputActivity 조건입력 화면
 - PolicyAdapter 정책 카드 연결
 - RecommendationActivity 정책 결과 화면
 - Recommendation 정책 데이터 연결
@@ -32,7 +32,7 @@ server:
 대표 컬러: #2563EB
 
 하단 바
-홈 정책찾기 취업도구 커뮤니티
+홈 정책찾기 취업도구 커뮤니티 마이페이지
 
 햄버거 
 마이페이지 캘린더 관심정책 알림 설정 로그아웃

@@ -1,17 +1,20 @@
 package com.example.cheongon.API;
+
 import com.example.cheongon.recommendation.Bookmark;
 import com.example.cheongon.recommendation.Recommendation;
 
 import java.util.List;
 import java.util.Map;
+
+import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
+import retrofit2.http.GET;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
-import retrofit2.Call;
-import retrofit2.http.GET;
-import com.example.cheongon.recommendation.BookmarkActivity;
 
 public interface ApiService {
+
     @GET("api/policy")
     Call<List<Map<String, Object>>> getPolicies();
 
@@ -27,6 +30,19 @@ public interface ApiService {
             @Body Map<String, String> user
     );
 
+    // [추가] 아이디 자동 중복 확인
+    // DB의 기존 name 컬럼에서 중복 확인
+    @POST("api/check-id")
+    Call<Map<String, Object>> checkIdDuplicate(
+            @Body Map<String, String> request
+    );
+
+    // [추가] 이메일 자동 중복 확인
+    @POST("api/check-email")
+    Call<Map<String, Object>> checkEmailDuplicate(
+            @Body Map<String, String> request
+    );
+
     // 로그인
     @POST("login")
     Call<Map<String, Object>> login(
@@ -35,7 +51,9 @@ public interface ApiService {
 
     // 조건입력
     @POST("api/user-conditions")
-    Call<Map<String, Object>> saveUserConditions(@Body Map<String, Object> conditions);
+    Call<Map<String, Object>> saveUserConditions(
+            @Body Map<String, Object> conditions
+    );
 
     // 찜 추가
     @POST("api/bookmark")
@@ -50,12 +68,14 @@ public interface ApiService {
     );
 
     // 찜 삭제
-    @retrofit2.http.DELETE("api/bookmark/{bookmark_id}")
+    @DELETE("api/bookmark/{bookmark_id}")
     Call<Map<String, Object>> deleteBookmark(
             @Path("bookmark_id") int bookmarkId
     );
 
-    // 🐾 챗봇 메시지 전송 API (서버 주소 경로에 맞게 수정 가능)
-    @POST("api/chat") // 서버의 챗봇 엔드포인트 주소
-    Call<Map<String, Object>> sendChatMessage(@Body Map<String, String> request);
+    // 챗봇 메시지 전송
+    @POST("api/chat")
+    Call<Map<String, Object>> sendChatMessage(
+            @Body Map<String, String> request
+    );
 }
