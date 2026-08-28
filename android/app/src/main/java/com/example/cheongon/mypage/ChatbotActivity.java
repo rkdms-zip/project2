@@ -15,14 +15,16 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
 import com.example.cheongon.main.Hamburger;
-import com.example.cheongon.main.BottomMenu; // 👈 하단 메뉴 기능 추가
+import com.example.cheongon.main.BottomMenu;
 
-// 추후 API 연동 시 사용할 패키지
-// import com.example.cheongon.API.ApiClient;
-// import com.example.cheongon.API.ApiService;
-// import retrofit2.Call;
-// import retrofit2.Callback;
-// import retrofit2.Response;
+import com.example.cheongon.API.ApiClient;
+import com.example.cheongon.API.ApiService;
+
+import java.util.HashMap;
+import java.util.Map;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ChatbotActivity extends AppCompatActivity {
 
@@ -91,39 +93,61 @@ public class ChatbotActivity extends AppCompatActivity {
         // 2. "생각 중..." 로딩 메시지 추가
         View loadingView = addAiMessage("생각 중...");
 
-        // ===============================================
-        // 3. 서버(OpenAI 챗봇 API)로 요청 보내기 (TODO)
-        // ===============================================
-        /*
+        // 3. 서버(Node.js /api/chat)로 요청 보내기
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
 
-        // 서버로 보낼 메시지 (예: Map 또는 DTO 활용)
         Map<String, String> request = new HashMap<>();
         request.put("message", text);
 
         apiService.sendChatMessage(request).enqueue(new Callback<Map<String, Object>>() {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
-                // 생각 중... 메시지 삭제
+                // "생각 중..." 메시지 삭제
                 chatWindow.removeView(loadingView);
 
                 if (response.isSuccessful() && response.body() != null) {
-                    // 서버 응답 구조(JSON)에 맞게 파싱해서 꺼내기
-                    // Map<String, Object> data = (Map<String, Object>) response.body().get("data");
-                    // String reply = (String) data.get("reply");
-                    // addAiMessage(reply);
+                    Map<String, Object> body = response.body();
+
+                    try {
+                        Map<String, Object> data = (Map<String, Object>) body.get("data");
+                        String reply = (String) data.get("reply");
+
+                        if (reply != null && !reply.isEmpty()) {
+                            addAiMessage(reply);
+                        } else {
+                            addAiMessage("청냥이가 답장을 받아오지 못했다냥! 🐾");
+                        }
+                    } catch (Exception e) {
+                        // 🔍 안드로이드 Logcat에 데이터 파싱 에러 출력
+                        android.util.Log.e("ChatbotError", "데이터 파싱 실패: " + e.getMessage());
+                        addAiMessage("응답을 처리하는 중에 문제가 생겼다냥 🐾");
+                    }
+
                 } else {
+                    // 🔍 서버가 200 외의 에러 코드(400, 500 등)를 보냈을 때의 로그
+                    try {
+                        String errorBody = response.errorBody() != null ? response.errorBody().string() : "정보 없음";
+                        android.util.Log.e("ChatbotError", "서버 응답 에러 [코드 " + response.code() + "]: " + errorBody);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
                     addAiMessage("미안하다냥! 서버 연결에 문제가 생겼다냥 🐾");
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                // "생각 중..." 메시지 삭제
                 chatWindow.removeView(loadingView);
+
+                // 🔍 아예 인터넷 연결이나 주소(IP)가 틀려서 통신 자체를 실패했을 때의 로그
+                android.util.Log.e("ChatbotError", "서버 통신 실패 (네트워크/주소 오류): " + t.getMessage());
+                t.printStackTrace();
+
                 addAiMessage("서버 통신에 실패했다냥 🐾");
             }
         });
-        */
     }
 
     // 유저 말풍선 뷰 생성

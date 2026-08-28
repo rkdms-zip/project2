@@ -54,4 +54,8 @@ public interface ApiService {
     Call<Map<String, Object>> deleteBookmark(
             @Path("bookmark_id") int bookmarkId
     );
+
+    // 🐾 챗봇 메시지 전송 API (서버 주소 경로에 맞게 수정 가능)
+    @POST("api/chat") // 서버의 챗봇 엔드포인트 주소
+    Call<Map<String, Object>> sendChatMessage(@Body Map<String, String> request);
 }

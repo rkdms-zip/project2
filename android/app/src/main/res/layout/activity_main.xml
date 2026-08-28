@@ -226,6 +226,32 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
+        <!-- =========================
+         우측 하단 둥근 플로팅 챗봇 버튼
+         ========================= -->
+        <FrameLayout
+            android:id="@+id/btnFloatingChatbot"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="96dp"
+            android:background="@drawable/circle"
+            android:elevation="8dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <!-- 안에 들어갈 청냥이 이미지 (logo.png) -->
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo"
+                android:contentDescription="챗봇 열기" />
+        </FrameLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- 햄버거 -->
