@@ -18,6 +18,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.main.Hamburger;
+import com.example.cheongon.main.TopHeader;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -48,6 +49,8 @@ public class ConditionInputActivity extends AppCompatActivity {
         setContentView(R.layout.activity_condition_input);
 
         hamburger = new Hamburger(this);
+
+        new TopHeader(this);
 
         // XML 뷰 연결
         tvAge = findViewById(R.id.tvAge);

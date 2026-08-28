@@ -17,6 +17,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.TopHeader;
 import com.example.cheongon.mypage.MyPageActivity;
 import com.example.cheongon.main.Main;
 
@@ -54,6 +55,8 @@ public class PolicyDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_policy_detail);
+
+        new TopHeader(this);
 
         // SharedPreferences 초기화
         loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);

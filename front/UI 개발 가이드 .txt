@@ -42,6 +42,16 @@ server:
 결과 뽑을 때 catogory_sub, category 둘 다 써도 될 듯
 
 공통 코드
+
+상단 바 자바
+<include
+    android:id="@+id/topHeader"
+    layout="@layout/top_header"
+    android:layout_width="match_parent"
+    android:layout_height="40dp" />
+
+new TopHeader(this); <-자바
+
 뒤로 가기 xml코드 
 <ImageView
             android:id="@+id/btnBack"
@@ -65,11 +75,16 @@ btnBack.setOnClickListener(view -> {
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintEnd_toEndOf="parent" />
 
+new BottomMenu(this); <-자바
+
+
 햄버거 추가 코드
 <include
-        android:id="@+id/drawerMenuInclude"
-        layout="@layout/hamburger"
-        android:layout_width="320dp"
-        android:layout_height="match_parent"
-        android:layout_gravity="start" />
+    android:id="@+id/drawerMenuInclude"
+    layout="@layout/hamburger"
+    android:layout_width="320dp"
+    android:layout_height="match_parent"
+    android:layout_gravity="end" />
+
+new Hamburger(this); <-자바
 

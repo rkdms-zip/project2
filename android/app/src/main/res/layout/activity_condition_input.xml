@@ -10,97 +10,23 @@
     android:background="#F7F8FA"
     tools:context=".recommendation.ConditionInputActivity">
 
-    <!-- ================================================= -->
     <!-- 메인 화면 -->
-    <!-- ================================================= -->
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
 
-        <!-- ================================================= -->
-        <!-- 상단 헤더 -->
-        <!-- ================================================= -->
-
-        <LinearLayout
-            android:id="@+id/headerLayout"
+        <!-- 공통 상단바 -->
+        <include
+            android:id="@+id/topHeader"
+            layout="@layout/top_header"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:background="#F7F8FA"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
+            android:layout_height="52dp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintEnd_toEndOf="parent" />
 
-
-            <!-- 왼쪽 : 로고 + 청온 -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:contentDescription="청온 로고"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/logo" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="청온"
-                    android:textColor="#2563EB"
-                    android:textSize="21sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-
-            <!-- 알림 -->
-            <ImageView
-                android:id="@+id/btnNotification"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:contentDescription="알림"
-                android:focusable="true"
-                android:padding="6dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/notification_g"
-                 />
-
-
-            <!-- 햄버거 -->
-            <TextView
-                android:id="@+id/btnMenu"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginStart="2dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="☰"
-                android:textColor="#222222"
-                android:textSize="26sp" />
-
-        </LinearLayout>
-
-
-        <!-- ================================================= -->
         <!-- 스크롤 영역 -->
-        <!-- ================================================= -->
-
         <ScrollView
             android:layout_width="0dp"
             android:layout_height="0dp"
@@ -108,7 +34,7 @@
             android:clipToPadding="false"
             android:fillViewport="true"
             android:scrollbars="none"
-            app:layout_constraintTop_toBottomOf="@id/headerLayout"
+            app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintBottom_toTopOf="@id/bottomMenu"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -120,10 +46,7 @@
                 android:orientation="vertical">
 
 
-                <!-- ================================================= -->
                 <!-- 조건 설정 타이틀 -->
-                <!-- ================================================= -->
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -218,11 +141,7 @@
 
                 </LinearLayout>
 
-
-                <!-- ================================================= -->
                 <!-- 연령 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -293,11 +212,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 거주지 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -345,11 +260,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 성별 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -413,11 +324,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 재직 상태 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -455,11 +362,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 가구 특성 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -497,11 +400,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 취약계층 여부 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -539,11 +438,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 병역 상태 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -581,11 +476,7 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 소득 현황 -->
-                <!-- ================================================= -->
-
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -623,12 +514,8 @@
 
                 </androidx.cardview.widget.CardView>
 
-
-                <!-- ================================================= -->
                 <!-- 매칭 결과 -->
-                <!-- ================================================= -->
-
-                <androidx.appcompat.widget.AppCompatButton
+               <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnMatching"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
@@ -648,10 +535,7 @@
         </ScrollView>
 
 
-        <!-- ================================================= -->
         <!-- 공통 하단바 -->
-        <!-- ================================================= -->
-
         <include
             android:id="@+id/bottomMenu"
             layout="@layout/bottom_menu"
@@ -663,16 +547,12 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-    <!-- ================================================= -->
     <!-- 햄버거 메뉴 -->
-    <!-- ================================================= -->
-
     <include
         android:id="@+id/drawerMenuInclude"
         layout="@layout/hamburger"
         android:layout_width="320dp"
-        android:layout_height="match_parent"
-        android:layout_gravity="start" />
+        android:layout_height="wrap_content"
+        android:layout_gravity="end" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

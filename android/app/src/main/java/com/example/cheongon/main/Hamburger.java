@@ -70,7 +70,7 @@ public class Hamburger {
         // 햄버거 열기
         if (btnMenu != null) {
             btnMenu.setOnClickListener(view ->
-                    drawerLayout.openDrawer(GravityCompat.START)
+                    drawerLayout.openDrawer(GravityCompat.END)
             );
         }
 

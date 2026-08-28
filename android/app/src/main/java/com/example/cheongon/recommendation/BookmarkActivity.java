@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
+import com.example.cheongon.main.TopHeader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,8 @@ public class BookmarkActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bookmark);
+
+        new TopHeader(this);
 
         recyclerBookmark = findViewById(R.id.recyclerBookmark);
 

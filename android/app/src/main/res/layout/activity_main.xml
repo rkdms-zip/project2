@@ -14,6 +14,16 @@
         android:layout_height="match_parent"
         android:background="#F7F8FA">
 
+        <!-- 상단 헤더 -->
+        <include
+            android:id="@+id/topHeader"
+            layout="@layout/top_header"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
         <!-- 메인 스크롤 영역 -->
         <ScrollView
             android:layout_width="0dp"
@@ -21,92 +31,25 @@
             android:clipToPadding="false"
             android:fillViewport="true"
             android:scrollbars="none"
+            app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintBottom_toTopOf="@id/bottomMenu"
-            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintEnd_toEndOf="parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingStart="20dp"
-                android:paddingTop="12dp"
                 android:paddingEnd="20dp"
                 android:paddingBottom="24dp">
-
-
-                <!-- 상단 헤더 -->
-                <LinearLayout
-                    android:id="@+id/headerLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="60dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <!-- 왼쪽 : 로고 + 청온 -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:contentDescription="청온 로고"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/logo" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="청온"
-                            android:textColor="#2563EB"
-                            android:textSize="21sp"
-                            android:textStyle="bold" />
-
-                    </LinearLayout>
-
-                    <!-- 알림 -->
-                    <ImageView
-                        android:id="@+id/btnNotification"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:contentDescription="알림"
-                        android:focusable="true"
-                        android:padding="6dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/notification_g"
-                         />
-
-                    <!-- 햄버거 -->
-                    <TextView
-                        android:id="@+id/btnMenu"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="2dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="☰"
-                        android:textColor="#222222"
-                        android:textSize="26sp" />
-
-                </LinearLayout>
 
                 <!-- 메인 배너 -->
                 <androidx.cardview.widget.CardView
                     android:id="@+id/bannerLayout"
                     android:layout_width="match_parent"
                     android:layout_height="180dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#3B6EF6"
                     app:cardCornerRadius="24dp"
                     app:cardElevation="6dp">
@@ -116,8 +59,7 @@
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_round">
 
-
-                        <!-- 왼쪽 문구 -->
+                        <!-- 배너 문구 -->
                         <LinearLayout
                             android:layout_width="220dp"
                             android:layout_height="match_parent"
@@ -151,6 +93,7 @@
 
                         </LinearLayout>
 
+                        <!-- 배너 캐릭터 -->
                         <ImageView
                             android:id="@+id/bannerCharacter"
                             android:layout_width="150dp"
@@ -166,7 +109,6 @@
                 </androidx.cardview.widget.CardView>
 
                 <!-- 최근 기록 -->
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -176,7 +118,6 @@
                     android:textColor="#111827"
                     android:textSize="18sp"
                     android:textStyle="bold" />
-
 
                 <androidx.cardview.widget.CardView
                     android:id="@+id/recentLayout"
@@ -226,9 +167,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- =========================
-         우측 하단 둥근 플로팅 챗봇 버튼
-         ========================= -->
+        <!-- 챗봇 버튼 -->
         <FrameLayout
             android:id="@+id/btnFloatingChatbot"
             android:layout_width="60dp"
@@ -236,31 +175,30 @@
             android:layout_marginEnd="24dp"
             android:layout_marginBottom="96dp"
             android:background="@drawable/circle"
-            android:elevation="8dp"
             android:clickable="true"
+            android:elevation="8dp"
             android:focusable="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <!-- 안에 들어갈 청냥이 이미지 (logo.png) -->
             <ImageView
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_gravity="center"
+                android:contentDescription="챗봇 열기"
                 android:scaleType="fitCenter"
-                android:src="@drawable/logo"
-                android:contentDescription="챗봇 열기" />
+                android:src="@drawable/logo" />
+
         </FrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- 햄버거 -->
-
+    <!-- 햄버거 메뉴 -->
     <include
         android:id="@+id/drawerMenuInclude"
         layout="@layout/hamburger"
         android:layout_width="320dp"
         android:layout_height="match_parent"
-        android:layout_gravity="start" />
+        android:layout_gravity="end" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

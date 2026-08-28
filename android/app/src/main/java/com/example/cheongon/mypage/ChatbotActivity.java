@@ -19,6 +19,7 @@ import com.example.cheongon.main.BottomMenu;
 
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
+import com.example.cheongon.main.TopHeader;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -46,6 +47,8 @@ public class ChatbotActivity extends AppCompatActivity {
         // 햄버거 메뉴와 하단 메뉴 모두 활성화
         hamburger = new Hamburger(this);
         new BottomMenu(this);
+
+        new TopHeader(this);
 
         initViews();
         setupListeners();
