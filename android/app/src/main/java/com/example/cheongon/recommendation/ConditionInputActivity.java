@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
@@ -33,7 +34,9 @@ public class ConditionInputActivity extends AppCompatActivity {
     private TextView tvAge, tvProgress;
     private SeekBar seekBarAge;
 
-    private Spinner spinnerRegion, spinnerSubRegion, spinnerJob, spinnerFamily, spinnerWeak, spinnerMilitary, spinnerIncome;
+    // spinnerIncome 대신 etIncome 선언
+    private Spinner spinnerRegion, spinnerSubRegion, spinnerJob, spinnerFamily, spinnerWeak, spinnerMilitary;
+    private EditText etIncome;
     private Button btnMale, btnFemale, btnMatching;
     private ImageView btnBack;
 
@@ -69,7 +72,7 @@ public class ConditionInputActivity extends AppCompatActivity {
         spinnerFamily = findViewById(R.id.spinnerFamily);
         spinnerWeak = findViewById(R.id.spinnerWeak);
         spinnerMilitary = findViewById(R.id.spinnerMilitary);
-        spinnerIncome = findViewById(R.id.spinnerIncome);
+        etIncome = findViewById(R.id.etIncome);
 
         btnMale = findViewById(R.id.btnMale);
         btnFemale = findViewById(R.id.btnFemale);
@@ -104,7 +107,6 @@ public class ConditionInputActivity extends AppCompatActivity {
         setSpinner(spinnerFamily, new String[]{"가구 특성을 선택해주세요", "1인 가구", "다인가구", "한부모 가구", "다문화 가구", "해당 없음"});
         setSpinner(spinnerWeak, new String[]{"취약계층 여부를 선택해주세요", "해당 없음", "기초생활수급자", "차상위계층", "장애인", "기타"});
         setSpinner(spinnerMilitary, new String[]{"병역 상태를 선택해주세요", "해당 없음", "미필", "복무 중", "군필", "면제"});
-        setSpinner(spinnerIncome, new String[]{"소득 현황을 선택해주세요", "기준 중위소득 50% 이하", "기준 중위소득 50~100%", "기준 중위소득 100~150%", "기준 중위소득 150% 초과", "소득 정보 없음"});
 
         // 성별 선택 버튼
         btnMale.setOnClickListener(view -> {
@@ -137,6 +139,21 @@ public class ConditionInputActivity extends AppCompatActivity {
                 return;
             }
 
+            // 소득 입력값 검증
+            String incomeStr = etIncome.getText().toString().trim();
+            if (incomeStr.isEmpty()) {
+                etIncome.setError("월 소득을 입력해주세요.");
+                return;
+            }
+
+            int incomeValue = 0;
+            try {
+                incomeValue = Integer.parseInt(incomeStr);
+            } catch (NumberFormatException e) {
+                etIncome.setError("올바른 숫자를 입력해주세요.");
+                return;
+            }
+
             // 현재 화면의 선택값 가져오기
             int age = 19 + seekBarAge.getProgress();
             String region = spinnerRegion.getSelectedItem().toString();
@@ -144,20 +161,6 @@ public class ConditionInputActivity extends AppCompatActivity {
             String family = spinnerFamily.getSelectedItem().toString();
             String weak = spinnerWeak.getSelectedItem().toString();
             String military = spinnerMilitary.getSelectedItem().toString();
-
-            //  소득 문자열을 숫자로 변환 (변환안하니까한글이라못받음)
-            String incomeText = spinnerIncome.getSelectedItem().toString();
-            int incomeValue = 0; // 기본값 (소득 정보 없음 또는 선택 안 함)
-
-            if (incomeText.contains("50% 이하")) {
-                incomeValue = 50;
-            } else if (incomeText.contains("50~100%")) {
-                incomeValue = 100;
-            } else if (incomeText.contains("100~150%")) {
-                incomeValue = 150;
-            } else if (incomeText.contains("150% 초과")) {
-                incomeValue = 200;
-            }
 
             // 서버로 보낼 데이터를 Map에 담기
             Map<String, Object> conditions = new HashMap<>();

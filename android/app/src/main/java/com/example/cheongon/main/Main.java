@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.widget.FrameLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 
 import com.example.cheongon.R;
 import com.example.cheongon.mypage.ChatbotActivity;
@@ -25,7 +26,6 @@ public class Main extends AppCompatActivity {
         // 하단 메뉴
         new BottomMenu(this);
 
-
         // 챗봇 플로팅 버튼
         FrameLayout btnFloatingChatbot =
                 findViewById(R.id.btnFloatingChatbot);
@@ -37,6 +37,18 @@ public class Main extends AppCompatActivity {
             );
             startActivity(intent);
         });
+
+        // 🐾 [추가] 메인 배너 클릭 시 챗봇 화면으로 이동
+        CardView bannerLayout = findViewById(R.id.bannerLayout);
+        if (bannerLayout != null) {
+            bannerLayout.setOnClickListener(view -> {
+                Intent intent = new Intent(
+                        Main.this,
+                        ChatbotActivity.class
+                );
+                startActivity(intent);
+            });
+        }
     }
 
     @Override
