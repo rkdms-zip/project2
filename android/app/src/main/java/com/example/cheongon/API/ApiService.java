@@ -30,14 +30,14 @@ public interface ApiService {
             @Body Map<String, String> user
     );
 
-    // [추가] 아이디 자동 중복 확인
+    // 아이디 자동 중복 확인
     // DB의 기존 name 컬럼에서 중복 확인
     @POST("api/check-id")
     Call<Map<String, Object>> checkIdDuplicate(
             @Body Map<String, String> request
     );
 
-    // [추가] 이메일 자동 중복 확인
+    // 이메일 자동 중복 확인
     @POST("api/check-email")
     Call<Map<String, Object>> checkEmailDuplicate(
             @Body Map<String, String> request

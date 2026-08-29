@@ -42,8 +42,7 @@
             android:textColor="#555555"
             android:textSize="15sp" />
 
-        <!-- [수정] 아이디 입력칸 -->
-        <!-- DB의 name 컬럼에 저장되지만 화면에서는 아이디로 표시 -->
+        <!-- 아이디 입력칸 -->
         <EditText
             android:id="@+id/etSignupId"
             android:layout_width="match_parent"
@@ -55,7 +54,7 @@
             android:paddingEnd="18dp"
             android:inputType="text" />
 
-        <!-- [수정] 이메일 입력칸 -->
+        <!-- 이메일 입력칸 -->
         <EditText
             android:id="@+id/etSignupEmail"
             android:layout_width="match_parent"

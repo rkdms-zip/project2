@@ -44,8 +44,10 @@ public class LoginActivity extends AppCompatActivity {
         tvFindPassword = findViewById(R.id.tvFindPassword);
         btnBack = findViewById(R.id.btnBack);
 
+        // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> finish());
 
+        // 로그인 버튼 클릭 리스너
         btnLogin.setOnClickListener(view -> {
             String id = etId.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
@@ -59,10 +61,10 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            // 👇 서버와 통신하는 부분 추가
+            // 🐾 서버로 보낼 로그인 데이터 구성 (서버의 user_id 키값에 맞춤)[cite: 10]
             ApiService apiService = ApiClient.getClient().create(ApiService.class);
             Map<String, String> loginData = new HashMap<>();
-            loginData.put("email", id); // 서버가 email을 받으므로 id 값을 email 키로 전송
+            loginData.put("user_id", id); // 서버가 user_id를 받으므로 일치시킴[cite: 10]
             loginData.put("password", password);
 
             apiService.login(loginData).enqueue(new Callback<Map<String, Object>>() {
@@ -77,16 +79,19 @@ public class LoginActivity extends AppCompatActivity {
                         Map<String, Object> user = (Map<String, Object>) body.get("user");
 
                         if (user != null) {
-                            // 3. user 안에서 id와 name 꺼내기 (Gson은 숫자를 무조건 Double로 받아서 int로 바꿔줘야 합니다)
+                            // 3. user 안에서 id와 user_id(name), email 꺼내기
+                            // (Gson은 숫자를 Double로 변환하므로 int로 형변환 필요)
                             int userId = ((Double) user.get("id")).intValue();
-                            String userName = (String) user.get("name");
+                            String userName = (String) user.get("user_id"); // 서버가 보내준 user_id (name)[cite: 10]
+                            String email = (String) user.get("email");       // 서버가 보내준 email[cite: 10]
 
-                            // 4. 안드로이드 수첩(SharedPreferences)에 확실하게 적어두기!!
+                            // 4. 안드로이드 수첩(SharedPreferences)에 로그인 정보 안전하게 저장
                             SharedPreferences loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);
                             SharedPreferences.Editor editor = loginPreferences.edit();
                             editor.putBoolean("isLoggedIn", true);
-                            editor.putInt("id", userId);           // 👈 드디어 id 저장!
+                            editor.putInt("id", userId);
                             editor.putString("userName", userName);
+                            editor.putString("email", email);
                             editor.apply();
 
                             Toast.makeText(LoginActivity.this, "청온에 오신 것을 환영합니다!", Toast.LENGTH_SHORT).show();
@@ -97,29 +102,31 @@ public class LoginActivity extends AppCompatActivity {
                             finish();
                         }
                     } else {
-                        Toast.makeText(LoginActivity.this, "이메일 또는 비밀번호가 올바르지 않습니다.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(LoginActivity.this, "아이디 또는 비밀번호가 올바르지 않습니다.", Toast.LENGTH_SHORT).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                    Toast.makeText(LoginActivity.this, "서버 연결에 실패했습니다.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LoginActivity.this, "서버 연결에 실패했습니다: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
         });
 
+        // 회원가입 화면으로 이동
         tvSignUp.setOnClickListener(view -> {
             Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
             startActivity(intent);
         });
 
+        // 비밀번호 찾기 화면으로 이동
         tvFindPassword.setOnClickListener(view -> {
             Intent intent = new Intent(LoginActivity.this, FindPasswordActivity.class);
             startActivity(intent);
         });
     }
 
-    // SharedPreferences에 사용자 정보 저장
+    // SharedPreferences에 사용자 정보 저장 보조 메서드
     private void saveLoginInfo(int userId, String userName, String email) {
         SharedPreferences loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);
         SharedPreferences.Editor editor = loginPreferences.edit();

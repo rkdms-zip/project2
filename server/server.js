@@ -30,46 +30,37 @@ db.connect((err) => {
   }
 });
 
-// 회원가입
+// ==========================================
+// 1. 회원가입 API (/signup)
+// ==========================================
 app.post("/signup", async (req, res) => {
-
-  // [수정] 앱에서는 user_id라는 이름으로 아이디를 받음
-  // DB 컬럼은 변경하지 않고 기존 name 컬럼에 저장
+  // 앱에서 보내주는 키값: user_id(아이디), email(이메일), password(비밀번호)
   const { user_id, email, password } = req.body;
 
-  // [수정] name 대신 user_id 입력 여부 확인
   if (!user_id || !email || !password) {
     return res.status(400).send("항목을 전부 입력해주세요.");
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
   if (!emailRegex.test(email)) {
     return res.status(400).send("올바른 이메일 형식이 아닙니다.");
   }
 
-  const passwordRegex =
-    /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
-
+  // 비밀번호에만 영문, 숫자, 특수문자 포함 8자 이상 조건
+  const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
   if (!passwordRegex.test(password)) {
-    return res.status(400).send(
-      "비밀번호는 영어, 숫자, 특수문자를 포함한 8자 이상이어야 합니다."
-    );
+    return res.status(400).send("비밀번호는 영어, 숫자, 특수문자를 포함한 8자 이상이어야 합니다.");
   }
 
   try {
     const hashed = await bcrypt.hash(password, 10);
+    
+    // sql의 name에는 아이디(user_id)를, email에는 이메일
+    const sql = "INSERT INTO users (name, email, password) VALUES (?, ?, ?)";
 
-    // [수정] DB 구조는 그대로 유지
-    // 앱에서 받은 user_id를 기존 DB의 name 컬럼에 저장
-    const sql = "INSERT INTO users (email, password, name) VALUES (?, ?, ?)";
-
-    // [수정] 세 번째 값만 name 대신 user_id 사용
-    db.query(sql, [email, hashed, user_id], (err) => {
+    db.query(sql, [user_id, email, hashed], (err) => {
       if (err) {
         console.error("DB 쿼리 오류:", err);
-
-        // [수정] 아이디 또는 이메일 중복 오류를 하나의 메시지로 처리
         return res.status(400).send("이미 사용 중인 아이디 또는 이메일입니다.");
       }
 
@@ -85,116 +76,72 @@ app.post("/signup", async (req, res) => {
 });
 
 
-// [추가] 아이디 자동 중복 확인
-// 앱의 user_id는 DB에서 기존 name 컬럼과 비교
+// ==========================================
+// 2. 아이디 자동 중복 확인 API (/api/check-id)
+// ==========================================
 app.post("/api/check-id", (req, res) => {
-
   const { user_id } = req.body;
 
   if (!user_id) {
-    return res.status(400).json({
-      success: false,
-      available: false,
-      message: "아이디를 입력해주세요."
-    });
+    return res.status(400).json({ success: false, message: "아이디를 입력해주세요." });
   }
 
-  // [추가] DB 구조 변경 없이 기존 name 컬럼 사용
+  // DB의 name 컬럼(아이디 저장소)에서 중복 검사
   const sql = "SELECT users_id FROM users WHERE name = ?";
 
   db.query(sql, [user_id], (err, result) => {
     if (err) {
       console.error("아이디 중복 확인 오류:", err);
-
-      return res.status(500).json({
-        success: false,
-        available: false,
-        message: "아이디 확인 중 오류가 발생했습니다."
-      });
+      return res.status(500).json({ success: false, message: "서버 오류" });
     }
 
-    // [추가] 이미 같은 아이디가 존재하는 경우
     if (result.length > 0) {
-      return res.status(409).json({
-        success: false,
-        available: false,
-        message: "이미 사용 중인 아이디입니다."
-      });
+      // 이미 존재하는 아이디인 경우 (400 또는 409 에러를 보내야 앱이 중복으로 인식)
+      return res.status(409).json({ success: false, message: "이미 사용 중인 아이디입니다." });
     }
 
-    // [추가] 사용 가능한 아이디인 경우
-    res.json({
-      success: true,
-      available: true,
-      message: "사용 가능한 아이디입니다."
-    });
+    // 사용 가능한 아이디인 경우 (200 OK)
+    res.json({ success: true, message: "사용 가능한 아이디입니다." });
   });
 });
 
 
-// [추가] 이메일 자동 중복 확인
+// ==========================================
+// 3. 이메일 자동 중복 확인 API (/api/check-email)
+// ==========================================
 app.post("/api/check-email", (req, res) => {
-
   const { email } = req.body;
 
   if (!email) {
-    return res.status(400).json({
-      success: false,
-      available: false,
-      message: "이메일을 입력해주세요."
-    });
+    return res.status(400).json({ success: false, message: "이메일을 입력해주세요." });
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailRegex.test(email)) {
-    return res.status(400).json({
-      success: false,
-      available: false,
-      message: "올바른 이메일 형식이 아닙니다."
-    });
-  }
-
-  // [추가] 기존 email 컬럼에서 이메일 중복 확인
+  // DB의 email 컬럼에서 중복 검사
   const sql = "SELECT users_id FROM users WHERE email = ?";
 
   db.query(sql, [email], (err, result) => {
     if (err) {
       console.error("이메일 중복 확인 오류:", err);
-
-      return res.status(500).json({
-        success: false,
-        available: false,
-        message: "이메일 확인 중 오류가 발생했습니다."
-      });
+      return res.status(500).json({ success: false, message: "서버 오류" });
     }
 
-    // [추가] 이미 같은 이메일이 존재하는 경우
     if (result.length > 0) {
-      return res.status(409).json({
-        success: false,
-        available: false,
-        message: "이미 사용 중인 이메일입니다."
-      });
+      return res.status(409).json({ success: false, message: "이미 사용 중인 이메일입니다." });
     }
 
-    // [추가] 사용 가능한 이메일인 경우
-    res.json({
-      success: true,
-      available: true,
-      message: "사용 가능한 이메일입니다."
-    });
+    res.json({ success: true, message: "사용 가능한 이메일입니다." });
   });
 });
 
 
-// 로그인
+// ==========================================
+// 4. 로그인 API (/login)
+// ==========================================
 app.post("/login", async (req, res) => {
-
-  // [수정] 이메일 대신 앱에서 user_id를 받음
+  // 사용자가 입력한 아이디(user_id)와 비밀번호를 받음
   const { user_id, password } = req.body;
 
-  // [수정] 기존 email 컬럼이 아닌 name 컬럼에서 아이디 검색
+  // DB의 name 컬럼(아이디)을 기준으로 조회
   const sql = "SELECT * FROM users WHERE name = ?";
 
   db.query(sql, [user_id], async (err, result) => {
@@ -205,18 +152,15 @@ app.post("/login", async (req, res) => {
 
     if (result.length === 0) {
       return res.status(400).json({
-        // [수정] 사용자에게 이메일이 아닌 아이디로 안내
         message: "아이디 또는 비밀번호가 올바르지 않습니다.",
       });
     }
 
     const user = result[0];
-
     const match = await bcrypt.compare(password, user.password);
 
     if (!match) {
       return res.status(400).json({
-        // [수정] 사용자에게 이메일이 아닌 아이디로 안내
         message: "아이디 또는 비밀번호가 올바르지 않습니다.",
       });
     }
@@ -225,10 +169,7 @@ app.post("/login", async (req, res) => {
       message: "로그인 성공",
       user: {
         id: user.users_id,
-
-        // [수정] DB의 name 값을 앱에서는 user_id로 전달
         user_id: user.name,
-
         email: user.email,
       },
     });
