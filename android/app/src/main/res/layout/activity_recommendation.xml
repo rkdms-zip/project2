@@ -112,7 +112,7 @@
                 android:gravity="center"
                 android:paddingStart="12dp"
                 android:paddingEnd="4dp"
-                android:text="정렬 ▼"
+                android:text="정렬   ▼"
                 android:textColor="#4E5968"
                 android:textSize="14sp"
                 android:textStyle="bold" />

@@ -58,6 +58,10 @@
         <activity android:name=".mypage.CalendarActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".recommendation.BookmarkActivity"
+            android:exported="false" />
+
 
     </application>
 

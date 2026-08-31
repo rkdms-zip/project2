@@ -2,7 +2,7 @@ package com.example.cheongon.recommendation;
 
 public class Recommendation {
 
-    private int id;
+    private String id;
     private String title;
     private String description;
     private String region;
@@ -13,7 +13,7 @@ public class Recommendation {
     private double score;
     private String reason;
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 

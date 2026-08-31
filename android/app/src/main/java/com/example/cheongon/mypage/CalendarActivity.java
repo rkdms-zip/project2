@@ -99,12 +99,12 @@ public class CalendarActivity extends AppCompatActivity {
         // 로그인 사용자 ID
         SharedPreferences prefs =
                 getSharedPreferences(
-                        "userPrefs",
+                        "loginInfo",
                         MODE_PRIVATE
                 );
 
         int usersId =
-                prefs.getInt("users_id", -1);
+                prefs.getInt("id", -1);
 
         if (usersId == -1) {
 

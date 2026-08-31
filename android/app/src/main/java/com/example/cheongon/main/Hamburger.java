@@ -13,8 +13,11 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.example.cheongon.R;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
+import com.example.cheongon.mypage.CalendarActivity;
 import com.example.cheongon.mypage.MyPageActivity;
+import com.example.cheongon.recommendation.BookmarkActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
+import com.example.cheongon.recommendation.RecommendationActivity;
 
 public class Hamburger {
 
@@ -23,7 +26,7 @@ public class Hamburger {
 
     private final LinearLayout layoutLoggedOut;
     private final LinearLayout layoutLoggedIn;
-    private final LinearLayout layoutMemberMenu;
+    private final LinearLayout layoutLoginMenu;
 
     private final TextView tvUserName;
     private final TextView btnLogin;
@@ -31,8 +34,29 @@ public class Hamburger {
     private final TextView btnLogout;
 
     private final TextView btnMenu;
+
+    // 홈
     private final TextView drawerHome;
+
+    // 정책 찾기
     private final TextView drawerPolicy;
+    private final TextView drawerRecommendation;
+    private final TextView drawerBookmark;
+    private final TextView drawerCalendar;
+
+    // 취업 도구
+    private final TextView drawerResume;
+    private final TextView drawerInterview;
+
+    // 커뮤니티
+    private final TextView drawerCommunity;
+    private final TextView drawerMyPosts;
+    private final TextView drawerMyComments;
+    private final TextView drawerLikedPosts;
+
+    // 마이페이지
+    private final TextView drawerMyPage;
+    private final TextView drawerSettings;
 
     private final SharedPreferences loginPreferences;
 
@@ -40,20 +64,76 @@ public class Hamburger {
 
         this.activity = activity;
 
-        drawerLayout = activity.findViewById(R.id.drawerLayout);
+        drawerLayout =
+                activity.findViewById(R.id.drawerLayout);
 
-        layoutLoggedOut = activity.findViewById(R.id.layoutLoggedOut);
-        layoutLoggedIn = activity.findViewById(R.id.layoutLoggedIn);
-        layoutMemberMenu = activity.findViewById(R.id.layoutMemberMenu);
+        layoutLoggedOut =
+                activity.findViewById(R.id.layoutLoggedOut);
 
-        tvUserName = activity.findViewById(R.id.tvUserName);
-        btnLogin = activity.findViewById(R.id.btnLogin);
-        btnSignUp = activity.findViewById(R.id.btnSignUp);
-        btnLogout = activity.findViewById(R.id.btnLogout);
+        layoutLoggedIn =
+                activity.findViewById(R.id.layoutLoggedIn);
 
-        btnMenu = activity.findViewById(R.id.btnMenu);
-        drawerHome = activity.findViewById(R.id.drawerHome);
-        drawerPolicy = activity.findViewById(R.id.drawerPolicy);
+        layoutLoginMenu =
+                activity.findViewById(R.id.layoutLoginMenu);
+
+        tvUserName =
+                activity.findViewById(R.id.tvUserName);
+
+        btnLogin =
+                activity.findViewById(R.id.btnLogin);
+
+        btnSignUp =
+                activity.findViewById(R.id.btnSignUp);
+
+        btnLogout =
+                activity.findViewById(R.id.btnLogout);
+
+        btnMenu =
+                activity.findViewById(R.id.btnMenu);
+
+        // 홈
+        drawerHome =
+                activity.findViewById(R.id.drawerHome);
+
+        // 정책 찾기
+        drawerPolicy =
+                activity.findViewById(R.id.drawerPolicy);
+
+        drawerRecommendation =
+                activity.findViewById(R.id.drawerRecommendation);
+
+        drawerBookmark =
+                activity.findViewById(R.id.drawerBookmark);
+
+        drawerCalendar =
+                activity.findViewById(R.id.drawerCalendar);
+
+        // 취업 도구
+        drawerResume =
+                activity.findViewById(R.id.drawerResume);
+
+        drawerInterview =
+                activity.findViewById(R.id.drawerInterview);
+
+        // 커뮤니티
+        drawerCommunity =
+                activity.findViewById(R.id.drawerCommunity);
+
+        drawerMyPosts =
+                activity.findViewById(R.id.drawerMyPosts);
+
+        drawerMyComments =
+                activity.findViewById(R.id.drawerMyComments);
+
+        drawerLikedPosts =
+                activity.findViewById(R.id.drawerLikedPosts);
+
+        // 마이페이지
+        drawerMyPage =
+                activity.findViewById(R.id.drawerMyPage);
+
+        drawerSettings =
+                activity.findViewById(R.id.drawerSettings);
 
         loginPreferences =
                 activity.getSharedPreferences(
@@ -69,38 +149,57 @@ public class Hamburger {
 
         // 햄버거 열기
         if (btnMenu != null) {
+
             btnMenu.setOnClickListener(view ->
-                    drawerLayout.openDrawer(GravityCompat.END)
+                    drawerLayout.openDrawer(
+                            GravityCompat.END
+                    )
             );
         }
 
         // 로그인
-        btnLogin.setOnClickListener(view ->
-                activity.startActivity(
-                        new Intent(activity, LoginActivity.class)
-                )
-        );
+        btnLogin.setOnClickListener(view -> {
+
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            LoginActivity.class
+                    )
+            );
+
+            drawerLayout.closeDrawers();
+        });
 
         // 회원가입
-        btnSignUp.setOnClickListener(view ->
-                activity.startActivity(
-                        new Intent(activity, SignupActivity.class)
-                )
-        );
+        btnSignUp.setOnClickListener(view -> {
+
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            SignupActivity.class
+                    )
+            );
+
+            drawerLayout.closeDrawers();
+        });
 
         // 홈
         drawerHome.setOnClickListener(view -> {
 
             if (!(activity instanceof Main)) {
+
                 activity.startActivity(
-                        new Intent(activity, Main.class)
+                        new Intent(
+                                activity,
+                                Main.class
+                        )
                 );
             }
 
             drawerLayout.closeDrawers();
         });
 
-        // 정책 찾기
+        // 조건 설정
         drawerPolicy.setOnClickListener(view -> {
 
             activity.startActivity(
@@ -113,8 +212,60 @@ public class Hamburger {
             drawerLayout.closeDrawers();
         });
 
-        // 마이페이지
+        // 추천 정책
+        drawerRecommendation.setOnClickListener(view -> {
+
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            RecommendationActivity.class
+                    )
+            );
+
+            drawerLayout.closeDrawers();
+        });
+
+        // 찜한 정책
+        drawerBookmark.setOnClickListener(view -> {
+
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            BookmarkActivity.class
+                    )
+            );
+
+            drawerLayout.closeDrawers();
+        });
+
+        // 정책 캘린더
+        drawerCalendar.setOnClickListener(view -> {
+
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            CalendarActivity.class
+                    )
+            );
+
+            drawerLayout.closeDrawers();
+        });
+
+        // 로그인 프로필
         layoutLoggedIn.setOnClickListener(view -> {
+
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            MyPageActivity.class
+                    )
+            );
+
+            drawerLayout.closeDrawers();
+        });
+
+        // 회원정보 수정
+        drawerMyPage.setOnClickListener(view -> {
 
             activity.startActivity(
                     new Intent(
@@ -134,6 +285,7 @@ public class Hamburger {
                     .apply();
 
             updateLoginState();
+
             drawerLayout.closeDrawers();
         });
     }
@@ -148,9 +300,20 @@ public class Hamburger {
 
         if (isLoggedIn) {
 
-            layoutLoggedOut.setVisibility(View.GONE);
-            layoutLoggedIn.setVisibility(View.VISIBLE);
-            layoutMemberMenu.setVisibility(View.VISIBLE);
+            // 로그인 안내 숨기기
+            layoutLoggedOut.setVisibility(
+                    View.GONE
+            );
+
+            // 프로필 표시
+            layoutLoggedIn.setVisibility(
+                    View.VISIBLE
+            );
+
+            // 로그인 전용 메뉴 표시
+            layoutLoginMenu.setVisibility(
+                    View.VISIBLE
+            );
 
             String userName =
                     loginPreferences.getString(
@@ -158,13 +321,26 @@ public class Hamburger {
                             "사용자"
                     );
 
-            tvUserName.setText(userName + "님");
+            tvUserName.setText(
+                    userName + "님"
+            );
 
         } else {
 
-            layoutLoggedOut.setVisibility(View.VISIBLE);
-            layoutLoggedIn.setVisibility(View.GONE);
-            layoutMemberMenu.setVisibility(View.GONE);
+            // 로그인 안내 표시
+            layoutLoggedOut.setVisibility(
+                    View.VISIBLE
+            );
+
+            // 프로필 숨기기
+            layoutLoggedIn.setVisibility(
+                    View.GONE
+            );
+
+            // 홈 이외 메뉴 전부 숨기기
+            layoutLoginMenu.setVisibility(
+                    View.GONE
+            );
         }
     }
 }

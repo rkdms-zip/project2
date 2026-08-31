@@ -27,6 +27,8 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+import android.widget.PopupMenu;
+
 public class RecommendationActivity extends AppCompatActivity {
 
     private ImageView btnBack;
@@ -39,9 +41,14 @@ public class RecommendationActivity extends AppCompatActivity {
     private final List<Recommendation> recommendationList =
             new ArrayList<>();
 
+    private final List<Bookmark> bookmarkList =
+            new ArrayList<>();
+
     private SharedPreferences loginPreferences;
 
     private Hamburger hamburger;
+
+    private int userId = -1;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -63,12 +70,19 @@ public class RecommendationActivity extends AppCompatActivity {
         loginPreferences =
                 getSharedPreferences("loginInfo", MODE_PRIVATE);
 
+        userId = loginPreferences.getInt("id", -1);
+
         // RecyclerView 설정
         recyclerPolicy.setLayoutManager(
                 new LinearLayoutManager(this)
         );
 
-        policyAdapter = new PolicyAdapter(recommendationList);
+        policyAdapter = new PolicyAdapter(
+                recommendationList,
+                bookmarkList,
+                userId
+        );
+
         recyclerPolicy.setAdapter(policyAdapter);
 
         // 뒤로가기
@@ -79,24 +93,26 @@ public class RecommendationActivity extends AppCompatActivity {
                 showSortDialog()
         );
 
-        // 추천 결과 불러오기
-        loadRecommendations();
-    }
-
-    // 추천 결과 조회
-    private void loadRecommendations() {
-
-        int userId =
-                loginPreferences.getInt("id", -1);
-
         if (userId == -1) {
+
             Toast.makeText(
                     this,
                     "로그인 정보가 없습니다.",
                     Toast.LENGTH_SHORT
             ).show();
+
             return;
         }
+
+        // 추천 결과 조회
+        loadRecommendations();
+
+        // 현재 찜 상태 조회
+        loadBookmarks();
+    }
+
+    // 추천 결과 조회
+    private void loadRecommendations() {
 
         ApiService apiService =
                 ApiClient.getClient().create(ApiService.class);
@@ -118,10 +134,7 @@ public class RecommendationActivity extends AppCompatActivity {
                                     response.body()
                             );
 
-                            // 기본 정렬
                             sortScoreHigh();
-
-                            // 추천 개수 표시
                             updateCount();
 
                             txtSort.setText("점수 높은 순 ▼");
@@ -144,9 +157,46 @@ public class RecommendationActivity extends AppCompatActivity {
 
                         Toast.makeText(
                                 RecommendationActivity.this,
-                                "서버 연결 실패: " + t.getMessage(),
+                                "추천 정책 서버 연결 실패",
                                 Toast.LENGTH_SHORT
                         ).show();
+                    }
+                });
+    }
+
+    // 현재 찜 목록 조회
+    private void loadBookmarks() {
+
+        ApiService apiService =
+                ApiClient.getClient().create(ApiService.class);
+
+        apiService.getBookmarks(userId)
+                .enqueue(new Callback<List<Bookmark>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<List<Bookmark>> call,
+                            Response<List<Bookmark>> response
+                    ) {
+
+                        if (response.isSuccessful()
+                                && response.body() != null) {
+
+                            bookmarkList.clear();
+                            bookmarkList.addAll(
+                                    response.body()
+                            );
+
+                            policyAdapter.notifyDataSetChanged();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<List<Bookmark>> call,
+                            Throwable t
+                    ) {
+                        // 찜 조회 실패 시 추천 목록은 그대로 표시
                     }
                 });
     }
@@ -154,39 +204,40 @@ public class RecommendationActivity extends AppCompatActivity {
     // 정렬 선택창
     private void showSortDialog() {
 
-        String[] options = {
-                "점수 높은 순",
-                "점수 낮은 순",
-                "가나다순"
-        };
+        PopupMenu popupMenu =
+                new PopupMenu(this, txtSort);
 
-        AlertDialog.Builder builder =
-                new AlertDialog.Builder(this);
+        popupMenu.getMenu().add("점수 높은 순");
+        popupMenu.getMenu().add("점수 낮은 순");
+        popupMenu.getMenu().add("가나다순");
 
-        builder.setTitle("정렬");
+        popupMenu.setOnMenuItemClickListener(item -> {
 
-        builder.setItems(options, (dialog, which) -> {
+            String selected =
+                    item.getTitle().toString();
 
-            switch (which) {
+            switch (selected) {
 
-                case 0:
+                case "점수 높은 순":
                     sortScoreHigh();
                     txtSort.setText("점수 높은 순 ▼");
                     break;
 
-                case 1:
+                case "점수 낮은 순":
                     sortScoreLow();
                     txtSort.setText("점수 낮은 순 ▼");
                     break;
 
-                case 2:
+                case "가나다순":
                     sortTitle();
                     txtSort.setText("가나다순 ▼");
                     break;
             }
+
+            return true;
         });
 
-        builder.show();
+        popupMenu.show();
     }
 
     // 점수 높은 순
@@ -248,6 +299,11 @@ public class RecommendationActivity extends AppCompatActivity {
 
         if (hamburger != null) {
             hamburger.updateLoginState();
+        }
+
+        // 북마크 화면에서 찜 해제 후 돌아왔을 때 상태 갱신
+        if (userId != -1 && policyAdapter != null) {
+            loadBookmarks();
         }
     }
 }

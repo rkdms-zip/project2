@@ -8,8 +8,10 @@ API:
 
 main:
 - Main 메인화면
-- BottomMenu: 하단 메뉴
-- Hamburger: 햄버거 메뉴
+- BottomMenu 하단 메뉴
+- Hamburger 햄버거 메뉴
+- TopHeader 상단 메뉴
+
 login:
 - FindPasswordActivity
 - LoginActivity
@@ -17,12 +19,18 @@ login:
 
 mypage:
 - MyPageActivity
+- ChatbotActivity
+- CalendarActivity
 
 recommendation:
 - ConditionInputActivity 조건입력 화면
 - PolicyAdapter 정책 카드 연결
+- PolicyDetailActivity
 - RecommendationActivity 정책 결과 화면
 - Recommendation 정책 데이터 연결
+- Bookmark
+- BookmarkActivity
+- BookmarkAdapter
 
 server:
 - MainActivity 서버 연결용

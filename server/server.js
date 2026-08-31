@@ -368,27 +368,53 @@ function cosine(a, b) {
   let normB = 0;
 
   for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
+
+    const valueA = Number(a[i]);
+    const valueB = Number(b[i]);
+
+    if (isNaN(valueA) || isNaN(valueB)) {
+      return 0;
+    }
+
+    dot += valueA * valueB;
+    normA += valueA * valueA;
+    normB += valueB * valueB;
   }
 
-  if (normA === 0 || normB === 0) return 0;
+  if (normA === 0 || normB === 0) {
+    return 0;
+  }
 
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
 // 소득 비교용 계산
 function incomeSimilarity(userIncome, maxIncome) {
-  if (!maxIncome || maxIncome <= 0)
+
+  const user = Number(userIncome);
+  const max = Number(maxIncome);
+
+  // 정책에 소득 제한이 없으면 완전 일치
+  if (!maxIncome || isNaN(max) || max <= 0) {
     return 1;
+  }
 
-  if (userIncome <= maxIncome)
+  // 사용자 소득값이 없거나 숫자가 아니면
+  if (userIncome === null ||
+      userIncome === undefined ||
+      userIncome === "" ||
+      isNaN(user)) {
+    return 0;
+  }
+
+  // 최대 소득 이하
+  if (user <= max) {
     return 1;
+  }
 
-  const diff = userIncome - maxIncome;
+  const diff = user - max;
 
-  return Math.max(0, 1 - diff / maxIncome);
+  return Math.max(0, 1 - diff / max);
 }
 
 // 점수 계산 후 추천 알고리즘
@@ -505,7 +531,7 @@ for (const p of result) {
     const baseScore = 50;
 
     const incomeSim = incomeSimilarity(
-        p.user_income,
+        p.income,
         p.max_income
     );
 
@@ -544,10 +570,13 @@ for (const p of result) {
     });
 }
 
-recommendations.sort((a,b)=>b.score-a.score);
+recommendations.sort((a, b) => b.score - a.score);
+
+// console.log("========== 추천 결과 ==========");
+// console.log(recommendations);
+// console.log("==============================");
 
 res.json(recommendations);
-
   });
 });
 
@@ -687,13 +716,57 @@ app.post("/api/bookmark", (req, res) => {
     VALUES (?, ?)
   `;
 
-  db.query(sql, [users_id, policy_id], (err) => {
+  db.query(sql, [users_id, policy_id], (err, result) => {
     if (err) {
       console.error("찜 저장 오류:", err);
-      return res.status(500).json({ message: "찜 저장 실패" });
+      return res.status(500).json({
+        message: "찜 저장 실패"
+      });
     }
 
-    res.json({ message: "찜 저장 완료" });
+    // 새로 추가된 경우
+    if (result.insertId) {
+      return res.json({
+        message: "찜 저장 완료",
+        bookmark_id: result.insertId,
+        policy_id: policy_id
+      });
+    }
+
+    // 이미 찜되어 있는 경우 bookmark_id 조회
+    const selectSql = `
+      SELECT bookmark_id
+      FROM bookmark
+      WHERE users_id = ?
+        AND policy_id = ?
+    `;
+
+    db.query(
+      selectSql,
+      [users_id, policy_id],
+      (selectErr, selectResult) => {
+
+        if (selectErr) {
+          console.error("찜 조회 오류:", selectErr);
+
+          return res.status(500).json({
+            message: "찜 조회 실패"
+          });
+        }
+
+        if (selectResult.length === 0) {
+          return res.status(404).json({
+            message: "찜 정보를 찾을 수 없습니다."
+          });
+        }
+
+        res.json({
+          message: "이미 찜된 정책입니다.",
+          bookmark_id: selectResult[0].bookmark_id,
+          policy_id: policy_id
+        });
+      }
+    );
   });
 });
 
@@ -702,18 +775,33 @@ app.get("/api/bookmark/:users_id", (req, res) => {
   const { users_id } = req.params;
 
   const sql = `
-    SELECT 
+    SELECT
       b.bookmark_id,
-      p.*
+      p.policy_id,
+      p.policy_name AS title,
+      p.category,
+      p.description,
+      p.region,
+      p.end_date,
+      p.apply_url,
+      r.match_percent AS score
     FROM bookmark b
-    JOIN policy p ON b.policy_id = p.policy_id
+    JOIN policy p
+      ON b.policy_id = p.policy_id
+    LEFT JOIN recommendation r
+      ON r.policy_id = p.policy_id
+      AND r.users_id = b.users_id
     WHERE b.users_id = ?
   `;
 
   db.query(sql, [users_id], (err, result) => {
+
     if (err) {
       console.error("관심 정책 조회 오류:", err);
-      return res.status(500).json({ message: "관심 정책 조회 실패" });
+
+      return res.status(500).json({
+        message: "관심 정책 조회 실패"
+      });
     }
 
     res.json(result);

@@ -97,13 +97,13 @@ public class PolicyDetailActivity extends AppCompatActivity {
         tvAgeRange = findViewById(R.id.tvAgeRange);
         tvDescription = findViewById(R.id.tvDescription);
 
-        // 햄버거 메뉴 관련 뷰 연결
-        drawerLayout = findViewById(R.id.drawerLayout);
-        btnMenu = findViewById(R.id.btnMenu);
-
-        layoutLoggedOut = findViewById(R.id.layoutLoggedOut);
-        layoutLoggedIn = findViewById(R.id.layoutLoggedIn);
-        layoutMemberMenu = findViewById(R.id.layoutMemberMenu);
+//        // 햄버거 메뉴 관련 뷰 연결
+//        drawerLayout = findViewById(R.id.drawerLayout);
+//        btnMenu = findViewById(R.id.btnMenu);
+//
+//        layoutLoggedOut = findViewById(R.id.layoutLoggedOut);
+//        layoutLoggedIn = findViewById(R.id.layoutLoggedIn);
+//        layoutMemberMenu = findViewById(R.id.layoutMemberMenu);
 
         tvUserName = findViewById(R.id.tvUserName);
         btnLogin = findViewById(R.id.btnLogin);

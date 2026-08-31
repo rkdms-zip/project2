@@ -58,9 +58,8 @@ public interface ApiService {
     // 찜 추가
     @POST("api/bookmark")
     Call<Map<String, Object>> addBookmark(
-            @Body Map<String, Integer> bookmark
+            @Body Map<String, Object> request
     );
-
     // 찜 목록 조회
     @GET("api/bookmark/{users_id}")
     Call<List<Bookmark>> getBookmarks(
