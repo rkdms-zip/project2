@@ -30,7 +30,6 @@ recommendation:
 - Recommendation 정책 데이터 연결
 - Bookmark
 - BookmarkActivity
-- BookmarkAdapter
 
 server:
 - MainActivity 서버 연결용
@@ -43,7 +42,11 @@ server:
 홈 정책찾기 취업도구 커뮤니티 마이페이지
 
 햄버거 
-마이페이지 캘린더 관심정책 알림 설정 로그아웃
+홈 - 메인
+정책찾기 - 조건 설정, 추천 정책 결과, 찜한 정책, 정책 캘린더
+취업 도구 - 자소서 첨삭, 면접 질문 생성
+커뮤니티 - 게시판, 내가 쓴 게시글, 내가 쓴 댓글, 좋아요 누른 게시물
+마이페이지 - 회원정보 수정, 챗봇 , 설정/로그아웃
 
 상단 바 높이 70dp로 통일 
 
