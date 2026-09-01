@@ -49,6 +49,12 @@ public interface ApiService {
             @Body Map<String, String> user
     );
 
+    // 제공자 토큰은 서버에서 각 제공자 API로 검증한 뒤 기존 회원 로그인 또는 신규 가입 처리
+    @POST("api/auth/social")
+    Call<Map<String, Object>> socialLogin(
+            @Body Map<String, String> credential
+    );
+
     // 조건입력
     @POST("api/user-conditions")
     Call<Map<String, Object>> saveUserConditions(
