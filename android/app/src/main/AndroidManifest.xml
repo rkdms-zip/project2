@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
-        android:name=".CheongonApplication"
+        android:name=".server.CheongonApplication"
         android:allowBackup="true"
         android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -53,6 +53,9 @@
 
         <activity
             android:name=".recommendation.ConditionInputActivity"
+            android:exported="false" />
+        <activity
+            android:name=".recommendation.IncomeCalculatorActivity"
             android:exported="false" />
         <activity
             android:name=".recommendation.PolicyDetailActivity"

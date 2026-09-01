@@ -1,7 +1,8 @@
-package com.example.cheongon;
+package com.example.cheongon.server;
 
 import android.app.Application;
 
+import com.example.cheongon.R;
 import com.kakao.sdk.common.KakaoSdk;
 import com.navercorp.nid.NaverIdLoginSDK;
 

@@ -15,32 +15,28 @@
         android:paddingStart="32dp"
         android:paddingEnd="32dp">
 
+        <!-- 청온 로고 -->
         <ImageView
             android:id="@+id/btnBack"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="start"
             android:layout_marginTop="24dp"
-            android:src="@drawable/ic_back"
-            android:contentDescription="뒤로가기" />
+            android:contentDescription="뒤로가기"
+            android:src="@drawable/ic_back" />
 
-        <!-- 청온 로고 -->
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_width="163dp"
+            android:layout_height="94dp"
+            android:layout_marginTop="60dp"
             android:gravity="center"
-            android:layout_marginTop="60dp">
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:gravity="center"
-                android:text="청"
-                android:textColor="#FFFFFF"
-                android:textSize="25sp"
-                android:textStyle="bold"
-                android:background="@drawable/logo_background" />
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:contentDescription="청온 로고"
+                android:src="@drawable/logo" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -55,6 +51,10 @@
 
 
         <!-- 안내 문구 -->
+
+
+        <!-- 아이디 입력 -->
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -63,8 +63,6 @@
             android:textColor="#333333"
             android:textSize="16sp" />
 
-
-        <!-- 아이디 입력 -->
         <EditText
             android:id="@+id/etId"
             android:layout_width="match_parent"

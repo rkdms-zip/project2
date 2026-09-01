@@ -55,6 +55,11 @@ public interface ApiService {
             @Body Map<String, String> credential
     );
 
+    @POST("api/auth/mock")
+    Call<Map<String, Object>> mockSocialLogin(
+            @Body Map<String, String> request
+    );
+
     // 조건입력
     @POST("api/user-conditions")
     Call<Map<String, Object>> saveUserConditions(

@@ -139,7 +139,7 @@ final class SocialLoginManager {
                             showError("소셜 로그인 서버 처리에 실패했습니다. (" + response.code() + ")", null);
                             return;
                         }
-                        saveSession(response.body());
+                        saveSession(response.body(), false);
                     }
 
                     @Override public void onFailure(Call<Map<String, Object>> call, Throwable error) {
@@ -149,27 +149,27 @@ final class SocialLoginManager {
     }
 
     private void mockLogin(String provider, String displayName) {
-        int mockId = Math.abs(provider.hashCode());
-        SharedPreferences.Editor editor = activity
-                .getSharedPreferences("loginInfo", LoginActivity.MODE_PRIVATE).edit();
-        editor.putBoolean("isLoggedIn", true);
-        editor.putBoolean("isMockSocialLogin", true);
-        editor.putString("socialProvider", provider);
-        editor.putInt("id", mockId);
-        editor.putInt("userId", mockId);
-        editor.putString("userName", displayName);
-        editor.putString("email", provider + ".test@cheongon.local");
-        editor.apply();
+        Map<String, String> request = new HashMap<>();
+        request.put("provider", provider);
+        ApiClient.getClient().create(ApiService.class).mockSocialLogin(request)
+                .enqueue(new Callback<Map<String, Object>>() {
+                    @Override public void onResponse(Call<Map<String, Object>> call,
+                                                     Response<Map<String, Object>> response) {
+                        if (!response.isSuccessful() || response.body() == null) {
+                            showError("개발용 로그인 서버 처리에 실패했습니다. (" + response.code() + ")", null);
+                            return;
+                        }
+                        saveSession(response.body(), true);
+                    }
 
-        Toast.makeText(activity,
-                displayName + "로 개발용 로그인했습니다. (실제 인증 아님)",
-                Toast.LENGTH_LONG).show();
-        activity.startActivity(new Intent(activity, Main.class));
-        activity.finish();
+                    @Override public void onFailure(Call<Map<String, Object>> call, Throwable error) {
+                        showError("개발용 로그인 서버 연결에 실패했습니다.", error);
+                    }
+                });
     }
 
     @SuppressWarnings("unchecked")
-    private void saveSession(Map<String, Object> body) {
+    private void saveSession(Map<String, Object> body, boolean mockLogin) {
         Object value = body.get("user");
         if (!(value instanceof Map)) {
             showError("서버 응답에 사용자 정보가 없습니다.", null);
@@ -185,7 +185,7 @@ final class SocialLoginManager {
         SharedPreferences.Editor editor = activity
                 .getSharedPreferences("loginInfo", LoginActivity.MODE_PRIVATE).edit();
         editor.putBoolean("isLoggedIn", true);
-        editor.putBoolean("isMockSocialLogin", false);
+        editor.putBoolean("isMockSocialLogin", mockLogin);
         editor.putInt("id", id.intValue());
         editor.putInt("userId", id.intValue());
         editor.putString("userName", stringValue(user.get("user_id")));
