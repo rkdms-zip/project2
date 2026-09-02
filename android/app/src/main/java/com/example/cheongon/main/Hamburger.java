@@ -18,6 +18,7 @@ import com.example.cheongon.mypage.MyPageActivity;
 import com.example.cheongon.recommendation.BookmarkActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
 import com.example.cheongon.recommendation.RecommendationActivity;
+import com.example.cheongon.community.BoardActivity;
 
 public class Hamburger {
 
@@ -285,6 +286,22 @@ public class Hamburger {
                     .apply();
 
             updateLoginState();
+
+            drawerLayout.closeDrawers();
+        });
+
+        // 커뮤니티 (게시판)
+        drawerCommunity.setOnClickListener(view -> {
+
+            if (!(activity instanceof BoardActivity)) {
+
+                activity.startActivity(
+                        new Intent(
+                                activity,
+                                BoardActivity.class
+                        )
+                );
+            }
 
             drawerLayout.closeDrawers();
         });

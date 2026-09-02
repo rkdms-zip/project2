@@ -1,5 +1,6 @@
 package com.example.cheongon.API;
 
+import com.example.cheongon.community.Post;
 import com.example.cheongon.recommendation.Bookmark;
 import com.example.cheongon.recommendation.Recommendation;
 
@@ -76,5 +77,27 @@ public interface ApiService {
     @POST("api/chat")
     Call<Map<String, Object>> sendChatMessage(
             @Body Map<String, String> request
+    );
+
+    // 전체 게시글 목록 조회
+    @GET("api/posts")
+    Call<List<Post>> getPosts();
+
+    // 게시글 작성
+    @POST("api/posts")
+    Call<Map<String, Object>> createPost(
+            @Body Map<String, Object> postData
+    );
+
+    // 내가 쓴 게시글 조회
+    @GET("api/posts/my/{users_id}")
+    Call<List<Post>> getMyPosts(
+            @Path("users_id") int usersId
+    );
+
+    // 좋아요 누른 게시물 조회
+    @GET("api/posts/liked/{users_id}")
+    Call<List<Post>> getLikedPosts(
+            @Path("users_id") int usersId
     );
 }

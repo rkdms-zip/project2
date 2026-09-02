@@ -8632,3 +8632,14 @@ WHERE policy_id = 'PAR0008';
 -- ================================================================  
 DELETE FROM policy 
 WHERE policy_id = '20260319005400112218';
+
+-- ==================================================================
+-- 데이터 수정 
+-- ==================================================================
+UPDATE policy
+SET target_status = '청년'
+WHERE policy_id = 'PAR0001';
+
+UPDATE policy 
+SET target_status = '무관' 
+WHERE policy_id IN ('EDU0016', 'EDU0020');

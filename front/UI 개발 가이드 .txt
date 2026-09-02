@@ -31,6 +31,12 @@ recommendation:
 - Bookmark
 - BookmarkActivity
 
+community:
+- BoardActivity 게시판 화면
+- PostWriteActivity 게시글 작성 화면
+- PostAdapter 게시글 리사이클러뷰 어댑터 연결
+- Post
+
 server:
 - MainActivity 서버 연결용
 ---------------------------------------------------------------------------------
