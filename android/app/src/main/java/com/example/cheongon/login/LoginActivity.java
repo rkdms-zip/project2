@@ -47,8 +47,6 @@ public class LoginActivity extends AppCompatActivity {
         socialLoginManager = new SocialLoginManager(this);
 
         findViewById(R.id.btnGoogleLogin).setOnClickListener(view -> socialLoginManager.loginWithGoogle());
-        findViewById(R.id.btnNaverLogin).setOnClickListener(view -> socialLoginManager.loginWithNaver());
-        findViewById(R.id.btnKakaoLogin).setOnClickListener(view -> socialLoginManager.loginWithKakao());
 
         // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> finish());

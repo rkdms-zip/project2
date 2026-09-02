@@ -21,16 +21,10 @@ import com.example.cheongon.R;
 import com.example.cheongon.main.Main;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.kakao.sdk.auth.model.OAuthToken;
-import com.kakao.sdk.user.UserApiClient;
-import com.navercorp.nid.NaverIdLoginSDK;
-import com.navercorp.nid.oauth.OAuthLoginCallback;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import kotlin.Unit;
-import kotlin.jvm.functions.Function2;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -80,51 +74,6 @@ final class SocialLoginManager {
                         showError("Google 로그인이 취소되었거나 실패했습니다.", error);
                     }
                 });
-    }
-
-    void loginWithNaver() {
-        if (BuildConfig.SOCIAL_LOGIN_MOCK) {
-            mockLogin("naver", "네이버 테스트 사용자");
-            return;
-        }
-        if (!requireConfig(activity.getString(R.string.naver_client_id), "NAVER_CLIENT_ID")
-                || !requireConfig(activity.getString(R.string.naver_client_secret), "NAVER_CLIENT_SECRET")) return;
-
-        NaverIdLoginSDK.INSTANCE.authenticate(activity, new OAuthLoginCallback() {
-            @Override public void onSuccess() {
-                String token = NaverIdLoginSDK.INSTANCE.getAccessToken();
-                if (token != null) authenticateServer("naver", "access_token", token);
-                else showError("네이버 인증 토큰이 없습니다.", null);
-            }
-
-            @Override public void onFailure(int httpStatus, @NonNull String message) {
-                showError("네이버 로그인에 실패했습니다. " + message, null);
-            }
-
-            @Override public void onError(int errorCode, @NonNull String message) {
-                showError("네이버 로그인이 취소되었거나 실패했습니다. " + message, null);
-            }
-        });
-    }
-
-    void loginWithKakao() {
-        if (BuildConfig.SOCIAL_LOGIN_MOCK) {
-            mockLogin("kakao", "카카오 테스트 사용자");
-            return;
-        }
-        if (!requireConfig(activity.getString(R.string.kakao_native_app_key), "KAKAO_NATIVE_APP_KEY")) return;
-
-        Function2<OAuthToken, Throwable, Unit> callback = (token, error) -> {
-            if (error != null) showError("카카오 로그인에 실패했습니다.", error);
-            else if (token != null) authenticateServer("kakao", "access_token", token.getAccessToken());
-            return Unit.INSTANCE;
-        };
-
-        if (UserApiClient.getInstance().isKakaoTalkLoginAvailable(activity)) {
-            UserApiClient.getInstance().loginWithKakaoTalk(activity, callback);
-        } else {
-            UserApiClient.getInstance().loginWithKakaoAccount(activity, callback);
-        }
     }
 
     private void authenticateServer(String provider, String tokenKey, String token) {

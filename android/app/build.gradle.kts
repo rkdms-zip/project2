@@ -30,11 +30,6 @@ android {
 
         // local.properties에만 실제 콘솔 값을 넣어 소스 저장소에 키가 올라가지 않게 한다.
         resValue("string", "google_web_client_id", socialProperty("GOOGLE_WEB_CLIENT_ID"))
-        resValue("string", "naver_client_id", socialProperty("NAVER_CLIENT_ID"))
-        resValue("string", "naver_client_secret", socialProperty("NAVER_CLIENT_SECRET"))
-        resValue("string", "naver_client_name", socialProperty("NAVER_CLIENT_NAME").ifBlank { "청온" })
-        resValue("string", "kakao_native_app_key", socialProperty("KAKAO_NATIVE_APP_KEY"))
-        manifestPlaceholders["kakao_native_app_key"] = socialProperty("KAKAO_NATIVE_APP_KEY")
         buildConfigField(
             "boolean",
             "SOCIAL_LOGIN_MOCK",
@@ -73,6 +68,4 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
-    implementation("com.navercorp.nid:oauth:5.9.1")
-    implementation("com.kakao.sdk:v2-user:2.20.6")
 }

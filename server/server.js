@@ -6,6 +6,9 @@ const mysql = require("mysql2");
 const bcrypt = require("bcrypt");
 const cors = require("cors");
 const axios = require("axios");
+const { OAuth2Client } = require("google-auth-library");
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
 
 const app = express();
 
@@ -174,6 +177,87 @@ app.post("/login", async (req, res) => {
       },
     });
   });
+});
+
+// Google ID 토큰을 검증한 뒤 기존 회원 로그인 또는 신규 회원가입 처리
+app.post("/api/auth/social", async (req, res) => {
+  const provider = String(req.body.provider || "").toLowerCase();
+  const idToken = req.body.id_token;
+
+  if (provider !== "google") {
+    return res.status(400).json({ message: "지원하지 않는 소셜 로그인 제공자입니다." });
+  }
+
+  if (!idToken) {
+    return res.status(400).json({ message: "Google ID 토큰이 필요합니다." });
+  }
+
+  if (!process.env.GOOGLE_WEB_CLIENT_ID) {
+    console.error("GOOGLE_WEB_CLIENT_ID 환경 변수가 설정되지 않았습니다.");
+    return res.status(500).json({ message: "Google 로그인 서버 설정이 완료되지 않았습니다." });
+  }
+
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_WEB_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.sub || !payload.email || payload.email_verified !== true) {
+      return res.status(401).json({ message: "확인된 Google 이메일 정보가 없습니다." });
+    }
+
+    const email = payload.email;
+    const displayName = (payload.name || email.split("@")[0]).trim();
+
+    db.query(
+      "SELECT users_id, name, email FROM users WHERE email = ?",
+      [email],
+      async (selectErr, rows) => {
+        if (selectErr) {
+          console.error("Google 회원 조회 오류:", selectErr);
+          return res.status(500).json({ message: "회원 조회에 실패했습니다." });
+        }
+
+        if (rows.length > 0) {
+          const user = rows[0];
+          return res.json({
+            message: "Google 로그인 성공",
+            user: { id: user.users_id, user_id: user.name, email: user.email },
+          });
+        }
+
+        try {
+          const randomPassword = `${payload.sub}-${Date.now()}-${Math.random()}`;
+          const hashedPassword = await bcrypt.hash(randomPassword, 10);
+          const socialName = `google_${displayName}_${payload.sub.slice(-6)}`.slice(0, 50);
+
+          db.query(
+            "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
+            [socialName, email, hashedPassword],
+            (insertErr, result) => {
+              if (insertErr) {
+                console.error("Google 회원 생성 오류:", insertErr);
+                return res.status(500).json({ message: "Google 회원 생성에 실패했습니다." });
+              }
+
+              return res.status(201).json({
+                message: "Google 회원가입 및 로그인 성공",
+                user: { id: result.insertId, user_id: socialName, email },
+              });
+            }
+          );
+        } catch (hashError) {
+          console.error("Google 회원 비밀번호 생성 오류:", hashError);
+          return res.status(500).json({ message: "Google 회원 생성에 실패했습니다." });
+        }
+      }
+    );
+  } catch (error) {
+    console.error("Google ID 토큰 검증 실패:", error.message);
+    return res.status(401).json({ message: "유효하지 않은 Google 인증 토큰입니다." });
+  }
 });
 
 
@@ -367,7 +451,7 @@ app.post("/api/auth/mock", async (req, res) => {
     return res.status(403).json({ message: "운영 환경에서는 개발용 로그인을 사용할 수 없습니다." });
   }
 
-  const allowedProviders = ["google", "naver", "kakao"];
+  const allowedProviders = ["google"];
   const provider = String(req.body.provider || "").toLowerCase();
   if (!allowedProviders.includes(provider)) {
     return res.status(400).json({ message: "지원하지 않는 소셜 로그인 제공자입니다." });

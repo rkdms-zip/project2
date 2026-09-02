@@ -35,6 +35,12 @@ server:
 - MainActivity 서버 연결용
 ---------------------------------------------------------------------------------
 
+소셜 로그인 SHA-1 값 얻는 법: 
+안드로이드 터미널 
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+.\gradlew signingReport 입력 후 SHA1 값만 복사
+
+
 대표 컬러: #2563EB
 배경 컬러: #F5F6F8
 
