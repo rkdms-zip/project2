@@ -19,6 +19,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 
@@ -100,6 +101,9 @@ public class ConditionInputActivity extends AppCompatActivity {
             public void onStopTrackingTouch(SeekBar seekBar) {
             }
         });
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         // 모든 스피너 항목 설정
         setSpinner(spinnerRegion, new String[]{"거주지를 선택해주세요", "서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "광주광역시", "대전광역시", "울산광역시", "세종특별자치시", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도"});
