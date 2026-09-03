@@ -1,6 +1,8 @@
 package com.example.cheongon.API;
 
+import com.example.cheongon.API.ApiService;
 import com.example.cheongon.community.Post;
+import com.example.cheongon.community.Comment;
 import com.example.cheongon.recommendation.Bookmark;
 import com.example.cheongon.recommendation.Recommendation;
 
@@ -12,7 +14,9 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 public interface ApiService {
 
@@ -79,9 +83,11 @@ public interface ApiService {
             @Body Map<String, String> request
     );
 
-    // 전체 게시글 목록 조회
+    // 전체 게시글 목록 조회 (로그인한 유저의 좋아요 상태를 함께 받기 위해 users_id 추가)
     @GET("api/posts")
-    Call<List<Post>> getPosts();
+    Call<List<Post>> getPosts(
+            @Query("users_id") int usersId
+    );
 
     // 게시글 작성
     @POST("api/posts")
@@ -99,5 +105,65 @@ public interface ApiService {
     @GET("api/posts/liked/{users_id}")
     Call<List<Post>> getLikedPosts(
             @Path("users_id") int usersId
+    );
+
+    // 댓글 목록 조회
+    @GET("api/posts/{post_id}/comments")
+    Call<List<Comment>> getComments(
+            @Path("post_id") int postId
+    );
+
+    // 댓글 등록
+    @POST("api/comments")
+    Call<Map<String, Object>> createComment(
+            @Body Map<String, Object> commentData
+    );
+
+    // 게시글 삭제
+    @DELETE("/api/posts/{post_id}")
+    Call<Map<String, Object>> deletePost(
+            @Path("post_id") int postId);
+
+    // 게시글 수정
+    @PUT("/api/posts/{post_id}")
+    Call<Map<String, Object>> updatePost(
+            @Path("post_id") int postId,
+            @Body Map<String, Object> updateData
+    );
+
+    // 게시글 단건 조회
+    @GET("/api/posts/{post_id}")
+    Call<Post> getPostDetail(@Path("post_id") int postId);
+
+    // 내가 쓴 댓글 조회
+    @GET("api/comments/user/{users_id}")
+    Call<List<Comment>> getMyComments(
+            @Path("users_id") int userId
+    );
+
+    // 댓글 수정
+    @PUT("api/comments/{comment_id}")
+    Call<Map<String, Object>> updateComment(
+            @Path("comment_id") int commentId,
+            @Body Map<String, Object> updateData
+    );
+
+    // 댓글 삭제
+    @DELETE("api/comments/{comment_id}")
+    Call<Map<String, Object>> deleteComment(
+            @Path("comment_id") int commentId
+    );
+
+    // 좋아요 누르기 / 취소하기 (토글 방식)
+    @POST("api/posts/like")
+    Call<Map<String, Object>> toggleLike(
+            @Body Map<String, Object> likeData
+    );
+
+    // ★ 이 부분을 추가해주세요 (좋아요 상태 및 개수 조회)
+    @GET("api/posts/like/status")
+    Call<Map<String, Object>> getLikeStatus(
+            @Query("post_id") int postId,
+            @Query("users_id") int userId
     );
 }

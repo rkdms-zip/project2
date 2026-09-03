@@ -32,10 +32,17 @@ recommendation:
 - BookmarkActivity
 
 community:
-- BoardActivity 게시판 화면
-- PostWriteActivity 게시글 작성 화면
-- PostAdapter 게시글 리사이클러뷰 어댑터 연결
-- Post
+- BoardActivity 커뮤니티 게시판 메인 화면
+- Comment 댓글 데이터 모델
+- CommentAdapter 댓글 목록 카드 연결 어댑터
+- LikedPostsActivity 좋아요 누른 게시물 목록 화면
+- MyCommentAdapter 내가 쓴 댓글 목록 카드 연결 어댑터
+- MyCommentsActivity 내가 쓴 댓글 목록 화면
+- MyPostsActivity 내가 쓴 게시글 목록 화면
+- Post 게시글 데이터 모델
+- PostAdapter 게시글 목록 카드 연결 어댑터
+- PostDetailActivity 게시글 상세 화면
+- PostWriteActivity 게시글 작성 및 수정 화면
 
 server:
 - MainActivity 서버 연결용

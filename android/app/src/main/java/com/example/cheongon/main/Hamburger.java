@@ -11,6 +11,9 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.example.cheongon.R;
+import com.example.cheongon.community.LikedPostsActivity;
+import com.example.cheongon.community.MyCommentsActivity;
+import com.example.cheongon.community.MyPostsActivity;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.mypage.CalendarActivity;
@@ -305,7 +308,41 @@ public class Hamburger {
 
             drawerLayout.closeDrawers();
         });
+
+        // 내가 쓴 게시글
+        drawerMyPosts.setOnClickListener(view -> {
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            MyPostsActivity.class
+                    )
+            );
+            drawerLayout.closeDrawers();
+        });
+
+        // 내가 쓴 댓글
+        drawerMyComments.setOnClickListener(view -> {
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            MyCommentsActivity.class
+                    )
+            );
+            drawerLayout.closeDrawers();
+        });
+
+        drawerLikedPosts.setOnClickListener(view -> {
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            LikedPostsActivity.class // LikedPostsActivity 파일 이름에 맞게 설정
+                    )
+            );
+            drawerLayout.closeDrawers();
+        });
     }
+
+
 
     public void updateLoginState() {
 

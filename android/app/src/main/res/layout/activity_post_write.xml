@@ -42,6 +42,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
+                <!-- 뒤로가기와 '글쓰기' 타이틀을 감싸는 영역 -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -71,22 +72,22 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- 우측 상단 등록 버튼 -->
-                <TextView
+                <!-- 우측 상단 수정/등록 버튼 (글쓰기 텍스트와 높이 맞춤) -->
+                <Button
                     android:id="@+id/btnSubmit"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="6dp"
+                    android:minWidth="92dp"
+                    android:paddingHorizontal="16dp"
                     android:text="등록"
-                    android:textColor="#3F7BFF"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#2563EB"
+                    android:backgroundTint="#EFF6FF"
+                    app:cornerRadius="6dp"
+                    android:gravity="center" />
 
             </RelativeLayout>
 

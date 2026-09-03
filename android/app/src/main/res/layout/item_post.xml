@@ -26,7 +26,7 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:background="@drawable/bg_category"
-            tools:text="익명" />
+            tools:text="작성자" />
 
         <!-- 작성 날짜 (우측 상단 배치) -->
         <TextView
@@ -74,13 +74,21 @@
             android:layout_alignParentEnd="true"
             android:layout_marginTop="12dp"
             android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="4dp"
+            android:stateListAnimator="@null"
+            android:padding="6dp">
 
             <ImageView
                 android:id="@+id/imgLike"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:src="@drawable/ic_favorite_border"
+                android:clickable="false"
+                android:focusable="false"
                 app:tint="#3F7BFF" />
 
             <TextView
@@ -91,6 +99,8 @@
                 android:textColor="#3F7BFF"
                 android:textSize="13sp"
                 android:textStyle="bold"
+                android:clickable="false"
+                android:focusable="false"
                 tools:text="0" />
         </LinearLayout>
 
