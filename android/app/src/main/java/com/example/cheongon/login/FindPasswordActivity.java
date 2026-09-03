@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
+import com.google.android.material.snackbar.Snackbar;
 
 public class FindPasswordActivity extends AppCompatActivity {
 
@@ -39,10 +40,10 @@ public class FindPasswordActivity extends AppCompatActivity {
                 return;
             }
 
-            Toast.makeText(
-                    FindPasswordActivity.this,
+            Snackbar.make(
+                    findViewById(android.R.id.content),
                     "비밀번호 찾기 기능을 연결할 예정입니다.",
-                    Toast.LENGTH_SHORT
+                    Snackbar.LENGTH_SHORT
             ).show();
         });
     }
