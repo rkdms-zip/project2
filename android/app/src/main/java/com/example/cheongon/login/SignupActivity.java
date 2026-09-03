@@ -10,9 +10,10 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.cheongon.R;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
+import com.example.cheongon.R;
+import com.example.cheongon.main.FloatingChatbotHelper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +51,11 @@ public class SignupActivity extends AppCompatActivity {
         btnSignup = findViewById(R.id.btnSignup);
         btnBack = findViewById(R.id.btnBack);
 
+        // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> finish());
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         // 아이디 내용 변경 시 기존 중복 확인 결과 무효화
         etSignupId.addTextChangedListener(new TextWatcher() {
