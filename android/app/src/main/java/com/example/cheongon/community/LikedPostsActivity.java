@@ -184,7 +184,7 @@ public class LikedPostsActivity extends AppCompatActivity {
 
     private void updateEmptyAndCountState() {
         int count = likedPostList.size();
-        txtCount.setText("좋아요 " + count + "개");
+        txtCount.setText("내가 누른 좋아요 " + count + "개");
 
         if (count == 0) {
             txtEmpty.setVisibility(View.VISIBLE);

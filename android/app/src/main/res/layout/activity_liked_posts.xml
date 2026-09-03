@@ -63,7 +63,7 @@
                 android:id="@+id/txtCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="좋아요 0개"
+                android:text="내가 누른 좋아요 0개"
                 android:textColor="#6B7684"
                 android:textSize="14sp" />
 

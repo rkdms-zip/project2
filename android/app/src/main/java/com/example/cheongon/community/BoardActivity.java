@@ -83,7 +83,7 @@ public class BoardActivity extends AppCompatActivity {
             startActivityForResult(intent, 200);
         });
 
-        // ★ 좋아요 버튼(아이콘/영역) 클릭 리스너 연결
+        // 좋아요 버튼(아이콘/영역) 클릭 리스너 연결
         postAdapter.setOnLikeClickListener((postId, position) -> {
             Log.d("LikeClickTest", "BoardActivity 리스너 탄다! postId: " + postId);
 
@@ -161,13 +161,12 @@ public class BoardActivity extends AppCompatActivity {
     }
 
     private void loadPostsFromServer() {
-        // 1. 현재 로그인한 유저 ID 가져오기
+        // 현재 로그인한 유저 ID 가져오기
         SharedPreferences prefs = getSharedPreferences("loginInfo", MODE_PRIVATE);
         int currentUserId = prefs.getInt("id", -1);
 
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
 
-        // 2. getPosts 안에 currentUserId를 꼭 넣어주세요!
         apiService.getPosts(currentUserId).enqueue(new Callback<List<Post>>() {
             @Override
             public void onResponse(Call<List<Post>> call, Response<List<Post>> response) {
@@ -198,7 +197,7 @@ public class BoardActivity extends AppCompatActivity {
         PopupMenu popupMenu = new PopupMenu(this, txtSort);
 
         popupMenu.getMenu().add("최신순");
-        popupMenu.getMenu().add("인기순");
+        popupMenu.getMenu().add("좋아요순");
         popupMenu.getMenu().add("가나다순");
 
         popupMenu.setOnMenuItemClickListener(item -> {
@@ -210,9 +209,9 @@ public class BoardActivity extends AppCompatActivity {
                     txtSort.setText("최신순 ▼");
                     break;
 
-                case "인기순":
+                case "좋아요순":
                     sortPopular();
-                    txtSort.setText("인기순 ▼");
+                    txtSort.setText("좋아요순 ▼");
                     break;
 
                 case "가나다순":
@@ -241,10 +240,37 @@ public class BoardActivity extends AppCompatActivity {
         postAdapter.notifyDataSetChanged();
     }
 
-    // 가나다순 정렬 (제목 기준)
+    // 가나다순 정렬 (한글 우선, 그 다음 영어 및 기타 문자)
     private void sortTitle() {
-        postList.sort(Comparator.comparing(Post::getTitle, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+        postList.sort((a, b) -> {
+            String titleA = a.getTitle() != null ? a.getTitle() : "";
+            String titleB = b.getTitle() != null ? b.getTitle() : "";
+
+            if (titleA.isEmpty() && titleB.isEmpty()) return 0;
+            if (titleA.isEmpty()) return 1;
+            if (titleB.isEmpty()) return -1;
+
+            boolean isAHangul = isKorean(titleA.charAt(0));
+            boolean isBHangul = isKorean(titleB.charAt(0));
+
+            // A는 한글이고 B는 한글이 아니면 A가 앞으로 (반환값 -1)
+            if (isAHangul && !isBHangul) {
+                return -1;
+            }
+            // A는 한글이 아니고 B는 한글이면 B가 앞으로 (반환값 1)
+            if (!isAHangul && isBHangul) {
+                return 1;
+            }
+
+            // 둘 다 한글이거나 둘 다 한글이 아니면 기존 가나다/ABC 순서로 정렬
+            return titleA.compareToIgnoreCase(titleB);
+        });
         postAdapter.notifyDataSetChanged();
+    }
+
+    // 문자의 첫 글자가 한글인지 판별하는 헬퍼 메서드
+    private boolean isKorean(char c) {
+        return c >= '\uAC00' && c <= '\uD7A3';
     }
 
     @Override
