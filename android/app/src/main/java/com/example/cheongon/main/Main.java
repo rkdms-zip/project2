@@ -26,17 +26,9 @@ public class Main extends AppCompatActivity {
         // 하단 메뉴
         new BottomMenu(this);
 
-        // 챗봇 플로팅 버튼
-        FrameLayout btnFloatingChatbot =
-                findViewById(R.id.btnFloatingChatbot);
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
-        btnFloatingChatbot.setOnClickListener(view -> {
-            Intent intent = new Intent(
-                    Main.this,
-                    ChatbotActivity.class
-            );
-            startActivity(intent);
-        });
 
         // 🐾 [추가] 메인 배너 클릭 시 챗봇 화면으로 이동
         CardView bannerLayout = findViewById(R.id.bannerLayout);

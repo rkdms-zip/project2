@@ -10,9 +10,10 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.cheongon.R;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
+import com.example.cheongon.R;
+import com.example.cheongon.main.FloatingChatbotHelper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +31,8 @@ public class SignupActivity extends AppCompatActivity {
 
     Button btnSignup;
     ImageView btnBack;
+    private SignupConsent consent;
+    private Call<Map<String, Object>> signupCall;
 
     // 아이디 중복 확인 완료 여부
     boolean isIdChecked = false;
@@ -49,8 +52,13 @@ public class SignupActivity extends AppCompatActivity {
 
         btnSignup = findViewById(R.id.btnSignup);
         btnBack = findViewById(R.id.btnBack);
+        consent = new SignupConsent(this, btnSignup);
 
+        // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> finish());
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         // 아이디 내용 변경 시 기존 중복 확인 결과 무효화
         etSignupId.addTextChangedListener(new TextWatcher() {
@@ -101,6 +109,7 @@ public class SignupActivity extends AppCompatActivity {
         });
 
         btnSignup.setOnClickListener(view -> {
+            if (!consent.isAccepted()) return;
             String userId = etSignupId.getText().toString().trim();
             String email = etSignupEmail.getText().toString().trim();
             String password = etSignupPassword.getText().toString().trim();
@@ -145,16 +154,21 @@ public class SignupActivity extends AppCompatActivity {
                 return;
             }
 
-            Map<String, String> user = new HashMap<>();
+            Map<String, Object> user = new HashMap<>();
             user.put("user_id", userId);
             user.put("email", email);
             user.put("password", password);
+            consent.addTo(user);
 
             ApiService apiService = ApiClient.getClient().create(ApiService.class);
 
-            apiService.signup(user).enqueue(new Callback<Map<String, Object>>() {
+            consent.setSubmitting(true);
+            signupCall = apiService.signup(user);
+            signupCall.enqueue(new Callback<Map<String, Object>>() {
                 @Override
                 public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                    if (isFinishing() || isDestroyed()) return;
+                    consent.setSubmitting(false);
                     if (response.isSuccessful()) {
                         Toast.makeText(SignupActivity.this, "회원가입이 완료되었습니다!", Toast.LENGTH_SHORT).show();
                         finish();
@@ -169,11 +183,14 @@ public class SignupActivity extends AppCompatActivity {
                         }
 
                         Toast.makeText(SignupActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                        if (response.code() == 409) consent.reload();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                    if (call.isCanceled() || isDestroyed()) return;
+                    consent.setSubmitting(false);
                     Toast.makeText(SignupActivity.this, "서버 연결 실패: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
@@ -181,6 +198,12 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     // 서버에 아이디 중복 요청
+    @Override protected void onDestroy() {
+        if (consent != null) consent.cancel();
+        if (signupCall != null) signupCall.cancel();
+        super.onDestroy();
+    }
+
     private void checkId(String userId) {
         isIdChecked = false;
         ApiService apiService = ApiClient.getClient().create(ApiService.class);

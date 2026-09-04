@@ -16,6 +16,7 @@ import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 
@@ -56,6 +57,9 @@ public class LikedPostsActivity extends AppCompatActivity {
 
         // 뒤로가기 버튼
         btnBack.setOnClickListener(v -> finish());
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         // 리사이클러뷰 설정
         recyclerLikedPosts.setLayoutManager(new LinearLayoutManager(this));
@@ -184,7 +188,7 @@ public class LikedPostsActivity extends AppCompatActivity {
 
     private void updateEmptyAndCountState() {
         int count = likedPostList.size();
-        txtCount.setText("좋아요 " + count + "개");
+        txtCount.setText("내가 누른 좋아요 " + count + "개");
 
         if (count == 0) {
             txtEmpty.setVisibility(View.VISIBLE);

@@ -36,7 +36,8 @@ import retrofit2.Response;
 public class MyCommentsActivity extends AppCompatActivity {
 
     private ImageView btnBack;
-    private TextView txtCount; //
+    private TextView txtCount;
+    private TextView txtEmpty;
     private Hamburger hamburger;
     private RecyclerView recyclerMyComments;
     private MyCommentAdapter commentAdapter;
@@ -60,6 +61,7 @@ public class MyCommentsActivity extends AppCompatActivity {
 
         // 개수 텍스트뷰 초기화
         txtCount = findViewById(R.id.txtCount);
+        txtEmpty = findViewById(R.id.txtEmpty);
 
         recyclerMyComments = findViewById(R.id.recyclerMyComments);
         recyclerMyComments.setLayoutManager(new LinearLayoutManager(this));
@@ -97,10 +99,20 @@ public class MyCommentsActivity extends AppCompatActivity {
         }
     }
 
-    // 댓글 개수를 갱신해주는 메서드
-    private void updateCommentCount() {
+    // 개수 갱신 및 빈 화면 가시성을 함께 처리하는 메서드
+    private void updateUI() {
         if (txtCount != null) {
             txtCount.setText("내 댓글 " + commentList.size() + "개");
+        }
+
+        if (txtEmpty != null) {
+            if (commentList.isEmpty()) {
+                txtEmpty.setVisibility(View.VISIBLE);    // 댓글이 없으면 안내 문구 표시
+                recyclerMyComments.setVisibility(View.GONE);
+            } else {
+                txtEmpty.setVisibility(View.GONE);       // 댓글이 있으면 안내 문구 숨김
+                recyclerMyComments.setVisibility(View.VISIBLE);
+            }
         }
     }
 
@@ -115,8 +127,8 @@ public class MyCommentsActivity extends AppCompatActivity {
                     commentList.addAll(response.body());
                     commentAdapter.notifyDataSetChanged();
 
-                    // 목록을 불러온 후 개수 업데이트
-                    updateCommentCount();
+                    // 목록 불러온 후 UI 갱신 호출
+                    updateUI();
                 }
             }
 
@@ -196,8 +208,8 @@ public class MyCommentsActivity extends AppCompatActivity {
                     commentList.remove(position);
                     commentAdapter.notifyItemRemoved(position);
 
-                    // 댓글이 삭제될 때도 개수 실시간 갱신
-                    updateCommentCount();
+                    // 댓글 삭제 시에도 UI(개수 및 빈 화면 상태) 갱신 호출
+                    updateUI();
                 } else {
                     Toast.makeText(MyCommentsActivity.this, "댓글 삭제 실패", Toast.LENGTH_SHORT).show();
                 }

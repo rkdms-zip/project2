@@ -48,6 +48,12 @@ server:
 - MainActivity 서버 연결용
 ---------------------------------------------------------------------------------
 
+소셜 로그인 SHA-1 값 얻는 법: 
+안드로이드 터미널 
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+.\gradlew signingReport 입력 후 SHA1 값만 복사
+
+
 대표 컬러: #2563EB
 배경 컬러: #F5F6F8
 
@@ -89,7 +95,8 @@ btnBack.setOnClickListener(view -> {
     finish();
 });
 
-하단 바 코드
+:: 하단 바 코드
+<!-- 공통 하단바 -->
 <include
     android:id="@+id/bottomMenu"
     layout="@layout/bottom_menu"
@@ -99,9 +106,10 @@ btnBack.setOnClickListener(view -> {
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintEnd_toEndOf="parent" />
 
-new BottomMenu(this); <-자바
+new BottomMenu(this); <- 자바
 
-햄버거 추가 코드
+:: 햄버거 추가 코드
+<!-- 햄버거 메뉴 -->
 <include
     android:id="@+id/drawerMenuInclude"
     layout="@layout/hamburger"
@@ -109,5 +117,23 @@ new BottomMenu(this); <-자바
     android:layout_height="match_parent"
     android:layout_gravity="end" />
 
-new Hamburger(this); <-자바
+new Hamburger(this); <- 자바
 
+
+:: 플로팅 챗봇 추가 코드
+<!-- 공통 챗봇 플로팅 버튼 포함 -->
+<include
+    layout="@layout/layout_floating_chatbot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="24dp"
+    android:layout_marginBottom="96dp"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent" />
+
+
+FloatingChatbotHelper.init(this); <- 자바
+
+
+===
+!) 하단바랑 플로팅 버튼은 ConstraintLayout 안에 넣기!

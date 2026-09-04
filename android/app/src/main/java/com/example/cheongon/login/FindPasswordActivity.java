@@ -9,6 +9,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
+import com.example.cheongon.main.FloatingChatbotHelper;
+import com.google.android.material.snackbar.Snackbar;
 
 public class FindPasswordActivity extends AppCompatActivity {
 
@@ -26,9 +28,13 @@ public class FindPasswordActivity extends AppCompatActivity {
         btnFindPassword = findViewById(R.id.btnFindPassword);
         btnBack = findViewById(R.id.btnBack);
 
+        // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> {
             finish();
         });
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         btnFindPassword.setOnClickListener(view -> {
 
@@ -39,10 +45,10 @@ public class FindPasswordActivity extends AppCompatActivity {
                 return;
             }
 
-            Toast.makeText(
-                    FindPasswordActivity.this,
+            Snackbar.make(
+                    findViewById(android.R.id.content),
                     "비밀번호 찾기 기능을 연결할 예정입니다.",
-                    Toast.LENGTH_SHORT
+                    Snackbar.LENGTH_SHORT
             ).show();
         });
     }

@@ -1,13 +1,14 @@
 package com.example.cheongon.recommendation;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -16,6 +17,7 @@ import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 
@@ -26,8 +28,6 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-
-import android.widget.PopupMenu;
 
 public class RecommendationActivity extends AppCompatActivity {
 
@@ -85,8 +85,19 @@ public class RecommendationActivity extends AppCompatActivity {
 
         recyclerPolicy.setAdapter(policyAdapter);
 
+        // 🐾 [여기 추가] 아이템 클릭 시 정책 상세 화면으로 이동
+        policyAdapter.setOnItemClickListener(recommendation -> {
+            Intent intent = new Intent(RecommendationActivity.this, PolicyDetailActivity.class);
+            // 숫자를 문자열로 안전하게 변환해서 전달
+            intent.putExtra("policy_id", String.valueOf(recommendation.getId()));
+            startActivity(intent);
+        });
+
         // 뒤로가기
         btnBack.setOnClickListener(view -> finish());
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         // 정렬
         txtSort.setOnClickListener(view ->
