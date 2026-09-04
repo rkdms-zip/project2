@@ -93,6 +93,8 @@ public class LoginActivity extends AppCompatActivity {
                             SharedPreferences loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);
                             SharedPreferences.Editor editor = loginPreferences.edit();
                             editor.putBoolean("isLoggedIn", true);
+                            editor.putBoolean("isMockSocialLogin", false);
+                            editor.putString("authProvider", "local");
                             editor.putInt("id", userId);
                             editor.putString("userName", userName);
                             editor.putString("email", email);

@@ -33,6 +33,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".login.GoogleSignupActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".login.FindPasswordActivity"
             android:exported="false" />
 

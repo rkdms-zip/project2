@@ -33,7 +33,7 @@ android {
         buildConfigField(
             "boolean",
             "SOCIAL_LOGIN_MOCK",
-            socialProperty("SOCIAL_LOGIN_MOCK").ifBlank { "true" }
+            socialProperty("SOCIAL_LOGIN_MOCK").ifBlank { "false" }
         )
     }
 

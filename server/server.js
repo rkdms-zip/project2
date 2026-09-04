@@ -7,6 +7,7 @@ const bcrypt = require("bcrypt");
 const cors = require("cors");
 const axios = require("axios");
 const { OAuth2Client } = require("google-auth-library");
+const { signupTerms, validateSignupConsent } = require("./signup-terms");
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
 
@@ -37,6 +38,8 @@ db.connect((err) => {
 // 1. 회원가입 API (/signup)
 // ==========================================
 app.post("/signup", async (req, res) => {
+  const consentError = validateSignupConsent(req.body);
+  if (consentError) return res.status(consentError.status).send(consentError.message);
   // 앱에서 보내주는 키값: user_id(아이디), email(이메일), password(비밀번호)
   const { user_id, email, password } = req.body;
 
@@ -59,9 +62,11 @@ app.post("/signup", async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
     
     // sql의 name에는 아이디(user_id)를, email에는 이메일
-    const sql = "INSERT INTO users (name, email, password) VALUES (?, ?, ?)";
+    const sql = `INSERT INTO users (name, email, password, auth_provider,
+      terms_version, terms_agreed_at, privacy_agreed_at)
+      VALUES (?, ?, ?, 'local', ?, NOW(), NOW())`;
 
-    db.query(sql, [user_id, email, hashed], (err) => {
+    db.query(sql, [user_id, email, hashed, signupTerms.terms_version], (err) => {
       if (err) {
         console.error("DB 쿼리 오류:", err);
         return res.status(400).send("이미 사용 중인 아이디 또는 이메일입니다.");
@@ -120,7 +125,7 @@ app.post("/api/check-email", (req, res) => {
   }
 
   // DB의 email 컬럼에서 중복 검사
-  const sql = "SELECT users_id FROM users WHERE email = ?";
+  const sql = "SELECT users_id FROM users WHERE email = ? AND auth_provider = 'local'";
 
   db.query(sql, [email], (err, result) => {
     if (err) {
@@ -145,7 +150,7 @@ app.post("/login", async (req, res) => {
   const { user_id, password } = req.body;
 
   // DB의 name 컬럼(아이디)을 기준으로 조회
-  const sql = "SELECT * FROM users WHERE name = ?";
+  const sql = "SELECT * FROM users WHERE name = ? AND auth_provider = 'local'";
 
   db.query(sql, [user_id], async (err, result) => {
     if (err) {
@@ -179,87 +184,25 @@ app.post("/login", async (req, res) => {
   });
 });
 
-// Google ID 토큰을 검증한 뒤 기존 회원 로그인 또는 신규 회원가입 처리
-app.post("/api/auth/social", async (req, res) => {
-  const provider = String(req.body.provider || "").toLowerCase();
-  const idToken = req.body.id_token;
-
-  if (provider !== "google") {
-    return res.status(400).json({ message: "지원하지 않는 소셜 로그인 제공자입니다." });
-  }
-
-  if (!idToken) {
-    return res.status(400).json({ message: "Google ID 토큰이 필요합니다." });
-  }
-
-  if (!process.env.GOOGLE_WEB_CLIENT_ID) {
-    console.error("GOOGLE_WEB_CLIENT_ID 환경 변수가 설정되지 않았습니다.");
-    return res.status(500).json({ message: "Google 로그인 서버 설정이 완료되지 않았습니다." });
-  }
-
-  try {
-    const ticket = await googleClient.verifyIdToken({
-      idToken,
-      audience: process.env.GOOGLE_WEB_CLIENT_ID,
-    });
-    const payload = ticket.getPayload();
-
-    if (!payload || !payload.sub || !payload.email || payload.email_verified !== true) {
-      return res.status(401).json({ message: "확인된 Google 이메일 정보가 없습니다." });
+// 일반회원과 Google 회원은 이메일이 같아도 별개 계정이다.
+const { createGoogleAuth } = require("./google-auth");
+const googleAuth = createGoogleAuth({
+  query: async (sql, values) => (await db.promise().query(sql, values))[0],
+  hashPassword: bcrypt.hash,
+  verifyToken: async idToken => {
+    if (!process.env.GOOGLE_WEB_CLIENT_ID) {
+      throw Object.assign(new Error("Google 로그인 서버 설정이 완료되지 않았습니다."), { status: 503 });
     }
-
-    const email = payload.email;
-    const displayName = (payload.name || email.split("@")[0]).trim();
-
-    db.query(
-      "SELECT users_id, name, email FROM users WHERE email = ?",
-      [email],
-      async (selectErr, rows) => {
-        if (selectErr) {
-          console.error("Google 회원 조회 오류:", selectErr);
-          return res.status(500).json({ message: "회원 조회에 실패했습니다." });
-        }
-
-        if (rows.length > 0) {
-          const user = rows[0];
-          return res.json({
-            message: "Google 로그인 성공",
-            user: { id: user.users_id, user_id: user.name, email: user.email },
-          });
-        }
-
-        try {
-          const randomPassword = `${payload.sub}-${Date.now()}-${Math.random()}`;
-          const hashedPassword = await bcrypt.hash(randomPassword, 10);
-          const socialName = `google_${displayName}_${payload.sub.slice(-6)}`.slice(0, 50);
-
-          db.query(
-            "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-            [socialName, email, hashedPassword],
-            (insertErr, result) => {
-              if (insertErr) {
-                console.error("Google 회원 생성 오류:", insertErr);
-                return res.status(500).json({ message: "Google 회원 생성에 실패했습니다." });
-              }
-
-              return res.status(201).json({
-                message: "Google 회원가입 및 로그인 성공",
-                user: { id: result.insertId, user_id: socialName, email },
-              });
-            }
-          );
-        } catch (hashError) {
-          console.error("Google 회원 비밀번호 생성 오류:", hashError);
-          return res.status(500).json({ message: "Google 회원 생성에 실패했습니다." });
-        }
-      }
-    );
-  } catch (error) {
-    console.error("Google ID 토큰 검증 실패:", error.message);
-    return res.status(401).json({ message: "유효하지 않은 Google 인증 토큰입니다." });
-  }
+    const ticket = await googleClient.verifyIdToken({ idToken, audience: process.env.GOOGLE_WEB_CLIENT_ID });
+    return ticket.getPayload();
+  },
 });
-
+app.post("/api/auth/social", googleAuth.login);
+app.post("/api/auth/social/complete", googleAuth.complete);
+app.get("/api/auth/signup-terms", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(require("./signup-terms").signupTerms);
+});
 
 // 전체 정책 조회
 app.get("/api/policy", (req, res) => {
@@ -445,54 +388,9 @@ app.post("/api/user-conditions", (req, res) => {
   );
 });
 
-// 개발용 소셜 로그인: 운영 환경에서는 사용할 수 없음
-app.post("/api/auth/mock", async (req, res) => {
-  if (process.env.NODE_ENV === "production") {
-    return res.status(403).json({ message: "운영 환경에서는 개발용 로그인을 사용할 수 없습니다." });
-  }
-
-  const allowedProviders = ["google"];
-  const provider = String(req.body.provider || "").toLowerCase();
-  if (!allowedProviders.includes(provider)) {
-    return res.status(400).json({ message: "지원하지 않는 소셜 로그인 제공자입니다." });
-  }
-
-  const email = `${provider}.test@cheongon.local`;
-  const name = `${provider}_test_user`;
-  const selectSql = "SELECT users_id, name, email FROM users WHERE email = ?";
-
-  db.query(selectSql, [email], async (selectErr, rows) => {
-    if (selectErr) {
-      return res.status(500).json({ message: "테스트 사용자 조회 실패", error: selectErr.sqlMessage });
-    }
-
-    if (rows.length > 0) {
-      const user = rows[0];
-      return res.json({
-        user: { id: user.users_id, user_id: user.name, email: user.email },
-        mock: true,
-      });
-    }
-
-    try {
-      const hashedPassword = await bcrypt.hash(`mock-${provider}-${Date.now()}`, 10);
-      db.query(
-        "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-        [name, email, hashedPassword],
-        (insertErr, result) => {
-          if (insertErr) {
-            return res.status(500).json({ message: "테스트 사용자 생성 실패", error: insertErr.sqlMessage });
-          }
-          res.status(201).json({
-            user: { id: result.insertId, user_id: name, email },
-            mock: true,
-          });
-        }
-      );
-    } catch (error) {
-      res.status(500).json({ message: "테스트 사용자 생성 실패", error: error.message });
-    }
-  });
+// 검증되지 않은 개발용 인증으로 신규 가입/로그인을 우회할 수 없다.
+app.post("/api/auth/mock", (req, res) => {
+  res.status(410).json({ message: "Google 계정으로 로그인해주세요." });
 });
 
 // 코사인 유사도 계산

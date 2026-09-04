@@ -27,7 +27,7 @@ public interface ApiService {
     // 회원가입
     @POST("signup")
     Call<Map<String, Object>> signup(
-            @Body Map<String, String> user
+            @Body Map<String, Object> user
     );
 
     // 아이디 자동 중복 확인
@@ -54,6 +54,12 @@ public interface ApiService {
     Call<Map<String, Object>> socialLogin(
             @Body Map<String, String> credential
     );
+
+    @GET("api/auth/signup-terms")
+    Call<Map<String, String>> getSignupTerms();
+
+    @POST("api/auth/social/complete")
+    Call<Map<String, Object>> completeSocialSignup(@Body Map<String, Object> request);
 
     @POST("api/auth/mock")
     Call<Map<String, Object>> mockSocialLogin(
