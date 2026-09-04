@@ -32,7 +32,7 @@ public interface ApiService {
     // 회원가입
     @POST("signup")
     Call<Map<String, Object>> signup(
-            @Body Map<String, String> user
+            @Body Map<String, Object> user
     );
 
     // 아이디 자동 중복 확인
@@ -52,6 +52,23 @@ public interface ApiService {
     @POST("login")
     Call<Map<String, Object>> login(
             @Body Map<String, String> user
+    );
+
+    // 제공자 토큰은 서버에서 각 제공자 API로 검증한 뒤 기존 회원 로그인 또는 신규 가입 처리
+    @POST("api/auth/social")
+    Call<Map<String, Object>> socialLogin(
+            @Body Map<String, String> credential
+    );
+
+    @GET("api/auth/signup-terms")
+    Call<Map<String, String>> getSignupTerms();
+
+    @POST("api/auth/social/complete")
+    Call<Map<String, Object>> completeSocialSignup(@Body Map<String, Object> request);
+
+    @POST("api/auth/mock")
+    Call<Map<String, Object>> mockSocialLogin(
+            @Body Map<String, String> request
     );
 
     // 조건입력
@@ -82,6 +99,7 @@ public interface ApiService {
     Call<Map<String, Object>> sendChatMessage(
             @Body Map<String, String> request
     );
+}
 
     // 전체 게시글 목록 조회 (로그인한 유저의 좋아요 상태를 함께 받기 위해 users_id 추가)
     @GET("api/posts")

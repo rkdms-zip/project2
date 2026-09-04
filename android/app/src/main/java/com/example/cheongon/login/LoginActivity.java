@@ -32,6 +32,7 @@ public class LoginActivity extends AppCompatActivity {
     TextView tvSignUp;
     TextView tvFindPassword;
     ImageView btnBack;
+    SocialLoginManager socialLoginManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +45,9 @@ public class LoginActivity extends AppCompatActivity {
         tvSignUp = findViewById(R.id.tvSignUp);
         tvFindPassword = findViewById(R.id.tvFindPassword);
         btnBack = findViewById(R.id.btnBack);
+        socialLoginManager = new SocialLoginManager(this);
+
+        findViewById(R.id.btnGoogleLogin).setOnClickListener(view -> socialLoginManager.loginWithGoogle());
 
         // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> finish());
@@ -93,6 +97,8 @@ public class LoginActivity extends AppCompatActivity {
                             SharedPreferences loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);
                             SharedPreferences.Editor editor = loginPreferences.edit();
                             editor.putBoolean("isLoggedIn", true);
+                            editor.putBoolean("isMockSocialLogin", false);
+                            editor.putString("authProvider", "local");
                             editor.putInt("id", userId);
                             editor.putString("userName", userName);
                             editor.putString("email", email);

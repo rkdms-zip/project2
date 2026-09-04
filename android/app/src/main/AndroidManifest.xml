@@ -33,6 +33,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".login.GoogleSignupActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".login.FindPasswordActivity"
             android:exported="false" />
 
@@ -42,6 +46,9 @@
 
         <activity
             android:name=".recommendation.ConditionInputActivity"
+            android:exported="false" />
+        <activity
+            android:name=".recommendation.IncomeCalculatorActivity"
             android:exported="false" />
         <activity
             android:name=".recommendation.PolicyDetailActivity"

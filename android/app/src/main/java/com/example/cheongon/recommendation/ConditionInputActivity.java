@@ -14,6 +14,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.example.cheongon.R;
 import com.example.cheongon.API.ApiClient;
@@ -48,6 +50,16 @@ public class ConditionInputActivity extends AppCompatActivity {
 
     private Hamburger hamburger;
 
+    private final ActivityResultLauncher<Intent> incomeCalculatorLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    int income = result.getData().getIntExtra(
+                            IncomeCalculatorActivity.EXTRA_MONTHLY_INCOME, 0);
+                    etIncome.setText(String.valueOf(income));
+                    etIncome.setError(null);
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -79,6 +91,9 @@ public class ConditionInputActivity extends AppCompatActivity {
         btnFemale = findViewById(R.id.btnFemale);
         btnMatching = findViewById(R.id.btnMatching);
         btnBack = findViewById(R.id.btnBack);
+        findViewById(R.id.btnOpenIncomeCalculator).setOnClickListener(view ->
+                incomeCalculatorLauncher.launch(
+                        new Intent(this, IncomeCalculatorActivity.class)));
 
         loginPreferences = getSharedPreferences("loginInfo", MODE_PRIVATE);
 

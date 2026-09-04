@@ -474,6 +474,18 @@
                             android:textColor="#191F28"
                             android:textSize="15sp" />
 
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btnOpenIncomeCalculator"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_signup_button"
+                            android:text="재산·부채 포함 소득 계산하기"
+                            android:textAllCaps="false"
+                            android:textColor="#2563EB"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
                     </LinearLayout>
 
                 </androidx.cardview.widget.CardView>

@@ -6,6 +6,10 @@ const mysql = require("mysql2");
 const bcrypt = require("bcrypt");
 const cors = require("cors");
 const axios = require("axios");
+const { OAuth2Client } = require("google-auth-library");
+const { signupTerms, validateSignupConsent } = require("./signup-terms");
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
 
 const app = express();
 
@@ -34,6 +38,8 @@ db.connect((err) => {
 // 1. 회원가입 API (/signup)
 // ==========================================
 app.post("/signup", async (req, res) => {
+  const consentError = validateSignupConsent(req.body);
+  if (consentError) return res.status(consentError.status).send(consentError.message);
   // 앱에서 보내주는 키값: user_id(아이디), email(이메일), password(비밀번호)
   const { user_id, email, password } = req.body;
 
@@ -56,9 +62,11 @@ app.post("/signup", async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
     
     // sql의 name에는 아이디(user_id)를, email에는 이메일
-    const sql = "INSERT INTO users (name, email, password) VALUES (?, ?, ?)";
+    const sql = `INSERT INTO users (name, email, password, auth_provider,
+      terms_version, terms_agreed_at, privacy_agreed_at)
+      VALUES (?, ?, ?, 'local', ?, NOW(), NOW())`;
 
-    db.query(sql, [user_id, email, hashed], (err) => {
+    db.query(sql, [user_id, email, hashed, signupTerms.terms_version], (err) => {
       if (err) {
         console.error("DB 쿼리 오류:", err);
         return res.status(400).send("이미 사용 중인 아이디 또는 이메일입니다.");
@@ -117,7 +125,7 @@ app.post("/api/check-email", (req, res) => {
   }
 
   // DB의 email 컬럼에서 중복 검사
-  const sql = "SELECT users_id FROM users WHERE email = ?";
+  const sql = "SELECT users_id FROM users WHERE email = ? AND auth_provider = 'local'";
 
   db.query(sql, [email], (err, result) => {
     if (err) {
@@ -142,7 +150,7 @@ app.post("/login", async (req, res) => {
   const { user_id, password } = req.body;
 
   // DB의 name 컬럼(아이디)을 기준으로 조회
-  const sql = "SELECT * FROM users WHERE name = ?";
+  const sql = "SELECT * FROM users WHERE name = ? AND auth_provider = 'local'";
 
   db.query(sql, [user_id], async (err, result) => {
     if (err) {
@@ -176,6 +184,25 @@ app.post("/login", async (req, res) => {
   });
 });
 
+// 일반회원과 Google 회원은 이메일이 같아도 별개 계정이다.
+const { createGoogleAuth } = require("./google-auth");
+const googleAuth = createGoogleAuth({
+  query: async (sql, values) => (await db.promise().query(sql, values))[0],
+  hashPassword: bcrypt.hash,
+  verifyToken: async idToken => {
+    if (!process.env.GOOGLE_WEB_CLIENT_ID) {
+      throw Object.assign(new Error("Google 로그인 서버 설정이 완료되지 않았습니다."), { status: 503 });
+    }
+    const ticket = await googleClient.verifyIdToken({ idToken, audience: process.env.GOOGLE_WEB_CLIENT_ID });
+    return ticket.getPayload();
+  },
+});
+app.post("/api/auth/social", googleAuth.login);
+app.post("/api/auth/social/complete", googleAuth.complete);
+app.get("/api/auth/signup-terms", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(require("./signup-terms").signupTerms);
+});
 
 // 전체 정책 조회
 app.get("/api/policy", (req, res) => {
@@ -361,6 +388,11 @@ app.post("/api/user-conditions", (req, res) => {
   );
 });
 
+// 검증되지 않은 개발용 인증으로 신규 가입/로그인을 우회할 수 없다.
+app.post("/api/auth/mock", (req, res) => {
+  res.status(410).json({ message: "Google 계정으로 로그인해주세요." });
+});
+
 // 코사인 유사도 계산
 function cosine(a, b) {
   let dot = 0;
@@ -501,6 +533,7 @@ for (const p of result) {
 
     if (
         p.region &&
+        p.region !== "전국" &&
         p.user_region &&
         !p.region.includes(p.user_region)
     ) continue;
@@ -525,36 +558,106 @@ for (const p of result) {
     if (
         p.employment_condition &&
         p.employment_condition !== "무관" &&
-        !p.employment_condition.includes(p.employment_status)
+        p.employment_status &&
+        !p.employment_condition.includes(p.employment_status) &&
+        !p.employment_status.includes(p.employment_condition)
     ) continue;
 
-    const baseScore = 50;
+    const idealVector = [];
+    const userVector = [];
+    const matchedReasons = [];
+    let activeWeight = 0;
+    const totalPossibleWeight = 8.05;
 
-    const incomeSim = incomeSimilarity(
-        p.income,
-        p.max_income
-    );
+    // [일치, 불일치] 쌍으로 넣어 단일 조건의 부분 일치도 구분한다.
+    // weight는 해당 조건이 추천 결과에서 차지하는 상대적 중요도다.
+    const addCriterion = (similarity, weight, label) => {
+      const value = Math.max(0, Math.min(1, Number(similarity) || 0));
+      idealVector.push(weight, 0);
+      userVector.push(weight * value, weight * (1 - value));
+      activeWeight += weight;
+      if (value >= 0.8) matchedReasons.push(label);
+    };
 
-    const householdSim =
-        !p.household_condition ||
-        p.household_condition === "무관" ||
-        (p.household_type && p.household_condition.includes(p.household_type))
-            ? 1 : 0;
+    const restricted = (value) =>
+      value !== null &&
+      value !== undefined &&
+      String(value).trim() !== "" &&
+      String(value).trim() !== "무관";
 
-    const vulnerableSim =
-        !p.vulnerable_condition ||
-        p.vulnerable_condition === "무관" ||
-        p.vulnerable_condition.includes(p.vulnerable_status)
-            ? 1 : 0;
+    if (restricted(p.region) && p.region !== "전국") {
+      addCriterion(p.user_region && p.region.includes(p.user_region) ? 1 : 0, 1.25, "거주지역");
+    }
 
-    const similarity = cosine(
-        [1,1,1],
-        [incomeSim, householdSim, vulnerableSim]
-    );
+    if (restricted(p.gender_condition)) {
+      addCriterion(p.gender_condition === p.gender ? 1 : 0, 0.8, "성별");
+    }
 
-    const score = Number(
-        (baseScore + similarity * 50).toFixed(2)
-    );
+    const minAge = Number(p.min_age);
+    const maxAge = Number(p.max_age);
+    if (Number.isFinite(minAge) || Number.isFinite(maxAge)) {
+      const lower = Number.isFinite(minAge) ? minAge : 0;
+      const upper = Number.isFinite(maxAge) ? maxAge : 120;
+      const ageSimilarity = p.age >= lower && p.age <= upper ? 1 : 0;
+      addCriterion(ageSimilarity, 1.1, "연령");
+    }
+
+    if (restricted(p.employment_condition)) {
+      const employmentMatch = p.employment_status && (
+        p.employment_condition.includes(p.employment_status) ||
+        p.employment_status.includes(p.employment_condition)
+      );
+      addCriterion(employmentMatch ? 1 : 0, 1.15, "재직상태");
+    }
+
+    if (restricted(p.military_condition)) {
+      const militaryMatch = p.military_status && (
+        p.military_condition.includes(p.military_status) ||
+        p.military_status.includes(p.military_condition)
+      );
+      addCriterion(militaryMatch ? 1 : 0, 0.75, "병역");
+    }
+
+    const minIncome = Number(p.min_income);
+    const maxIncome = Number(p.max_income);
+    if ((Number.isFinite(minIncome) && minIncome > 0) ||
+        (Number.isFinite(maxIncome) && maxIncome > 0)) {
+      const userIncome = Number(p.income);
+      let incomeSim = 0;
+      if (Number.isFinite(userIncome)) {
+        const lower = Number.isFinite(minIncome) && minIncome > 0 ? minIncome : 0;
+        const upper = Number.isFinite(maxIncome) && maxIncome > 0 ? maxIncome : Infinity;
+        if (userIncome >= lower && userIncome <= upper) {
+          incomeSim = 1;
+        } else if (userIncome > upper && Number.isFinite(upper)) {
+          incomeSim = Math.max(0, 1 - (userIncome - upper) / upper);
+        } else if (userIncome < lower && lower > 0) {
+          incomeSim = Math.max(0, userIncome / lower);
+        }
+      }
+      addCriterion(incomeSim, 1.2, "소득");
+    }
+
+    if (restricted(p.household_condition)) {
+      const householdMatch = p.household_type &&
+        p.household_condition.includes(p.household_type);
+      addCriterion(householdMatch ? 1 : 0, 0.9, "가구형태");
+    }
+
+    if (restricted(p.vulnerable_condition)) {
+      const vulnerableMatch = p.vulnerable_status &&
+        p.vulnerable_condition.includes(p.vulnerable_status);
+      addCriterion(vulnerableMatch ? 1 : 0, 0.9, "취약계층");
+    }
+
+    const similarity = idealVector.length === 0
+      ? 0
+      : cosine(idealVector, userVector);
+    const coverage = Math.min(1, activeWeight / totalPossibleWeight);
+    const rawScore = idealVector.length === 0
+      ? 60
+      : 50 + similarity * 40 + coverage * 10;
+    const score = Number(Math.max(0, Math.min(100, rawScore)).toFixed(2));
 
     recommendations.push({
         id: p.id,
@@ -566,7 +669,9 @@ for (const p of result) {
         apply_url: p.apply_url,
         deadlineText: p.deadlineText,
         score: score,
-        reason: "코사인 유사도 기반 추천"
+        reason: matchedReasons.length > 0
+          ? `${matchedReasons.join(", ")} 조건 일치`
+          : "세부 조건 유사도 기반 추천"
     });
 }
 
