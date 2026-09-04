@@ -8632,3 +8632,68 @@ WHERE policy_id = 'PAR0008';
 -- ================================================================  
 DELETE FROM policy 
 WHERE policy_id = '20260319005400112218';
+
+-- ==================================================================
+-- 데이터 수정 
+-- ==================================================================
+UPDATE policy
+SET target_status = '청년'
+WHERE policy_id = 'PAR0001';
+
+UPDATE policy 
+SET target_status = '무관' 
+WHERE policy_id IN ('EDU0016', 'EDU0020');
+
+-- ==================================================================
+-- 2026-09-03
+-- ==================================================================
+-- posts(게시물) 테이블  생성
+-- ==================================================================
+CREATE TABLE IF NOT EXISTS posts (
+  post_id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  content TEXT NOT NULL,
+  writer VARCHAR(100),
+  date VARCHAR(50) NOT NULL,
+  users_id INT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==================================================================
+-- comment 테이블에 post_id 컬럼 추가
+-- ==================================================================
+ALTER TABLE comment ADD COLUMN post_id INT NOT NULL;
+-- posts 테이블의 기본키(post_id)와 외래키 연결
+ALTER TABLE comment 
+ADD CONSTRAINT fk_comment_post 
+FOREIGN KEY (post_id) 
+REFERENCES posts(post_id) 
+ON DELETE CASCADE;
+
+-- ==================================================================
+-- post_like(좋아요) 테이블 생성
+-- ==================================================================
+CREATE TABLE post_likes (
+    like_id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    users_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- 같은 유저가 같은 게시글에 중복으로 좋아요를 누르지 못하도록 유니크 제약 조건 설정
+    UNIQUE KEY unique_user_post (users_id, post_id),
+    -- 게시글이나 유저가 삭제될 때 좋아요 기록도 같이 삭제되도록 외래키 설정
+    FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+    FOREIGN KEY (users_id) REFERENCES users(users_id) ON DELETE CASCADE
+);
+
+-- ==================================================================
+-- posts 데이블의 writer 컬럼 삭제
+ALTER TABLE posts DROP COLUMN writer;
+
+-- comment 데이터 삭제
+TRUNCATE TABLE comment;
+
+-- posts 데이터 삭제
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE posts;
+SET FOREIGN_KEY_CHECKS = 1;
+-- =================================================================== 

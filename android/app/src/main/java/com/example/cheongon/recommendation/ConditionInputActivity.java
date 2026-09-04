@@ -21,6 +21,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 
@@ -33,7 +34,7 @@ import retrofit2.Response;
 
 public class ConditionInputActivity extends AppCompatActivity {
 
-    private TextView tvAge, tvProgress;
+    private TextView tvAge; // tvProgress 제거
     private SeekBar seekBarAge;
 
     // spinnerIncome 대신 etIncome 선언
@@ -75,7 +76,7 @@ public class ConditionInputActivity extends AppCompatActivity {
 
         // XML 뷰 연결
         tvAge = findViewById(R.id.tvAge);
-        tvProgress = findViewById(R.id.tvProgress);
+        // tvProgress 연결 코드 제거
         seekBarAge = findViewById(R.id.seekBarAge);
 
         spinnerRegion = findViewById(R.id.spinnerRegion);
@@ -116,7 +117,10 @@ public class ConditionInputActivity extends AppCompatActivity {
             }
         });
 
-        // 스피너 항목 설정
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
+
+        // 모든 스피너 항목 설정
         setSpinner(spinnerRegion, new String[]{"거주지를 선택해주세요", "서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "광주광역시", "대전광역시", "울산광역시", "세종특별자치시", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도"});
         setSpinner(spinnerJob, new String[]{"재직 상태를 선택해주세요", "재직자", "미취업자", "학생", "자영업자", "프리랜서", "기타"});
         setSpinner(spinnerFamily, new String[]{"가구 특성을 선택해주세요", "1인 가구", "다인가구", "한부모 가구", "다문화 가구", "해당 없음"});
@@ -157,7 +161,7 @@ public class ConditionInputActivity extends AppCompatActivity {
             // 소득 입력값 검증
             String incomeStr = etIncome.getText().toString().trim();
             if (incomeStr.isEmpty()) {
-                etIncome.setError("월 소득을 입력해주세요.");
+                etIncome.setError("가구 연소득을 입력해주세요.");
                 return;
             }
 
@@ -237,7 +241,7 @@ public class ConditionInputActivity extends AppCompatActivity {
     private void setSpinner(Spinner spinner, String[] items) {
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items) {
 
-            // 1. 스피너가 닫혀있을 때
+            // 1. 스피너가 닫혀있을 때 (선택된 항목 표시)
             @Override
             public View getView(int position, View convertView, android.view.ViewGroup parent) {
                 View view = super.getView(position, convertView, parent);
@@ -247,13 +251,18 @@ public class ConditionInputActivity extends AppCompatActivity {
                 return view;
             }
 
-            // 2. 스피너를 눌러서 아래로 펼쳐졌을 때
+            // 2. 스피너를 눌러서 아래로 펼쳐졌을 때 (드롭다운 목록)
             @Override
             public View getDropDownView(int position, View convertView, android.view.ViewGroup parent) {
                 View view = super.getDropDownView(position, convertView, parent);
                 TextView tv = (TextView) view;
                 tv.setTextColor(android.graphics.Color.parseColor("#191F28"));
-                tv.setBackgroundColor(android.graphics.Color.parseColor("#FFFFFF"));
+
+                // 드롭다운 메뉴 컬러 색 통일
+                tv.setBackgroundColor(android.graphics.Color.parseColor("#F8F9FD"));
+
+                // 패딩을 살짝 주면 목록이 더 보기 편합니다 (선택 사항)
+                tv.setPadding(16, 24, 16, 24);
                 return view;
             }
         };

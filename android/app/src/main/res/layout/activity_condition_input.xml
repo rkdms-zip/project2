@@ -75,7 +75,7 @@
                             android:contentDescription="뒤로가기"
                             android:focusable="true"
                             android:src="@drawable/ic_back"
-                             />
+                            />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -98,38 +98,6 @@
                         android:text="나에게 맞는 정책을 찾기 위한 정보를 선택해주세요."
                         android:textColor="#8B95A1"
                         android:textSize="13sp" />
-
-
-                    <!-- 진행 상태 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="선택한 조건"
-                            android:textColor="#4E5968"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvProgress"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="0 / 8"
-                            android:textColor="#2563EB"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                    </LinearLayout>
-
-
-
 
                 </LinearLayout>
 
@@ -488,7 +456,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="소득 현황 (월 평균)"
+                            android:text="가구 연소득 (단위: 만원)"
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
@@ -499,7 +467,7 @@
                             android:layout_height="52dp"
                             android:layout_marginTop="14dp"
                             android:background="@drawable/edittext_background"
-                            android:hint="월 소득을 숫자로 입력해주세요 (단위: 만원)"
+                            android:hint="본인을 포함한 가구원의 연간 총소득을 입력해주세요."
                             android:inputType="number"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
@@ -523,7 +491,7 @@
                 </androidx.cardview.widget.CardView>
 
                 <!-- 매칭 결과 -->
-               <androidx.appcompat.widget.AppCompatButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnMatching"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
@@ -551,6 +519,16 @@
             android:layout_height="76dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- 공통 챗봇 플로팅 버튼 포함 -->
+        <include
+            layout="@layout/layout_floating_chatbot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="96dp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

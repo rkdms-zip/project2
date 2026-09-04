@@ -167,29 +167,15 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- 챗봇 버튼 -->
-        <FrameLayout
-            android:id="@+id/btnFloatingChatbot"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+        <!-- 공통 챗봇 플로팅 버튼 포함 -->
+        <include
+            layout="@layout/layout_floating_chatbot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginEnd="24dp"
             android:layout_marginBottom="96dp"
-            android:background="@drawable/circle"
-            android:clickable="true"
-            android:elevation="8dp"
-            android:focusable="true"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <ImageView
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_gravity="center"
-                android:contentDescription="챗봇 열기"
-                android:scaleType="fitCenter"
-                android:src="@drawable/logo" />
-
-        </FrameLayout>
+            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

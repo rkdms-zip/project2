@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.R;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Main;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
@@ -50,6 +51,9 @@ public class LoginActivity extends AppCompatActivity {
 
         // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> finish());
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         // 로그인 버튼 클릭 리스너
         btnLogin.setOnClickListener(view -> {

@@ -1642,4 +1642,290 @@ server.on("error", (err) => {
   console.error("서버 실행 오류:", err);
 });
 
+// ==========================================
+// 커뮤니티 게시판 API
+// ==========================================
 
+// 1. 전체 게시글 목록 조회 
+app.get("/api/posts", (req, res) => {
+  const users_id = req.query.users_id || 0;
+
+  const sql = `
+    SELECT p.post_id, p.title, p.content, p.users_id, p.created_at AS date, u.name AS writer,
+           (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.post_id) AS likeCount,
+           (CASE WHEN (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.post_id AND pl.users_id = ?) > 0 THEN true ELSE false END) AS liked
+    FROM posts p
+    LEFT JOIN users u ON p.users_id = u.users_id
+    ORDER BY p.created_at DESC
+  `;
+
+  db.query(sql, [users_id], (err, result) => {
+    if (err) {
+      console.error("게시글 조회 오류:", err);
+      return res.status(500).json({ message: "게시글 조회 실패" });
+    }
+    res.json(result);
+  });
+});
+
+// 2. 게시글 작성
+app.post("/api/posts", (req, res) => {
+  const { title, content, date, users_id } = req.body;
+
+  // 필수 데이터 검증 추가
+  if (!title || !content || !users_id) {
+    return res.status(400).json({ message: "필수 데이터가 누락되었습니다." });
+  }
+
+  const sql = "INSERT INTO posts (title, content, date, users_id) VALUES (?, ?, ?, ?)";
+
+  db.query(sql, [title, content, date, users_id], (err, result) => {
+    if (err) {
+      console.error("게시글 작성 오류:", err);
+      return res.status(500).json({ message: "게시글 작성 실패" });
+    }
+
+    res.json({
+      success: true,
+      message: "게시글 작성 성공",
+      post_id: result.insertId
+    });
+  });
+});
+
+// 3. 내가 쓴 게시글 조회 
+app.get("/api/posts/my/:users_id", (req, res) => {
+  const { users_id } = req.params;
+  const sql = `
+    SELECT p.post_id, p.title, p.content, p.users_id, p.created_at AS date, u.name AS writer,
+           (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.post_id) AS likeCount,
+           (CASE WHEN (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.post_id AND pl.users_id = ?) > 0 THEN true ELSE false END) AS liked
+    FROM posts p
+    LEFT JOIN users u ON p.users_id = u.users_id
+    WHERE p.users_id = ?
+    ORDER BY p.created_at DESC
+  `;
+  
+  db.query(sql, [users_id, users_id], (err, result) => {
+    if (err) {
+      console.error("내 게시글 조회 오류:", err);
+      return res.status(500).json({ message: "내 게시글 조회 실패" });
+    }
+    res.json(result);
+  });
+});
+
+// 4. 좋아요 누른 게시물 조회
+app.get("/api/posts/liked/:users_id", (req, res) => {
+  const { users_id } = req.params;
+  const sql = `
+    SELECT p.post_id, p.title, p.content, p.users_id, p.created_at AS date, u.name AS writer,
+           (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.post_id) AS likeCount,
+           true AS liked
+    FROM post_likes l
+    JOIN posts p ON l.post_id = p.post_id
+    LEFT JOIN users u ON p.users_id = u.users_id
+    WHERE l.users_id = ?
+    ORDER BY p.created_at DESC
+  `;
+  
+  db.query(sql, [users_id], (err, result) => {
+    if (err) {
+      console.error("좋아요 게시물 조회 오류:", err);
+      return res.status(500).json({ message: "좋아요 게시물 조회 실패" });
+    }
+    res.json(result);
+  });
+});
+
+// 5. 특정 게시글의 댓글 목록 조회
+app.get('/api/posts/:post_id/comments', (req, res) => {
+    const postId = req.params.post_id;
+    
+    const query = `
+        SELECT c.comment_id, c.policy_id, c.post_id, c.users_id, c.comment_text, c.created_at, u.name AS writer 
+        FROM comment c 
+        LEFT JOIN users u ON c.users_id = u.users_id 
+        WHERE c.post_id = ? 
+        ORDER BY c.comment_id DESC
+    `;
+    
+    db.query(query, [postId], (err, results) => {
+        if (err) {
+            console.error('게시글 댓글 조회 실패:', err);
+            return res.status(500).json({ error: 'Database error' });
+        }
+        res.json(results);
+    });
+});
+
+// 6. 게시글 댓글 등록
+app.post('/api/comments', (req, res) => {
+    const { post_id, users_id, comment_text } = req.body;
+    
+    if (!post_id || !users_id || !comment_text) {
+        return res.status(400).json({ error: '필수 데이터가 누락되었습니다.' });
+    }
+
+    // 서버에서 직접 한국 시간(KST) 기준으로 YYYY-MM-DD 날짜 생성
+    const now = new Date();
+    const krTime = new Date(now.getTime() + (9 * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000));
+    const created_at = krTime.toISOString().split('T')[0];
+
+    const query = 'INSERT INTO comment (policy_id, post_id, users_id, comment_text, created_at) VALUES (NULL, ?, ?, ?, ?)';
+    
+    db.query(query, [post_id, users_id, comment_text, created_at], (err, result) => {
+        if (err) {
+            console.error('댓글 등록 실패:', err);
+            return res.status(500).json({ error: 'Database error' });
+        }
+        res.json({ success: true, message: '댓글이 등록되었습니다.' });
+    });
+});
+
+// 7. 게시글 좋아요 누르기 
+app.post("/api/posts/like", (req, res) => {
+    const { post_id, users_id } = req.body;
+
+    const checkSql = "SELECT * FROM post_likes WHERE post_id = ? AND users_id = ?";
+    db.query(checkSql, [post_id, users_id], (err, results) => {
+        if (err) {
+            console.error("좋아요 확인 오류:", err);
+            return res.status(500).json({ message: "서버 오류" });
+        }
+
+        const proceedAfterToggle = (newLikedState) => {
+            // 좋아요를 누른 후, 해당 게시글의 최신 좋아요 개수를 다시 카운트
+            const countSql = "SELECT COUNT(*) AS likeCount FROM post_likes WHERE post_id = ?";
+            db.query(countSql, [post_id], (countErr, countResult) => {
+                if (countErr) {
+                    console.error("좋아요 개수 조회 오류:", countErr);
+                    // 카운트 조회 실패해도 토글 성공 자체는 전달
+                    return res.json({ success: true, liked: newLikedState, likeCount: 0 });
+                }
+
+                const updatedLikeCount = countResult[0].likeCount;
+                res.json({
+                    success: true,
+                    liked: newLikedState,
+                    likeCount: updatedLikeCount,
+                    message: newLikedState ? "좋아요가 반영되었습니다." : "좋아요가 취소되었습니다."
+                });
+            });
+        };
+
+        if (results.length > 0) {
+            const deleteSql = "DELETE FROM post_likes WHERE post_id = ? AND users_id = ?";
+            db.query(deleteSql, [post_id, users_id], (err, result) => {
+                if (err) return res.status(500).json({ message: "좋아요 취소 실패" });
+                proceedAfterToggle(false); // 취소되었으므로 liked: false
+            });
+        } else {
+            const insertSql = "INSERT INTO post_likes (post_id, users_id) VALUES (?, ?)";
+            db.query(insertSql, [post_id, users_id], (err, result) => {
+                if (err) return res.status(500).json({ message: "좋아요 등록 실패" });
+                proceedAfterToggle(true); // 추가되었으므로 liked: true
+            });
+        }
+    });
+});
+
+// 8. 게시글 삭제
+app.delete("/api/posts/:post_id", (req, res) => {
+    const { post_id } = req.params;
+    const sql = "DELETE FROM posts WHERE post_id = ?";
+
+    db.query(sql, [post_id], (err, result) => {
+        if (err) {
+            console.error("게시글 삭제 오류:", err);
+            return res.status(500).json({ message: "게시글 삭제 실패" });
+        }
+        res.json({ success: true, message: "게시글이 삭제되었습니다." });
+    });
+});
+
+// 9. 게시글 수정
+app.put("/api/posts/:post_id", (req, res) => {
+    const { post_id } = req.params;
+    const { title, content } = req.body;
+    const sql = "UPDATE posts SET title = ?, content = ? WHERE post_id = ?";
+
+    db.query(sql, [title, content, post_id], (err, result) => {
+        if (err) {
+            console.error("게시글 수정 오류:", err);
+            return res.status(500).json({ message: "게시글 수정 실패" });
+        }
+        res.json({ success: true, message: "게시글이 수정되었습니다." });
+    });
+});
+
+// 10. 내가 쓴 댓글 목록 조회
+app.get("/api/comments/user/:users_id", (req, res) => {
+    const { users_id } = req.params;
+    const sql = `
+        SELECT c.*, 
+               p.title AS post_title, 
+               p.content AS post_content, 
+               u.name AS writer 
+        FROM comment c
+        LEFT JOIN posts p ON c.post_id = p.post_id
+        LEFT JOIN users u ON p.users_id = u.users_id
+        WHERE c.users_id = ?
+        ORDER BY c.comment_id DESC
+    `;
+    db.query(sql, [users_id], (err, result) => {
+        if (err) {
+            console.error("내 댓글 조회 오류:", err);
+            return res.status(500).json({ message: "내 댓글 조회 실패" });
+        }
+        res.json(result);
+    });
+});
+
+// 11. 댓글 수정
+app.put("/api/comments/:comment_id", (req, res) => {
+    const { comment_id } = req.params;
+    const { comment_text } = req.body;
+    const sql = "UPDATE comment SET comment_text = ? WHERE comment_id = ?";
+
+    db.query(sql, [comment_text, comment_id], (err, result) => {
+        if (err) {
+            console.error("댓글 수정 오류:", err);
+            return res.status(500).json({ message: "댓글 수정 실패" });
+        }
+        res.json({ success: true, message: "댓글이 수정되었습니다." });
+    });
+});
+
+// 12. 댓글 삭제
+app.delete("/api/comments/:comment_id", (req, res) => {
+    const { comment_id } = req.params;
+    const sql = "DELETE FROM comment WHERE comment_id = ?";
+
+    db.query(sql, [comment_id], (err, result) => {
+        if (err) {
+            console.error("댓글 삭제 오류:", err);
+            return res.status(500).json({ message: "댓글 삭제 실패" });
+        }
+        res.json({ success: true, message: "댓글이 삭제되었습니다." });
+    });
+});
+
+// 13. 특정 게시글의 좋아요 상태 및 개수 조회
+app.get("/api/posts/like/status", (req, res) => {
+    const { post_id, users_id } = req.query;
+
+    const sql = `
+        SELECT 
+            (SELECT COUNT(*) FROM post_likes WHERE post_id = ?) AS likeCount,
+            (CASE WHEN (SELECT COUNT(*) FROM post_likes WHERE post_id = ? AND users_id = ?) > 0 THEN true ELSE false END) AS liked
+    `;
+
+    db.query(sql, [post_id, post_id, users_id], (err, results) => {
+        if (err) {
+            console.error("좋아요 상태 조회 오류:", err);
+            return res.status(500).json({ message: "서버 오류" });
+        }
+        res.json(results[0]);
+    });
+});

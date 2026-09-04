@@ -69,6 +69,29 @@
             android:name=".recommendation.BookmarkActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".community.BoardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".community.PostWriteActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".community.PostDetailActivity"
+            android:exported="false"/>
+
+        <activity
+            android:name=".community.MyPostsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".community.MyCommentsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".community.LikedPostsActivity"
+            android:exported="false" />
 
     </application>
 
