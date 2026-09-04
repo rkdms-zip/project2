@@ -1,5 +1,6 @@
 package com.example.cheongon.recommendation;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ImageView;
@@ -83,6 +84,14 @@ public class RecommendationActivity extends AppCompatActivity {
         );
 
         recyclerPolicy.setAdapter(policyAdapter);
+
+        // 🐾 [여기 추가] 아이템 클릭 시 정책 상세 화면으로 이동
+        policyAdapter.setOnItemClickListener(recommendation -> {
+            Intent intent = new Intent(RecommendationActivity.this, PolicyDetailActivity.class);
+            // 숫자를 문자열로 안전하게 변환해서 전달
+            intent.putExtra("policy_id", String.valueOf(recommendation.getId()));
+            startActivity(intent);
+        });
 
         // 뒤로가기
         btnBack.setOnClickListener(view -> finish());

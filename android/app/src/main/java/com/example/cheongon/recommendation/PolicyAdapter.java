@@ -38,6 +38,17 @@ public class PolicyAdapter
     // 찜 화면에서 카드 삭제 후 개수 갱신용
     private Runnable onBookmarkRemoved;
 
+    // 🐾 [추가 1] 아이템 클릭 리스너 인터페이스 선언
+    private OnItemClickListener listener;
+
+    public interface OnItemClickListener {
+        void onItemClick(Recommendation policy);
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+
     // 캘린더 등 북마크 기능이 필요 없는 화면
     public PolicyAdapter(
             List<Recommendation> policyList
@@ -141,6 +152,13 @@ public class PolicyAdapter
                 score + "점"
         );
 
+        // 🐾 [추가 2] 아이템 전체(카드)를 눌렀을 때 상세 화면으로 이동하도록 리스너 연결
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onItemClick(policy);
+            }
+        });
+
         // 캘린더 등 북마크 기능 없는 화면
         if (bookmarkList == null
                 || userId == -1) {
@@ -181,8 +199,12 @@ public class PolicyAdapter
             );
         }
 
-        // 하트 클릭
+        // 하트 클릭 (하트를 누를 때는 상세화면으로 넘어가지 않고 찜 기능만 동작하도록 이벤트 차단)
         holder.imgBookmark.setOnClickListener(view -> {
+            view.setOnClickListener(v -> {
+                // 하트 클릭이 아이템 전체 클릭으로 퍼지는 것 방지
+                v.setClickable(true);
+            });
 
             Bookmark currentBookmark =
                     findBookmark(
@@ -337,7 +359,7 @@ public class PolicyAdapter
                                 Toast.makeText(
                                         holder.itemView.getContext(),
                                         "서버 연결 실패",
-                                        Toast.LENGTH_SHORT
+                                        Snackbar.LENGTH_SHORT
                                 ).show();
                             }
                         }

@@ -160,10 +160,15 @@ public interface ApiService {
             @Body Map<String, Object> likeData
     );
 
-    // ★ 이 부분을 추가해주세요 (좋아요 상태 및 개수 조회)
+    // (좋아요 상태 및 개수 조회)
     @GET("api/posts/like/status")
     Call<Map<String, Object>> getLikeStatus(
             @Query("post_id") int postId,
             @Query("users_id") int userId
     );
+
+    //상세 정보
+    @GET("api/policy/{policy_id}")
+    Call<Map<String, Object>> getPolicyDetail(
+            @Path("policy_id") String policyId);
 }
