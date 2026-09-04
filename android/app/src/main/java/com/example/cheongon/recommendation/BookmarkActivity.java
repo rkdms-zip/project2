@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -44,8 +45,7 @@ public class BookmarkActivity extends AppCompatActivity {
     private TextView txtCount;
     private TextView txtSort;
 
-    // 임시 사용자 ID
-    private int usersId = 1;
+    private int usersId = -1;
 
     private Hamburger hamburger;
 
@@ -54,6 +54,14 @@ public class BookmarkActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bookmark);
 
+        usersId = getSharedPreferences("loginInfo", MODE_PRIVATE)
+                .getInt("id", -1);
+        if (usersId <= 0) {
+            Toast.makeText(this, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
         new TopHeader(this);
 
         hamburger = new Hamburger(this);
@@ -61,6 +69,8 @@ public class BookmarkActivity extends AppCompatActivity {
         initViews();
         setupRecyclerView();
         setupListeners();
+
+        updateCount();
 
         loadBookmarks();
     }

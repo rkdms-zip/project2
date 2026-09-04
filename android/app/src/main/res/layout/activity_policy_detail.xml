@@ -6,7 +6,7 @@
     android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F9FC"
+    android:background="#F5F6F8"
     tools:context=".recommendation.PolicyDetailActivity">
 
     <!-- =========================
