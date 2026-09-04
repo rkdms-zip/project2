@@ -34,3 +34,8 @@ local.properties가 이미 Git에 추적 중이라면 .gitignore만으로는 제
 sdk.dir= 파일 경로
 GOOGLE_WEB_CLIENT_ID= 구글 클라이언트 아이디 
 SOCIAL_LOGIN_MOCK=false
+-----------------------------------------------------------------
+.env 파일 수정 방법
+PORT=3000
+OPENAI_API_KEY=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
+GOOGLE_WEB_CLIENT_ID=본인 키로 수정
