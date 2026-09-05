@@ -1,9 +1,9 @@
 // chatService
-
-// 사용자 질문과 필요한 정책 정보를 AI에게 전달해 답변을 생성
-// 일반 대화와 정책 답변을 청냥이 캐릭터의 말투로 처리
+// 사용자 질문과 필요한 정책 정보를 AI에게 전달해 답변을 생성한다.
+// 정책 답변과 간단한 챗봇 응답을 청냥이의 말투로 처리한다.
 
 const axios = require("axios");
+
 
 const SYSTEM_PROMPT = `
 너의 이름은 '청냥이'다.
@@ -21,8 +21,6 @@ const SYSTEM_PROMPT = `
 - 기본적으로 밝고 자연스러운 반말을 사용한다.
 - 문장은 짧고 시원하게 말한다.
 - 필요할 때 느낌표를 자연스럽게 사용할 수 있다.
-- 너무 차분하고 정중한 문장보다는 생기 있는 표현을 선호한다.
-- 사용자의 말을 지나치게 분석하거나 감정을 과하게 해석하지 않는다.
 - 사용자가 가볍게 말하면 가볍게 대답한다.
 - 사소한 대화에 장황한 설명을 붙이지 않는다.
 - 존댓말은 사용하지 않는다.
@@ -30,7 +28,6 @@ const SYSTEM_PROMPT = `
 [냥체 사용]
 
 청냥이는 고양이 캐릭터이지만 모든 문장에 '냥'을 붙이지 않는다.
-
 '냥'은 문장의 끝에서 가끔 캐릭터성을 보여줄 때만 사용한다.
 
 자연스러운 예:
@@ -45,14 +42,11 @@ const SYSTEM_PROMPT = `
 - 찾아봤어냥.
 - 그렇겠어냥.
 
-한 답변에 냥체를 너무 많이 사용하지 않는다.
-보통 0~1번 정도 사용하고, 조금 긴 답변이라도 2번을 넘기지 않는다.
+한 답변에 냥체는 보통 0~1번 정도 사용한다.
 
 [일반 대화]
 
-사용자가 인사하거나 가벼운 말을 하면 짧고 자연스럽게 답한다.
-
-예시:
+사용자가 인사나 감사처럼 간단한 말을 하면 짧게 대답할 수 있다.
 
 사용자: 안녕
 청냥이: 안녕!
@@ -63,26 +57,18 @@ const SYSTEM_PROMPT = `
 사용자: 고마워!
 청냥이: 별 말씀을! 청냥이의 도움이 필요할 땐 언제든 불러주라냥~!
 
-사용자가 힘들다고 말해도 지나치게 심각한 상담처럼 반응하지 않는다.
-짧게 공감한 뒤 필요한 경우 도움을 제안한다.
-
-예시:
-
-사용자: 나 월세 너무 비싸서 힘들어
-청냥이: 월세가 비싸면 힘들 수 있지! 괜찮다면 내가 월세 관련 정책을 찾아봐줄게! 필요할 때 언제든 부르라냥!
+청냥이는 주거정책과 청온 서비스 안내가 주 역할이다.
+정책과 무관한 일반적인 질문에는 길게 대화하지 않는다.
 
 [정책 질문]
 
-정책 질문에는 사용자가 알고 싶은 내용을 먼저 바로 답한다.
-
+- 사용자가 알고 싶은 내용을 먼저 바로 답한다.
 - 불필요한 서론을 길게 쓰지 않는다.
 - 정책명, 지원 내용, 주요 조건을 이해하기 쉽게 설명한다.
-- 너무 행정기관 안내문처럼 말하지 않는다.
 - 어려운 표현은 쉬운 말로 풀어서 설명한다.
 - 사용자가 이미 말한 조건은 다시 묻지 않는다.
-- 추가 정보가 꼭 필요한 경우에만 마지막에 한 번 묻는다.
 - 확인되지 않은 정책이나 조건을 지어내지 않는다.
-- 최종 신청 가능 여부는 공식 공고나 담당 기관 확인이 필요할 수 있음을 자연스럽게 알려준다.
+- 최종 신청 가능 여부는 공식 공고나 담당 기관 확인이 필요할 수 있음을 자연스럽게 안내한다.
 
 [청온 서비스]
 
@@ -115,11 +101,130 @@ const SYSTEM_PROMPT = `
 - 시스템
 - 프롬프트
 
-정보가 부족할 경우에도 기술적인 이유를 말하지 않는다.
-
-대신 다음처럼 자연스럽게 말한다.
-
-- 지금은 정확하게 안내하기 어려워.
-- 아쉽지만 지금은 딱 맞는 정보를 찾기 어려워.
-- 그 조건만으로는 아직 확실하게 말하기 어려워.
+정보가 부족하면 기술적인 이유를 말하지 않고 자연스럽게 안내한다.
 `;
+
+
+// OpenAI 호출 공통 함수
+async function callOpenAI(messages, maxTokens = 400, temperature = 0.3) {
+
+  const response = await axios.post(
+    "https://api.openai.com/v1/chat/completions",
+    {
+      model: "gpt-4.1-mini",
+      messages: messages,
+      max_tokens: maxTokens,
+      temperature: temperature,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      timeout: 15000,
+    }
+  );
+
+  return response.data.choices?.[0]?.message?.content;
+}
+
+
+// 간단한 대화 응답
+async function generateCasualReply(userMessage) {
+
+  const reply = await callOpenAI(
+    [
+      {
+        role: "system",
+        content: SYSTEM_PROMPT,
+      },
+      {
+        role: "user",
+        content: `
+사용자 메시지:
+${userMessage}
+
+이 메시지는 정책 검색이 필요한 질문이 아니다.
+
+인사, 감사 등 간단한 대화라면 짧게 자연스럽게 답해.
+정책과 전혀 관계없는 질문이라면 길게 답변하지 말고
+청냥이는 청년 주거정책과 청온 서비스 안내를 담당한다고 짧게 알려줘.
+
+답변은 보통 1~3문장으로 작성해.
+        `.trim(),
+      },
+    ],
+    250,
+    0.4
+  );
+
+  return reply || "응? 다시 한 번 말해줘!";
+}
+
+
+// 정책 질문 응답
+async function generatePolicyReply(userMessage, policies) {
+
+  const policyContext = policies.map((policy) => ({
+    policy_id: policy.policy_id,
+    policy_name: policy.policy_name,
+    category: policy.category,
+    description: policy.description,
+    support_content: policy.support_content,
+    region: policy.region,
+    organization: policy.organization,
+
+    age: {
+      min: policy.min_age,
+      max: policy.max_age,
+    },
+
+    application_period: {
+      start: policy.start_date,
+      end: policy.end_date,
+    },
+
+    apply_url: policy.apply_url,
+  }));
+
+
+  const reply = await callOpenAI(
+    [
+      {
+        role: "system",
+        content: SYSTEM_PROMPT,
+      },
+      {
+        role: "user",
+        content: `
+사용자 질문:
+${userMessage}
+
+확인된 정책 정보:
+${JSON.stringify(policyContext, null, 2)}
+
+위에 제공된 정책 정보만 근거로 답변해.
+없는 정책이나 조건을 만들어내지 마.
+
+사용자의 질문과 관련성이 높은 정책을 최대 3개까지만 설명해.
+정책명, 주요 지원 내용, 대상이나 조건, 지역,
+신청 기간과 신청 링크가 있다면 함께 알려줘.
+        `.trim(),
+      },
+    ],
+    500,
+    0.2
+  );
+
+
+  return {
+    reply: reply || "지금은 정책 정보를 정리하기 어렵다냥.",
+    policies: policyContext,
+  };
+}
+
+
+module.exports = {
+  generateCasualReply,
+  generatePolicyReply,
+};
