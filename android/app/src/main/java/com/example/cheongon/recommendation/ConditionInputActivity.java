@@ -119,7 +119,7 @@ public class ConditionInputActivity extends AppCompatActivity {
             public void onStopTrackingTouch(SeekBar seekBar) {}
         });
 
-        // 2. EditText에 숫자를 직접 입력할 때 SeekBar가 실시간으로 움직이도록 연동
+        // 2. EditText에 숫자를 직접 입력할 때 실시간 검증 및 제한
         etAgeInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -129,17 +129,27 @@ public class ConditionInputActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (s.toString().isEmpty()) return;
+                if (s.toString().isEmpty()) {
+                    etAgeInput.setError("나이를 입력해주세요.");
+                    return;
+                }
+
                 try {
                     int age = Integer.parseInt(s.toString());
-                    if (age >= 19 && age <= 39) {
+
+                    if (age < 19) {
+                        etAgeInput.setError("19세 이상만 입력 가능합니다.");
+                    } else if (age > 39) {
+                        etAgeInput.setError("39세 이하만 입력 가능합니다.");
+                    } else {
+                        etAgeInput.setError(null); // 범위 안이면 에러 초기화
                         int progress = age - 19;
                         if (seekBarAge.getProgress() != progress) {
                             seekBarAge.setProgress(progress);
                         }
                     }
                 } catch (NumberFormatException e) {
-                    // 무시
+                    etAgeInput.setError("올바른 숫자를 입력해주세요.");
                 }
             }
         });
