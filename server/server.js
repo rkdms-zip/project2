@@ -28,10 +28,10 @@ app.use(express.static(path.join(__dirname, "../화면")));
 
 // DB 연결
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "cheongon",
-  password: "manager",
-  database: "cheongon",
+  host: "altaria.proxy.rlwy.net",
+  port: "32522",
+  user: "root",
+  password: "HRrewHYjcUDcFEmzoyRSKtYwNaquTyXb",
 });
 
 db.connect((err) => {
@@ -181,13 +181,22 @@ app.post("/login", async (req, res) => {
       });
     }
 
-    res.json({
-      message: "로그인 성공",
-      user: {
-        id: user.users_id,
-        user_id: user.name,
-        email: user.email,
-      },
+    // 마지막 로그인 시간 업데이트 (에러가 나도 로그만 찍고 로그인 처리는 계속 진행)
+    const updateLoginTimeSql = "UPDATE users SET last_login_at = NOW() WHERE users_id = ?";
+    
+    db.query(updateLoginTimeSql, [user.users_id], (updateErr) => {
+      if (updateErr) {
+        console.error("마지막 로그인 시간 업데이트 오류:", updateErr);
+      }
+
+      res.json({
+        message: "로그인 성공",
+        user: {
+          id: user.users_id,
+          user_id: user.name,
+          email: user.email,
+        },
+      });
     });
   });
 });
@@ -1277,10 +1286,18 @@ app.post('/api/comments', (req, res) => {
         return res.status(400).json({ error: '필수 데이터가 누락되었습니다.' });
     }
 
-    // 서버에서 직접 한국 시간(KST) 기준으로 YYYY-MM-DD 날짜 생성
+    // 서버에서 직접 한국 시간(KST) 기준으로 'YYYY-MM-DD HH:mm:ss' 포맷 생성
     const now = new Date();
     const krTime = new Date(now.getTime() + (9 * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000));
-    const created_at = krTime.toISOString().split('T')[0];
+    const year = krTime.getFullYear();
+    const month = String(krTime.getMonth() + 1).padStart(2, '0');
+    const day = String(krTime.getDate()).padStart(2, '0');
+    const hours = String(krTime.getHours()).padStart(2, '0');
+    const minutes = String(krTime.getMinutes()).padStart(2, '0');
+    const seconds = String(krTime.getSeconds()).padStart(2, '0');
+
+    const created_at = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
 
     const query = 'INSERT INTO comment (policy_id, post_id, users_id, comment_text, created_at) VALUES (NULL, ?, ?, ?, ?)';
     
@@ -1376,6 +1393,7 @@ app.get("/api/comments/user/:users_id", (req, res) => {
         SELECT c.*, 
                p.title AS post_title, 
                p.content AS post_content, 
+               p.users_id AS post_users_id,
                u.name AS writer 
         FROM comment c
         LEFT JOIN posts p ON c.post_id = p.post_id
