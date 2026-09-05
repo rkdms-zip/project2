@@ -3,6 +3,8 @@ package com.example.cheongon.recommendation;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -34,10 +36,9 @@ import retrofit2.Response;
 
 public class ConditionInputActivity extends AppCompatActivity {
 
-    private TextView tvAge; // tvProgress 제거
+    private EditText etAgeInput; // 직접 타이핑하는 나이 입력창
     private SeekBar seekBarAge;
 
-    // spinnerIncome 대신 etIncome 선언
     private Spinner spinnerRegion, spinnerSubRegion, spinnerJob, spinnerFamily, spinnerWeak, spinnerMilitary;
     private EditText etIncome;
     private Button btnMale, btnFemale, btnMatching;
@@ -75,8 +76,7 @@ public class ConditionInputActivity extends AppCompatActivity {
         new BottomMenu(this);
 
         // XML 뷰 연결
-        tvAge = findViewById(R.id.tvAge);
-        // tvProgress 연결 코드 제거
+        etAgeInput = findViewById(R.id.etAgeInput);
         seekBarAge = findViewById(R.id.seekBarAge);
 
         spinnerRegion = findViewById(R.id.spinnerRegion);
@@ -91,6 +91,7 @@ public class ConditionInputActivity extends AppCompatActivity {
         btnFemale = findViewById(R.id.btnFemale);
         btnMatching = findViewById(R.id.btnMatching);
         btnBack = findViewById(R.id.btnBack);
+
         findViewById(R.id.btnOpenIncomeCalculator).setOnClickListener(view ->
                 incomeCalculatorLauncher.launch(
                         new Intent(this, IncomeCalculatorActivity.class)));
@@ -100,22 +101,51 @@ public class ConditionInputActivity extends AppCompatActivity {
         // 뒤로가기
         btnBack.setOnClickListener(view -> finish());
 
-        // 연령 슬라이더
+        // 1. SeekBar를 움직일 때 EditText 숫자가 바뀌도록 연동
         seekBarAge.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int age = 19 + progress;
-                tvAge.setText(age + "세");
+                if (fromUser) {
+                    int age = 19 + progress;
+                    etAgeInput.setText(String.valueOf(age));
+                    etAgeInput.setSelection(etAgeInput.getText().length()); // 커서를 맨 뒤로
+                }
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
+            public void onStartTrackingTouch(SeekBar seekBar) {}
 
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+
+        // 2. EditText에 숫자를 직접 입력할 때 SeekBar가 실시간으로 움직이도록 연동
+        etAgeInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (s.toString().isEmpty()) return;
+                try {
+                    int age = Integer.parseInt(s.toString());
+                    if (age >= 19 && age <= 39) {
+                        int progress = age - 19;
+                        if (seekBarAge.getProgress() != progress) {
+                            seekBarAge.setProgress(progress);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    // 무시
+                }
             }
         });
+
+        // 초기 기본값 설정 (예: 29세)
+        etAgeInput.setText("29");
 
         // 챗봇 플로팅 버튼 동작 활성화
         FloatingChatbotHelper.init(this);
@@ -158,6 +188,26 @@ public class ConditionInputActivity extends AppCompatActivity {
                 return;
             }
 
+            // 나이 입력값 검증
+            String ageStr = etAgeInput.getText().toString().trim();
+            if (ageStr.isEmpty()) {
+                etAgeInput.setError("나이를 입력해주세요.");
+                return;
+            }
+
+            int age = 29;
+            try {
+                age = Integer.parseInt(ageStr);
+                if (age < 19 || age > 39) {
+                    etAgeInput.setError("19세부터 39세 사이로 입력해주세요.");
+                    Toast.makeText(this, "나이는 19세부터 39세 사이만 가능합니다.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                etAgeInput.setError("올바른 숫자를 입력해주세요.");
+                return;
+            }
+
             // 소득 입력값 검증
             String incomeStr = etIncome.getText().toString().trim();
             if (incomeStr.isEmpty()) {
@@ -174,7 +224,6 @@ public class ConditionInputActivity extends AppCompatActivity {
             }
 
             // 현재 화면의 선택값 가져오기
-            int age = 19 + seekBarAge.getProgress();
             String region = spinnerRegion.getSelectedItem().toString();
             String job = spinnerJob.getSelectedItem().toString();
             String family = spinnerFamily.getSelectedItem().toString();
@@ -206,7 +255,6 @@ public class ConditionInputActivity extends AppCompatActivity {
                         startActivity(intent);
                         finish();
                     } else {
-                        // 거절 이유 cmd
                         String errorMsg = "조건 저장 실패";
                         try {
                             if (response.errorBody() != null) {
@@ -231,7 +279,6 @@ public class ConditionInputActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // 화면에 다시 돌아올 때 햄버거 메뉴의 로그인 정보도 새로고침
         if (hamburger != null) {
             hamburger.updateLoginState();
         }
@@ -241,7 +288,6 @@ public class ConditionInputActivity extends AppCompatActivity {
     private void setSpinner(Spinner spinner, String[] items) {
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items) {
 
-            // 1. 스피너가 닫혀있을 때 (선택된 항목 표시)
             @Override
             public View getView(int position, View convertView, android.view.ViewGroup parent) {
                 View view = super.getView(position, convertView, parent);
@@ -251,17 +297,12 @@ public class ConditionInputActivity extends AppCompatActivity {
                 return view;
             }
 
-            // 2. 스피너를 눌러서 아래로 펼쳐졌을 때 (드롭다운 목록)
             @Override
             public View getDropDownView(int position, View convertView, android.view.ViewGroup parent) {
                 View view = super.getDropDownView(position, convertView, parent);
                 TextView tv = (TextView) view;
                 tv.setTextColor(android.graphics.Color.parseColor("#191F28"));
-
-                // 드롭다운 메뉴 컬러 색 통일
                 tv.setBackgroundColor(android.graphics.Color.parseColor("#F8F9FC"));
-
-                // 패딩을 살짝 주면 목록이 더 보기 편합니다 (선택 사항)
                 tv.setPadding(16, 24, 16, 24);
                 return view;
             }
@@ -269,5 +310,26 @@ public class ConditionInputActivity extends AppCompatActivity {
 
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
+    }
+    // 1. 화면의 빈 곳을 누르면 키패드를 숨기고 포커스를 해제하는 메서드
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        View view = getCurrentFocus();
+        if (view != null && (ev.getAction() == android.view.MotionEvent.ACTION_DOWN)) {
+            android.graphics.Rect rect = new android.graphics.Rect();
+            view.getGlobalVisibleRect(rect);
+            int x = (int) ev.getRawX();
+            int y = (int) ev.getRawY();
+
+            // 현재 포커스된 뷰(EditText 등) 바깥을 터치했을 경우
+            if (!rect.contains(x, y)) {
+                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) {
+                    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                }
+                view.clearFocus(); // 포커스(깜빡이 커서) 해제
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 }

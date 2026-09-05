@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -14,7 +13,6 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-
 
         <!-- 공통 상단바 -->
         <include
@@ -39,13 +37,11 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="#F5F6F8">
-
 
                 <!-- 조건 설정 타이틀 -->
                 <LinearLayout
@@ -57,7 +53,6 @@
                     android:paddingEnd="18dp"
                     android:paddingBottom="18dp"
                     android:background="#F5F6F8">
-
 
                     <!-- 뒤로가기 + 조건 설정 -->
                     <LinearLayout
@@ -74,8 +69,7 @@
                             android:clickable="true"
                             android:contentDescription="뒤로가기"
                             android:focusable="true"
-                            android:src="@drawable/ic_back"
-                            />
+                            android:src="@drawable/ic_back" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -88,7 +82,6 @@
                             android:textStyle="bold" />
 
                     </LinearLayout>
-
 
                     <!-- 설명 -->
                     <TextView
@@ -126,21 +119,45 @@
                             android:textSize="17sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tvAge"
+                        <!-- EditText와 "세" 글자의 간격을 2dp로 바짝 좁힌 레이아웃 -->
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="29세"
-                            android:textColor="#2563EB"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/etAgeInput"
+                                android:layout_width="29dp"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="0dp"
+                                android:translationY="-1.2dp"
+                                android:background="@drawable/edittext_background"
+                                android:backgroundTint="#FFFFFF"
+                                android:gravity="center"
+                                android:hint="29"
+                                android:inputType="number"
+                                android:textColor="#2563EB"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="-1dp"
+                                android:text="세"
+                                android:textColor="#191F28"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <SeekBar
                             android:id="@+id/seekBarAge"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="16dp"
                             android:max="20"
                             android:progress="10"
                             android:progressTint="#2563EB"
@@ -149,6 +166,7 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
                             android:orientation="horizontal">
 
                             <TextView
@@ -509,7 +527,6 @@
             </LinearLayout>
 
         </ScrollView>
-
 
         <!-- 공통 하단바 -->
         <include
