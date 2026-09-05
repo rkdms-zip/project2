@@ -32,6 +32,7 @@ const db = mysql.createConnection({
   port: "32522",
   user: "root",
   password: "HRrewHYjcUDcFEmzoyRSKtYwNaquTyXb",
+  database: "cheongon",
 });
 
 db.connect((err) => {
