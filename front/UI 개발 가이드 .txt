@@ -139,3 +139,5 @@ FloatingChatbotHelper.init(this); <- 자바
 
 ===
 !) 하단바랑 플로팅 버튼은 ConstraintLayout 안에 넣기!
+
+!) Toast Message말고 SnackBar 사용하기!
