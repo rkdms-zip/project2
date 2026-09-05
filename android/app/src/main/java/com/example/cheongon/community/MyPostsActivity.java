@@ -19,6 +19,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -77,7 +78,7 @@ public class MyPostsActivity extends AppCompatActivity {
         // 좋아요 버튼(아이콘/영역) 클릭 리스너 연결
         postAdapter.setOnLikeClickListener((postId, position) -> {
             if (currentUserId == -1) {
-                Toast.makeText(this, "로그인 후 이용해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "로그인 후 이용해주세요.", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
@@ -122,13 +123,13 @@ public class MyPostsActivity extends AppCompatActivity {
 
                         postAdapter.notifyItemChanged(position);
                     } else {
-                        Toast.makeText(MyPostsActivity.this, "좋아요 처리 실패", Toast.LENGTH_SHORT).show();
+                        Snackbar.make(findViewById(android.R.id.content), "좋아요 처리 실패", Snackbar.LENGTH_SHORT).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                    Toast.makeText(MyPostsActivity.this, "네트워크 오류 발생", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "네트워크 오류 발생", Snackbar.LENGTH_SHORT).show();
                 }
             });
         });
@@ -136,7 +137,7 @@ public class MyPostsActivity extends AppCompatActivity {
 
     private void loadMyPosts() {
         if (currentUserId == -1) {
-            Toast.makeText(this, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(findViewById(android.R.id.content), "로그인 정보가 없습니다.", Snackbar.LENGTH_SHORT).show();
             return;
         }
 
@@ -162,14 +163,14 @@ public class MyPostsActivity extends AppCompatActivity {
                         recyclerMyPosts.setVisibility(View.VISIBLE);
                     }
                 } else {
-                    Toast.makeText(MyPostsActivity.this, "내 게시글을 불러오지 못했습니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "내 게시글을 불러오지 못했습니다.", Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<List<Post>> call, Throwable t) {
                 Log.e("MyPostsActivity", "통신 에러: " + t.getMessage());
-                Toast.makeText(MyPostsActivity.this, "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "네트워크 오류가 발생했습니다.", Snackbar.LENGTH_SHORT).show();
             }
         });
     }
@@ -182,4 +183,5 @@ public class MyPostsActivity extends AppCompatActivity {
         }
         loadMyPosts();
     }
+
 }

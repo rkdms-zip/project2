@@ -10,7 +10,6 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -23,6 +22,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -245,7 +245,7 @@ public class PostDetailActivity extends AppCompatActivity {
         int currentUserId = prefs.getInt("id", -1);
 
         if (currentUserId == -1) {
-            Toast.makeText(this, "로그인 후 이용해주세요.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(findViewById(android.R.id.content), "로그인 후 이용해주세요.", Snackbar.LENGTH_SHORT).show();
             return;
         }
 
@@ -286,13 +286,13 @@ public class PostDetailActivity extends AppCompatActivity {
                     // 상세 화면에서 좋아요가 변경되었음을 알림
                     setResult(RESULT_OK);
                 } else {
-                    Toast.makeText(PostDetailActivity.this, "좋아요 처리 실패", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "좋아요 처리 실패", Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                Toast.makeText(PostDetailActivity.this, "네트워크 오류 발생", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "네트워크 오류 발생", Snackbar.LENGTH_SHORT).show();
             }
         });
     }
@@ -363,17 +363,17 @@ public class PostDetailActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(PostDetailActivity.this, "게시글이 삭제되었습니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "게시글이 삭제되었습니다.", Snackbar.LENGTH_SHORT).show();
                     setResult(RESULT_OK);
                     finish();
                 } else {
-                    Toast.makeText(PostDetailActivity.this, "게시글 삭제 실패", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "게시글 삭제 실패", Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                Toast.makeText(PostDetailActivity.this, "네트워크 오류 발생", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "네트워크 오류 발생", Snackbar.LENGTH_SHORT).show();
             }
         });
     }
@@ -401,7 +401,7 @@ public class PostDetailActivity extends AppCompatActivity {
     private void submitComment() {
         String commentText = edtCommentInput.getText().toString().trim();
         if (commentText.isEmpty()) {
-            Toast.makeText(this, "댓글 내용을 입력해주세요.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(findViewById(android.R.id.content), "댓글 내용을 입력해주세요.", Snackbar.LENGTH_SHORT).show();
             return;
         }
 
@@ -409,7 +409,7 @@ public class PostDetailActivity extends AppCompatActivity {
         int currentUserId = prefs.getInt("id", -1);
 
         if (currentUserId == -1) {
-            Toast.makeText(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(findViewById(android.R.id.content), "로그인 정보가 없습니다. 다시 로그인해주세요.", Snackbar.LENGTH_SHORT).show();
             return;
         }
 
@@ -429,17 +429,17 @@ public class PostDetailActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(PostDetailActivity.this, "댓글이 등록되었습니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "댓글이 등록되었습니다.", Snackbar.LENGTH_SHORT).show();
                     edtCommentInput.setText("");
                     fetchComments(postId);
                 } else {
-                    Toast.makeText(PostDetailActivity.this, "댓글 등록 실패", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "댓글 등록 실패", Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                Toast.makeText(PostDetailActivity.this, "네트워크 오류", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "네트워크 오류", Snackbar.LENGTH_SHORT).show();
             }
         });
     }
@@ -456,4 +456,5 @@ public class PostDetailActivity extends AppCompatActivity {
             fetchLikeStatusAndCount(postId);
         }
     }
+
 }

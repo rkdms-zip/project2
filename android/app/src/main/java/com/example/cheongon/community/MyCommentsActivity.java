@@ -11,7 +11,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
+import com.google.android.material.snackbar.Snackbar;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -95,7 +95,11 @@ public class MyCommentsActivity extends AppCompatActivity {
         if (currentUserId != -1) {
             fetchMyComments(currentUserId);
         } else {
-            Toast.makeText(this, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(
+                    findViewById(android.R.id.content),
+                    "로그인 정보가 없습니다.",
+                    Snackbar.LENGTH_SHORT
+            ).show();
         }
     }
 
@@ -162,7 +166,11 @@ public class MyCommentsActivity extends AppCompatActivity {
         btnConfirm.setOnClickListener(v -> {
             String newText = edtInput.getText().toString().trim();
             if (newText.isEmpty()) {
-                Toast.makeText(this, "내용을 입력해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "내용을 입력해주세요.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
                 return;
             }
             updateCommentOnServer(comment.getComment_id(), newText, position);
@@ -182,17 +190,29 @@ public class MyCommentsActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(MyCommentsActivity.this, "댓글이 수정되었습니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "댓글이 수정되었습니다.",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                     commentList.get(position).setComment_text(newText);
                     commentAdapter.notifyItemChanged(position);
                 } else {
-                    Toast.makeText(MyCommentsActivity.this, "댓글 수정 실패", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "댓글 수정 실패",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                Toast.makeText(MyCommentsActivity.this, "네트워크 오류", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "네트워크 오류",
+                        Snackbar.LENGTH_SHORT
+                ).show();
             }
         });
     }
@@ -204,20 +224,32 @@ public class MyCommentsActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(MyCommentsActivity.this, "댓글이 삭제되었습니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "댓글이 삭제되었습니다.",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                     commentList.remove(position);
                     commentAdapter.notifyItemRemoved(position);
 
                     // 댓글 삭제 시에도 UI(개수 및 빈 화면 상태) 갱신 호출
                     updateUI();
                 } else {
-                    Toast.makeText(MyCommentsActivity.this, "댓글 삭제 실패", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "댓글 삭제 실패",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                Toast.makeText(MyCommentsActivity.this, "네트워크 오류", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "네트워크 오류",
+                        Snackbar.LENGTH_SHORT
+                ).show();
             }
         });
     }

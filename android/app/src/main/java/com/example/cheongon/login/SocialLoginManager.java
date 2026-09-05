@@ -3,7 +3,7 @@ package com.example.cheongon.login;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.util.Log;
-import android.widget.Toast;
+import com.google.android.material.snackbar.Snackbar;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -125,7 +125,11 @@ final class SocialLoginManager {
         editor.putString("authProvider", "google");
         editor.apply();
 
-        Toast.makeText(activity, "청온에 오신 것을 환영합니다!", Toast.LENGTH_SHORT).show();
+        Snackbar.make(
+                activity.findViewById(android.R.id.content),
+                "청온에 오신 것을 환영합니다!",
+                Snackbar.LENGTH_SHORT
+        ).show();
         activity.startActivity(new Intent(activity, Main.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         activity.finish();
@@ -133,7 +137,11 @@ final class SocialLoginManager {
 
     private boolean requireConfig(String value, String key) {
         if (!value.isEmpty()) return true;
-        Toast.makeText(activity, "local.properties에 " + key + " 값을 설정해주세요.", Toast.LENGTH_LONG).show();
+        Snackbar.make(
+                activity.findViewById(android.R.id.content),
+                "local.properties에 " + key + " 값을 설정해주세요.",
+                Snackbar.LENGTH_LONG
+        ).show();
         return false;
     }
 
@@ -143,6 +151,10 @@ final class SocialLoginManager {
 
     private void showError(String message, Throwable error) {
         if (error != null) Log.e(TAG, message, error);
-        Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
+        Snackbar.make(
+                activity.findViewById(android.R.id.content),
+                message,
+                Snackbar.LENGTH_LONG
+        ).show();
     }
 }

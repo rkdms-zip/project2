@@ -7,7 +7,7 @@ import android.util.Log;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
-import android.widget.Toast;
+import com.google.android.material.snackbar.Snackbar;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -91,7 +91,11 @@ public class BoardActivity extends AppCompatActivity {
             int currentUserId = prefs.getInt("id", -1);
 
             if (currentUserId == -1) {
-                Toast.makeText(this, "로그인 후 이용해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "로그인 후 이용해주세요.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
                 return;
             }
 
@@ -142,14 +146,22 @@ public class BoardActivity extends AppCompatActivity {
                         postAdapter.notifyItemChanged(position);
                     } else {
                         Log.e("LikeClickTest", "서버 응답 실패 또는 바디 없음");
-                        Toast.makeText(BoardActivity.this, "좋아요 처리 실패", Toast.LENGTH_SHORT).show();
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
+                                "좋아요 처리 실패",
+                                Snackbar.LENGTH_SHORT
+                        ).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
                     Log.e("LikeClickTest", "네트워크 통신 오류: " + t.getMessage());
-                    Toast.makeText(BoardActivity.this, "네트워크 오류 발생", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "네트워크 오류 발생",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             });
         });
@@ -180,14 +192,22 @@ public class BoardActivity extends AppCompatActivity {
                     }
                 } else {
                     Log.e("BoardActivity", "서버 응답 실패 코드: " + response.code());
-                    Toast.makeText(BoardActivity.this, "게시판을 불러올 수 없습니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "게시판을 불러올 수 없습니다.",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             }
 
             @Override
             public void onFailure(Call<List<Post>> call, Throwable t) {
                 Log.e("BoardActivity", "통신/파싱 에러 원인: " + t.getMessage());
-                Toast.makeText(BoardActivity.this, "게시판을 불러올 수 없습니다.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "게시판을 불러올 수 없습니다.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
             }
         });
     }

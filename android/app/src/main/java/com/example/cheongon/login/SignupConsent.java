@@ -4,7 +4,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
+import com.google.android.material.snackbar.Snackbar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.cheongon.API.ApiClient;
@@ -90,7 +90,11 @@ final class SignupConsent {
     private boolean hasText(String text) { return text != null && !text.trim().isEmpty(); }
 
     private void failed() {
-        Toast.makeText(activity, "약관을 불러오지 못했습니다. 다시 시도해주세요.", Toast.LENGTH_LONG).show();
+        Snackbar.make(
+                activity.findViewById(android.R.id.content),
+                "약관을 불러오지 못했습니다. 다시 시도해주세요.",
+                Snackbar.LENGTH_LONG
+        ).show();
         activity.findViewById(R.id.viewTerms).setEnabled(true);
         activity.findViewById(R.id.viewTerms).setOnClickListener(v -> reload());
     }

@@ -6,7 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
+import com.google.android.material.snackbar.Snackbar;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -84,7 +84,11 @@ public class LikedPostsActivity extends AppCompatActivity {
             int currentUserId = prefs.getInt("id", -1);
 
             if (currentUserId == -1) {
-                Toast.makeText(this, "로그인 후 이용해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "로그인 후 이용해주세요.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
                 return;
             }
 
@@ -123,20 +127,32 @@ public class LikedPostsActivity extends AppCompatActivity {
 
                                 // 개수 및 빈 화면 상태 갱신
                                 updateEmptyAndCountState();
-                                Toast.makeText(LikedPostsActivity.this, "좋아요 목록에서 제외되었습니다.", Toast.LENGTH_SHORT).show();
+                                Snackbar.make(
+                                        findViewById(android.R.id.content),
+                                        "좋아요 목록에서 제외되었습니다.",
+                                        Snackbar.LENGTH_SHORT
+                                ).show();
                             }
                         } else {
                             // 혹시 상태가 유지되어야 한다면 갱신
                             postAdapter.notifyItemChanged(position);
                         }
                     } else {
-                        Toast.makeText(LikedPostsActivity.this, "좋아요 처리 실패", Toast.LENGTH_SHORT).show();
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
+                                "좋아요 처리 실패",
+                                Snackbar.LENGTH_SHORT
+                        ).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                    Toast.makeText(LikedPostsActivity.this, "네트워크 오류 발생", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "네트워크 오류 발생",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             });
         });
@@ -158,7 +174,11 @@ public class LikedPostsActivity extends AppCompatActivity {
         int currentUserId = prefs.getInt("id", -1);
 
         if (currentUserId == -1) {
-            Toast.makeText(this, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(
+                    findViewById(android.R.id.content),
+                    "로그인 정보가 없습니다.",
+                    Snackbar.LENGTH_SHORT
+            ).show();
             showEmptyState();
             return;
         }
@@ -180,7 +200,11 @@ public class LikedPostsActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<List<Post>> call, Throwable t) {
-                Toast.makeText(LikedPostsActivity.this, "데이터를 불러오지 못했습니다.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "데이터를 불러오지 못했습니다.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
                 showEmptyState();
             }
         });
