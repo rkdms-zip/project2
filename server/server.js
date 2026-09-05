@@ -1123,28 +1123,29 @@ app.post("/api/chat", async (req, res) => {
       error: null,
     });
 
-  } catch (error) {
+} catch (error) {
 
-    console.error(
-      "챗봇 처리 오류:",
-      error.response?.data || error.message
-    );
+  console.error("===== 챗봇 오류 상세 =====");
+  console.error("상태 코드:", error.response?.status);
+  console.error("에러 데이터:", error.response?.data);
+  console.error("에러 메시지:", error.message);
+  console.error("==========================");
 
-    return res.status(500).json({
-      success: false,
-      message: "챗봇 처리 실패",
-      data: null,
+  return res.status(500).json({
+    success: false,
+    message: "챗봇 처리 실패",
+    data: null,
 
-      error: {
-        code: "CHATBOT_ERROR",
+    error: {
+      code: "CHATBOT_ERROR",
 
-        detail:
-          error.response?.data?.error?.message ||
-          error.message ||
-          "알 수 없는 오류",
-      },
-    });
-  }
+      detail:
+        error.response?.data?.error?.message ||
+        error.message ||
+        "알 수 없는 오류",
+    },
+  });
+}
 });
 
 // 서버 실행
