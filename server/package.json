@@ -4,6 +4,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "prepare": "npm rebuild bcrypt --update-binary",
     "dev": "node server.js"
   },
   "dependencies": {
