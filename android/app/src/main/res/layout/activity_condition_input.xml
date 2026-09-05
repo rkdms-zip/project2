@@ -129,18 +129,19 @@
 
                             <EditText
                                 android:id="@+id/etAgeInput"
-                                android:layout_width="29dp"
+                                android:layout_width="40dp"
                                 android:layout_height="44dp"
                                 android:layout_marginTop="0dp"
-                                android:translationY="-1.2dp"
                                 android:background="@drawable/edittext_background"
                                 android:backgroundTint="#FFFFFF"
                                 android:gravity="center"
                                 android:hint="29"
                                 android:inputType="number"
+                                android:maxLength="2"
                                 android:textColor="#2563EB"
-                                android:textSize="20sp"
-                                android:textStyle="bold" />
+                                android:textSize="23sp"
+                                android:textStyle="bold"
+                                android:translationY="-1.2dp" />
 
 
                             <TextView
