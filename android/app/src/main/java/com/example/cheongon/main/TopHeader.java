@@ -17,6 +17,15 @@ public class TopHeader {
     }
 
     private void initHeader() {
+        View notification = activity.findViewById(R.id.btnNotification);
+        if (notification != null) {
+            notification.setOnClickListener(v ->
+                    new androidx.appcompat.app.AlertDialog.Builder(activity)
+                            .setTitle("알림")
+                            .setMessage("알림 기능은 준비 중입니다.")
+                            .setPositiveButton("확인", null)
+                            .show());
+        }
 
         // 로고 + 청온 클릭
         View headerHome = activity.findViewById(R.id.headerHome);

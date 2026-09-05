@@ -14,6 +14,8 @@ import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
 import com.example.cheongon.main.Hamburger;
+import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.TopHeader;
 
 import java.util.ArrayList;
@@ -63,6 +65,8 @@ public class BookmarkActivity extends AppCompatActivity {
         }
 
         new TopHeader(this);
+        new BottomMenu(this);
+        FloatingChatbotHelper.init(this);
 
         hamburger = new Hamburger(this);
 
@@ -109,6 +113,7 @@ public class BookmarkActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
+        findViewById(R.id.btnBack).setOnClickListener(view -> finish());
 
         txtSort.setOnClickListener(view ->
                 showSortMenu()

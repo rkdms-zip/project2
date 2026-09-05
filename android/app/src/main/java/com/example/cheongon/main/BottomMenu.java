@@ -4,73 +4,47 @@ import android.app.Activity;
 import android.content.Intent;
 import android.view.View;
 
+import androidx.appcompat.app.AlertDialog;
+
 import com.example.cheongon.R;
+import com.example.cheongon.community.BoardActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
 
 public class BottomMenu {
 
     private final Activity activity;
 
-    private final View btnHome;
-    private final View btnPolicy;
-    private final View btnCalendar;
-    private final View btnMyPage;
-
     public BottomMenu(Activity activity) {
-
         this.activity = activity;
-
-        btnHome = activity.findViewById(R.id.btnHome);
-        btnPolicy = activity.findViewById(R.id.btnPolicy);
-        btnCalendar = activity.findViewById(R.id.btnCalendar);
-        btnMyPage = activity.findViewById(R.id.btnMyPage);
-
-        setup();
+        bind(R.id.btnHome, view -> open(Main.class, true));
+        bind(R.id.btnPolicy, view -> open(ConditionInputActivity.class, false));
+        bind(R.id.btnCommunity, view -> open(BoardActivity.class, false));
+        bind(R.id.btnCalendar, view -> new AlertDialog.Builder(activity)
+                .setTitle("취업 도구")
+                .setMessage("이력서 및 면접 도구는 준비 중입니다.")
+                .setPositiveButton("확인", null)
+                .show());
     }
 
-    private void setup() {
-
-        // 홈
-        if (btnHome != null) {
-            btnHome.setOnClickListener(view -> {
-
-                if (!(activity instanceof Main)) {
-                    Intent intent = new Intent(activity, Main.class);
-                    activity.startActivity(intent);
-                    activity.finish();
-                }
-            });
+    private void bind(int iconId, View.OnClickListener listener) {
+        View icon = activity.findViewById(iconId);
+        if (icon == null) {
+            return;
         }
-
-        // 정책 찾기
-        if (btnPolicy != null) {
-            btnPolicy.setOnClickListener(view -> {
-
-                if (!(activity instanceof ConditionInputActivity)) {
-                    Intent intent = new Intent(
-                            activity,
-                            ConditionInputActivity.class
-                    );
-
-                    activity.startActivity(intent);
-                }
-            });
+        icon.setOnClickListener(listener);
+        // 아이콘뿐 아니라 메뉴 이름과 주변 영역도 터치할 수 있게 연결합니다.
+        if (icon.getParent() instanceof View) {
+            ((View) icon.getParent()).setOnClickListener(listener);
         }
+    }
 
-        // 취업 도구
-        if (btnCalendar != null) {
-            btnCalendar.setOnClickListener(view -> {
-
-                // 취업 도구 Activity 만들어지면 연결
-            });
+    private void open(Class<? extends Activity> destination, boolean finishCurrent) {
+        if (destination.isInstance(activity)) {
+            return;
         }
-
-        // 커뮤니티
-        if (btnMyPage != null) {
-            btnMyPage.setOnClickListener(view -> {
-
-                // 커뮤니티 Activity 만들어지면 연결
-            });
+        activity.startActivity(new Intent(activity, destination));
+        if (finishCurrent) {
+            activity.finish();
         }
     }
 }
