@@ -4,7 +4,7 @@ const { signupTerms, validateSignupConsent } = require("./signup-terms");
 // ID tokens are verified on BOTH lookup and completion. No pending user is stored.
 function createGoogleAuth({ query, verifyToken, hashPassword }) {
   const userResponse = user => ({
-    id: user.users_id, user_id: user.nickname || user.name,
+    id: user.users_id, user_id: user.name,
     email: user.email, auth_provider: "google",
   });
   async function identity(req) {
@@ -22,9 +22,9 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
     }
     return payload;
   }
-  async function find(sub) {
+  async function find(sub) {const name
     const rows = await query(
-      "SELECT users_id, name, nickname, email FROM users WHERE auth_provider = 'google' AND provider_subject = ?",
+      "SELECT users_id, name, email FROM users WHERE auth_provider = 'google' AND provider_subject = ?",
       [sub]);
     return rows[0];
   }
@@ -45,8 +45,8 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
     async complete(req, res) {
       try {
         const payload = await identity(req);
-        const nickname = typeof req.body.nickname === "string" ? req.body.nickname.trim() : "";
-        if (!/^[가-힣a-zA-Z0-9_]{2,20}$/.test(nickname)) {
+        const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+        if (!/^[가-힣a-zA-Z0-9_]{2,20}$/.test(name)) {
           return res.status(400).json({ message: "닉네임은 한글, 영문, 숫자, 밑줄 2~20자로 입력해주세요." });
         }
         const consentError = validateSignupConsent(req.body);
@@ -54,16 +54,15 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
         const version = signupTerms.terms_version;
         const existing = await find(payload.sub);
         if (existing) return res.json({ user: userResponse(existing) });
-        // Random internal name preserves existing UNIQUE(name) and foreign keys.
-        const name = `g_${crypto.randomBytes(16).toString("hex")}`;
+        
         const password = await hashPassword(crypto.randomBytes(32).toString("hex"), 10);
         try {
           const result = await query(
             `INSERT INTO users (name, email, password, auth_provider, provider_subject,
               nickname, terms_version, terms_agreed_at, privacy_agreed_at)
-             VALUES (?, ?, ?, 'google', ?, ?, ?, NOW(), NOW())`,
-            [name, payload.email, password, payload.sub, nickname, version]);
-          return res.status(201).json({ user: userResponse({ users_id: result.insertId, name, nickname, email: payload.email }) });
+             VALUES (?, ?, ?, 'google', ?, ?, NOW(), NOW())`,
+            [name, payload.email, password, payload.sub, version]);
+          return res.status(201).json({ user: userResponse({ users_id: result.insertId, name, email: payload.email }) });
         } catch (error) {
           if (error.code === "ER_DUP_ENTRY") {
             const user = await find(payload.sub);
