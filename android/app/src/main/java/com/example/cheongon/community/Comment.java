@@ -8,9 +8,16 @@ public class Comment {
     private String comment_text;
     private String created_at;
     private String post_content;
+    private int post_users_id;
     private String writer;
 
     public Comment() {}
+    public int getPostUsersId() {
+        return post_users_id;
+    }
+    public void setPostUsersId(int post_users_id) {
+        this.post_users_id = post_users_id;
+    }
 
     public int getComment_id() { return comment_id; }
     public void setComment_id(int comment_id) { this.comment_id = comment_id; }

@@ -72,7 +72,7 @@ public class MyCommentAdapter extends RecyclerView.Adapter<MyCommentAdapter.View
             intent.putExtra("content", comment.getPostContent());   // 게시글 내용 전달
             intent.putExtra("writer", comment.getWriter());         // 작성자 전달
             intent.putExtra("date", comment.getCreated_at());       // 날짜 전달
-            intent.putExtra("users_id", comment.getUsersId());      // 작성자 ID 전달
+            intent.putExtra("users_id", comment.getUsersId());      // 게시글 작성자 ID 전달
             context.startActivity(intent);
         });
     }
