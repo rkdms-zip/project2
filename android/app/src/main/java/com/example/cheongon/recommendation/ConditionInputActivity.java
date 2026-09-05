@@ -133,7 +133,7 @@ public class ConditionInputActivity extends AppCompatActivity {
             btnMale.setBackgroundResource(R.drawable.logo_background);
             btnMale.setTextColor(android.graphics.Color.parseColor("#FFFFFF"));
             btnFemale.setBackgroundResource(R.drawable.edittext_background);
-            btnFemale.setTextColor(android.graphics.Color.parseColor("#4E5968"));
+            btnFemale.setTextColor(android.graphics.Color.parseColor("#8D8D8D"));
         });
 
         btnFemale.setOnClickListener(view -> {
@@ -141,7 +141,7 @@ public class ConditionInputActivity extends AppCompatActivity {
             btnFemale.setBackgroundResource(R.drawable.logo_background);
             btnFemale.setTextColor(android.graphics.Color.parseColor("#FFFFFF"));
             btnMale.setBackgroundResource(R.drawable.edittext_background);
-            btnMale.setTextColor(android.graphics.Color.parseColor("#4E5968"));
+            btnMale.setTextColor(android.graphics.Color.parseColor("#8D8D8D"));
         });
 
         // 매칭 결과 확인 (서버 전송)
@@ -259,7 +259,7 @@ public class ConditionInputActivity extends AppCompatActivity {
                 tv.setTextColor(android.graphics.Color.parseColor("#191F28"));
 
                 // 드롭다운 메뉴 컬러 색 통일
-                tv.setBackgroundColor(android.graphics.Color.parseColor("#F8F9FD"));
+                tv.setBackgroundColor(android.graphics.Color.parseColor("#F8F9FC"));
 
                 // 패딩을 살짝 주면 목록이 더 보기 편합니다 (선택 사항)
                 tv.setPadding(16, 24, 16, 24);

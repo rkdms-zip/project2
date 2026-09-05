@@ -53,9 +53,11 @@ server:
 $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew signingReport 입력 후 SHA1 값만 복사
 
-
 대표 컬러: #2563EB
 배경 컬러: #F5F6F8
+흰색 컬러: #FFFFFF
+진한 회색 컬러: #8D8D8D (= 아이콘 색)
+연한 회색 컬러: #F8F9FC (=edittext_background)
 
 하단 바
 홈 정책찾기 취업도구 커뮤니티 마이페이지
@@ -137,12 +139,3 @@ FloatingChatbotHelper.init(this); <- 자바
 
 ===
 !) 하단바랑 플로팅 버튼은 ConstraintLayout 안에 넣기!
-
-
-===
-- 최종 확인
-	설정 메뉴
-	비밀번호 찾기 구현
-	하단 바 구현 및 페이지 연결
-	비 로그인시 햄버거 메뉴 블러 (심미성)
-	아이콘 컬러 지정(검은색/파란색)

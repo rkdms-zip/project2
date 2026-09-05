@@ -3,7 +3,6 @@ package com.example.cheongon.recommendation;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,6 +14,7 @@ import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
+import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 
 import java.util.Map;
@@ -30,25 +30,27 @@ public class PolicyDetailActivity extends AppCompatActivity {
     private TextView tvOrganization, tvAgeRange, tvDescription;
 
     private String policyId;
+    private Hamburger hamburger;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_policy_detail);
 
+        // 1. 공통 컴포넌트 초기화 (ConditionInputActivity와 동일한 방식)
+        hamburger = new Hamburger(this);
         new TopHeader(this);
         new BottomMenu(this);
 
         // 챗봇 플로팅 버튼 동작 활성화
         FloatingChatbotHelper.init(this);
 
-// 1. 인텐트로부터 정책 ID 받아오기 (문자열 및 숫자 모두 안전하게 대응)
+        // 2. 인텐트로부터 정책 ID 받아오기 (문자열 및 숫자 모두 안전하게 대응)
         policyId = getIntent().getStringExtra("policy_id");
         if (policyId == null) {
             policyId = getIntent().getStringExtra("POLICY_ID");
         }
 
-        // 만약 문자열이 아니라 숫자로(int) 넘어왔을 경우를 대비한 예외 처리
         if (policyId == null) {
             try {
                 int intId = getIntent().getIntExtra("policy_id", -1);
@@ -60,13 +62,13 @@ public class PolicyDetailActivity extends AppCompatActivity {
             }
         }
 
-        // 2. 뷰 초기화
+        // 3. 뷰 초기화
         initViews();
 
-        // 3. 이벤트 리스너 설정
+        // 4. 이벤트 리스너 설정
         setupListeners();
 
-        // 4. 서버 데이터 로드
+        // 5. 서버 데이터 로드
         if (policyId != null && !policyId.equals("-1")) {
             loadPolicyData();
         } else {
@@ -86,13 +88,23 @@ public class PolicyDetailActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        btnBack.setOnClickListener(view -> finish());
+        if (btnBack != null) {
+            btnBack.setOnClickListener(view -> finish());
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 화면에 다시 돌아올 때 햄버거 메뉴의 로그인 정보 새로고침
+        if (hamburger != null) {
+            hamburger.updateLoginState();
+        }
     }
 
     private void loadPolicyData() {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
 
-        // 서버의 app.get("/api/policy/:policy_id", ...) 과 통신
         Call<Map<String, Object>> call = apiService.getPolicyDetail(policyId);
 
         call.enqueue(new Callback<Map<String, Object>>() {
@@ -100,8 +112,6 @@ public class PolicyDetailActivity extends AppCompatActivity {
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     Map<String, Object> resBody = response.body();
-
-                    // 서버 구조상 'policy' 객체를 가져옴
                     Map<String, Object> policy = (Map<String, Object>) resBody.get("policy");
 
                     if (policy != null) {
