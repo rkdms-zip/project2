@@ -38,7 +38,11 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
       try {
         const payload = await identity(req);
         const user = await find(payload.sub);
-        if (user) return res.json({ signup_required: false, user: userResponse(user) });
+        if (user) {
+          // [추가] 기존 구글 사용자 로그인 시 last_login_at 갱신
+          await query("UPDATE users SET last_login_at = NOW() WHERE users_id = ?", [user.users_id]);
+          return res.json({ signup_required: false, user: userResponse(user) });
+        }
         return res.json({ signup_required: true, email: payload.email });
       } catch (error) { return failure(res, error); }
     },
@@ -53,20 +57,27 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
         if (consentError) return res.status(consentError.status).json({ message: consentError.message });
         const version = signupTerms.terms_version;
         const existing = await find(payload.sub);
-        if (existing) return res.json({ user: userResponse(existing) });
-        
+        if (existing) {
+          await query("UPDATE users SET last_login_at = NOW() WHERE users_id = ?", [existing.users_id]);
+          return res.json({ user: userResponse(existing) });
+        }
+
         const password = await hashPassword(crypto.randomBytes(32).toString("hex"), 10);
         try {
+          // [추가] 최초 회원가입 INSERT 시 last_login_at과 NOW() 추가
           const result = await query(
             `INSERT INTO users (name, email, password, auth_provider, provider_subject,
-              terms_version, terms_agreed_at, privacy_agreed_at)
-             VALUES (?, ?, ?, 'google', ?, ?, NOW(), NOW())`,
+             terms_version, terms_agreed_at, privacy_agreed_at, last_login_at)
+             VALUES (?, ?, ?, 'google', ?, ?, NOW(), NOW(), NOW())`,
             [name, payload.email, password, payload.sub, version]);
           return res.status(201).json({ user: userResponse({ users_id: result.insertId, name, email: payload.email }) });
         } catch (error) {
           if (error.code === "ER_DUP_ENTRY") {
             const user = await find(payload.sub);
-            if (user) return res.json({ user: userResponse(user) });
+            if (user) {
+              await query("UPDATE users SET last_login_at = NOW() WHERE users_id = ?", [user.users_id]);
+              return res.json({ user: userResponse(user) });
+            }
             return res.status(409).json({ message: "이미 등록된 계정 정보입니다." });
           }
           throw error;
