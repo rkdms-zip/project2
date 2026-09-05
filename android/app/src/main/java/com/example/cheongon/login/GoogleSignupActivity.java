@@ -4,11 +4,11 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
+import com.google.android.material.snackbar.Snackbar;
 import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
@@ -75,11 +75,12 @@ public class GoogleSignupActivity extends AppCompatActivity {
         });
     }
 
-    private void message(String text) { Toast.makeText(this, text, Toast.LENGTH_LONG).show(); }
+    private void message(String text) { Snackbar.make(findViewById(android.R.id.content), text, Snackbar.LENGTH_LONG).show(); }
 
     @Override protected void onDestroy() {
         if (consent != null) consent.cancel();
         if (signupCall != null) signupCall.cancel();
         super.onDestroy();
     }
+
 }

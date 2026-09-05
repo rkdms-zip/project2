@@ -6,7 +6,6 @@ import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -14,6 +13,7 @@ import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
 import com.example.cheongon.main.FloatingChatbotHelper;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -123,7 +123,11 @@ public class SignupActivity extends AppCompatActivity {
             // 자동 중복 확인을 통과하지 않은 아이디는 회원가입 불가
             if (!isIdChecked) {
                 etSignupId.setError("사용할 수 없거나 아직 확인되지 않은 아이디입니다.");
-                Toast.makeText(this, "아이디 중복 확인을 완료해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "아이디 중복 확인을 완료해주세요.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
                 return;
             }
 
@@ -135,7 +139,11 @@ public class SignupActivity extends AppCompatActivity {
             // 자동 중복 확인을 통과하지 않은 이메일은 회원가입 불가
             if (!isEmailChecked) {
                 etSignupEmail.setError("사용할 수 없거나 아직 확인되지 않은 이메일입니다.");
-                Toast.makeText(this, "이메일 중복 확인을 완료해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "이메일 중복 확인을 완료해주세요.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
                 return;
             }
 
@@ -170,7 +178,11 @@ public class SignupActivity extends AppCompatActivity {
                     if (isFinishing() || isDestroyed()) return;
                     consent.setSubmitting(false);
                     if (response.isSuccessful()) {
-                        Toast.makeText(SignupActivity.this, "회원가입이 완료되었습니다!", Toast.LENGTH_SHORT).show();
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
+                                "회원가입이 완료되었습니다!",
+                                Snackbar.LENGTH_SHORT
+                        ).show();
                         finish();
                     } else {
                         String errorMessage = "회원가입 실패";
@@ -182,7 +194,11 @@ public class SignupActivity extends AppCompatActivity {
                             e.printStackTrace();
                         }
 
-                        Toast.makeText(SignupActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
+                                errorMessage,
+                                Snackbar.LENGTH_LONG
+                        ).show();
                         if (response.code() == 409) consent.reload();
                     }
                 }
@@ -191,7 +207,11 @@ public class SignupActivity extends AppCompatActivity {
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
                     if (call.isCanceled() || isDestroyed()) return;
                     consent.setSubmitting(false);
-                    Toast.makeText(SignupActivity.this, "서버 연결 실패: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "서버 연결 실패: " + t.getMessage(),
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             });
         });
@@ -216,7 +236,11 @@ public class SignupActivity extends AppCompatActivity {
                 if (response.isSuccessful()) {
                     isIdChecked = true;
                     etSignupId.setError(null);
-                    Toast.makeText(SignupActivity.this, "사용 가능한 아이디입니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "사용 가능한 아이디입니다.",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 } else {
                     isIdChecked = false;
                     etSignupId.setError("이미 사용 중인 아이디입니다.");
@@ -244,7 +268,11 @@ public class SignupActivity extends AppCompatActivity {
                 if (response.isSuccessful()) {
                     isEmailChecked = true;
                     etSignupEmail.setError(null);
-                    Toast.makeText(SignupActivity.this, "사용 가능한 이메일입니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "사용 가능한 이메일입니다.",
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 } else {
                     isEmailChecked = false;
                     etSignupEmail.setError("이미 사용 중인 이메일입니다.");
@@ -258,4 +286,5 @@ public class SignupActivity extends AppCompatActivity {
             }
         });
     }
+
 }

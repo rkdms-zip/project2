@@ -7,7 +7,6 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
@@ -19,6 +18,7 @@ import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -66,7 +66,11 @@ public class CoverLetterEditActivity extends AppCompatActivity {
 
             if (content.isEmpty()) {
                 etCoverLetter.setError("자소서 내용을 입력해주세요.");
-                Toast.makeText(this, "내용을 입력해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "내용을 입력해주세요.",
+                        Snackbar.LENGTH_SHORT
+                ).show();
                 return;
             }
 
@@ -95,10 +99,18 @@ public class CoverLetterEditActivity extends AppCompatActivity {
                             tvAiResult.setText(feedback);
                             cardResult.setVisibility(View.VISIBLE); // 결과 카드 띄우기
                         } else {
-                            Toast.makeText(CoverLetterEditActivity.this, "AI 피드백을 받아오지 못했습니다.", Toast.LENGTH_SHORT).show();
+                            Snackbar.make(
+                                    findViewById(android.R.id.content),
+                                    "AI 피드백을 받아오지 못했습니다.",
+                                    Snackbar.LENGTH_SHORT
+                            ).show();
                         }
                     } else {
-                        Toast.makeText(CoverLetterEditActivity.this, "서버 응답 오류가 발생했습니다.", Toast.LENGTH_SHORT).show();
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
+                                "서버 응답 오류가 발생했습니다.",
+                                Snackbar.LENGTH_SHORT
+                        ).show();
                     }
                 }
 
@@ -106,7 +118,11 @@ public class CoverLetterEditActivity extends AppCompatActivity {
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
                     progressBar.setVisibility(View.GONE);
                     btnRequestReview.setEnabled(true);
-                    Toast.makeText(CoverLetterEditActivity.this, "서버 연결 실패: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "서버 연결 실패: " + t.getMessage(),
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             });
         });
@@ -119,4 +135,5 @@ public class CoverLetterEditActivity extends AppCompatActivity {
             hamburger.updateLoginState();
         }
     }
+
 }

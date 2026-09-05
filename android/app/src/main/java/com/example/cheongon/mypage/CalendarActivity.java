@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.widget.CalendarView;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,6 +19,7 @@ import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.recommendation.PolicyAdapter;
 import com.example.cheongon.recommendation.Recommendation;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -112,10 +112,10 @@ public class CalendarActivity extends AppCompatActivity {
 
         if (usersId == -1) {
 
-            Toast.makeText(
-                    this,
+            Snackbar.make(
+                    findViewById(android.R.id.content),
                     "로그인이 필요합니다.",
-                    Toast.LENGTH_SHORT
+                    Snackbar.LENGTH_SHORT
             ).show();
 
             return;
@@ -210,10 +210,10 @@ public class CalendarActivity extends AppCompatActivity {
 
                         } else {
 
-                            Toast.makeText(
-                                    CalendarActivity.this,
+                            Snackbar.make(
+                                    findViewById(android.R.id.content),
                                     "추천 정책을 불러오지 못했습니다.",
-                                    Toast.LENGTH_SHORT
+                                    Snackbar.LENGTH_SHORT
                             ).show();
                         }
                     }
@@ -224,10 +224,10 @@ public class CalendarActivity extends AppCompatActivity {
                             @NonNull Throwable t
                     ) {
 
-                        Toast.makeText(
-                                CalendarActivity.this,
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
                                 "서버 연결에 실패했습니다.",
-                                Toast.LENGTH_SHORT
+                                Snackbar.LENGTH_SHORT
                         ).show();
                     }
                 });
@@ -282,4 +282,5 @@ public class CalendarActivity extends AppCompatActivity {
         // RecyclerView 갱신
         policyAdapter.notifyDataSetChanged();
     }
+
 }

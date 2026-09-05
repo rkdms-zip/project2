@@ -7,7 +7,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,6 +15,7 @@ import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Main;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -104,7 +104,11 @@ public class LoginActivity extends AppCompatActivity {
                             editor.putString("email", email);
                             editor.apply();
 
-                            Toast.makeText(LoginActivity.this, "청온에 오신 것을 환영합니다!", Toast.LENGTH_SHORT).show();
+                            Snackbar.make(
+                                    findViewById(android.R.id.content),
+                                    "청온에 오신 것을 환영합니다!",
+                                    Snackbar.LENGTH_SHORT
+                            ).show();
 
                             // 메인 화면으로 이동
                             Intent intent = new Intent(LoginActivity.this, Main.class);
@@ -112,13 +116,21 @@ public class LoginActivity extends AppCompatActivity {
                             finish();
                         }
                     } else {
-                        Toast.makeText(LoginActivity.this, "아이디 또는 비밀번호가 올바르지 않습니다.", Toast.LENGTH_SHORT).show();
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
+                                "아이디 또는 비밀번호가 올바르지 않습니다.",
+                                Snackbar.LENGTH_SHORT
+                        ).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                    Toast.makeText(LoginActivity.this, "서버 연결에 실패했습니다: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Snackbar.make(
+                            findViewById(android.R.id.content),
+                            "서버 연결에 실패했습니다: " + t.getMessage(),
+                            Snackbar.LENGTH_SHORT
+                    ).show();
                 }
             });
         });
@@ -147,4 +159,5 @@ public class LoginActivity extends AppCompatActivity {
         editor.putString("email", email);
         editor.apply();
     }
+
 }
