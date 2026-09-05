@@ -13,7 +13,6 @@ import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.result.ActivityResultLauncher;
@@ -26,6 +25,7 @@ import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -189,12 +189,12 @@ public class ConditionInputActivity extends AppCompatActivity {
             int userId = loginPreferences.getInt("id", -1);
 
             if (userId == -1) {
-                Toast.makeText(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "로그인 정보가 없습니다. 다시 로그인해주세요.", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
             if (selectedGender.isEmpty()) {
-                Toast.makeText(this, "성별을 선택해주세요.", Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "성별을 선택해주세요.", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
@@ -210,7 +210,7 @@ public class ConditionInputActivity extends AppCompatActivity {
                 age = Integer.parseInt(ageStr);
                 if (age < 19 || age > 39) {
                     etAgeInput.setError("19세부터 39세 사이로 입력해주세요.");
-                    Toast.makeText(this, "나이는 19세부터 39세 사이만 가능합니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "나이는 19세부터 39세 사이만 가능합니다.", Snackbar.LENGTH_SHORT).show();
                     return;
                 }
             } catch (NumberFormatException e) {
@@ -258,7 +258,7 @@ public class ConditionInputActivity extends AppCompatActivity {
                 @Override
                 public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                     if (response.isSuccessful()) {
-                        Toast.makeText(ConditionInputActivity.this, "조건이 성공적으로 저장되었습니다!", Toast.LENGTH_SHORT).show();
+                        Snackbar.make(findViewById(android.R.id.content), "조건이 성공적으로 저장되었습니다!", Snackbar.LENGTH_SHORT).show();
 
                         // 추천 결과 화면으로 이동
                         Intent intent = new Intent(ConditionInputActivity.this, RecommendationActivity.class);
@@ -274,13 +274,13 @@ public class ConditionInputActivity extends AppCompatActivity {
                             e.printStackTrace();
                         }
 
-                        Toast.makeText(ConditionInputActivity.this, "DB 거절 사유: " + errorMsg, Toast.LENGTH_LONG).show();
+                        Snackbar.make(findViewById(android.R.id.content), "DB 거절 사유: " + errorMsg, Snackbar.LENGTH_LONG).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                    Toast.makeText(ConditionInputActivity.this, "서버 연결 실패: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "서버 연결 실패: " + t.getMessage(), Snackbar.LENGTH_SHORT).show();
                 }
             });
         });
@@ -321,6 +321,7 @@ public class ConditionInputActivity extends AppCompatActivity {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
     }
+
     // 1. 화면의 빈 곳을 누르면 키패드를 숨기고 포커스를 해제하는 메서드
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
@@ -342,4 +343,5 @@ public class ConditionInputActivity extends AppCompatActivity {
         }
         return super.dispatchTouchEvent(ev);
     }
+
 }

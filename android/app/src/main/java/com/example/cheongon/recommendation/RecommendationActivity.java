@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,6 +19,7 @@ import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -106,10 +106,10 @@ public class RecommendationActivity extends AppCompatActivity {
 
         if (userId == -1) {
 
-            Toast.makeText(
-                    this,
+            Snackbar.make(
+                    recyclerPolicy,
                     "로그인 정보가 없습니다.",
-                    Toast.LENGTH_SHORT
+                    Snackbar.LENGTH_SHORT
             ).show();
 
             return;
@@ -152,10 +152,10 @@ public class RecommendationActivity extends AppCompatActivity {
 
                         } else {
 
-                            Toast.makeText(
-                                    RecommendationActivity.this,
+                            Snackbar.make(
+                                    recyclerPolicy,
                                     "추천 정책을 불러오지 못했습니다.",
-                                    Toast.LENGTH_SHORT
+                                    Snackbar.LENGTH_SHORT
                             ).show();
                         }
                     }
@@ -166,10 +166,10 @@ public class RecommendationActivity extends AppCompatActivity {
                             Throwable t
                     ) {
 
-                        Toast.makeText(
-                                RecommendationActivity.this,
+                        Snackbar.make(
+                                recyclerPolicy,
                                 "추천 정책 서버 연결 실패",
-                                Toast.LENGTH_SHORT
+                                Snackbar.LENGTH_SHORT
                         ).show();
                     }
                 });
@@ -317,4 +317,5 @@ public class RecommendationActivity extends AppCompatActivity {
             loadBookmarks();
         }
     }
+
 }

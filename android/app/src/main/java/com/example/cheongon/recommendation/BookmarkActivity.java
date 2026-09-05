@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.PopupMenu;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -17,6 +16,7 @@ import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,7 +59,7 @@ public class BookmarkActivity extends AppCompatActivity {
         usersId = getSharedPreferences("loginInfo", MODE_PRIVATE)
                 .getInt("id", -1);
         if (usersId <= 0) {
-            Toast.makeText(this, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(findViewById(android.R.id.content), "로그인 정보가 없습니다.", Snackbar.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -436,4 +436,5 @@ public class BookmarkActivity extends AppCompatActivity {
             hamburger.updateLoginState();
         }
     }
+
 }

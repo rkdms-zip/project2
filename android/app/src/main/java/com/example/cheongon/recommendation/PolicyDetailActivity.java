@@ -5,7 +5,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,6 +15,7 @@ import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Map;
 
@@ -72,7 +72,7 @@ public class PolicyDetailActivity extends AppCompatActivity {
         if (policyId != null && !policyId.equals("-1")) {
             loadPolicyData();
         } else {
-            Toast.makeText(this, "정책 정보를 찾을 수 없습니다.", Toast.LENGTH_SHORT).show();
+            Snackbar.make(findViewById(android.R.id.content), "정책 정보를 찾을 수 없습니다.", Snackbar.LENGTH_SHORT).show();
         }
     }
 
@@ -163,14 +163,15 @@ public class PolicyDetailActivity extends AppCompatActivity {
                         }
                     }
                 } else {
-                    Toast.makeText(PolicyDetailActivity.this, "정책 정보를 불러오지 못했습니다.", Toast.LENGTH_SHORT).show();
+                    Snackbar.make(findViewById(android.R.id.content), "정책 정보를 불러오지 못했습니다.", Snackbar.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                Toast.makeText(PolicyDetailActivity.this, "서버 통신 실패: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                Snackbar.make(findViewById(android.R.id.content), "서버 통신 실패: " + t.getMessage(), Snackbar.LENGTH_SHORT).show();
             }
         });
     }
+
 }

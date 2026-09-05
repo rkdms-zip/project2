@@ -5,7 +5,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -306,10 +305,10 @@ public class PolicyAdapter
 
                                     if (bookmarkIdObject == null) {
 
-                                        Toast.makeText(
-                                                holder.itemView.getContext(),
+                                        Snackbar.make(
+                                                holder.itemView,
                                                 "찜 정보를 불러오지 못했습니다.",
-                                                Toast.LENGTH_SHORT
+                                                Snackbar.LENGTH_SHORT
                                         ).show();
 
                                         return;
@@ -342,10 +341,10 @@ public class PolicyAdapter
 
                                 } else {
 
-                                    Toast.makeText(
-                                            holder.itemView.getContext(),
+                                    Snackbar.make(
+                                            holder.itemView,
                                             "찜 추가에 실패했습니다.",
-                                            Toast.LENGTH_SHORT
+                                            Snackbar.LENGTH_SHORT
                                     ).show();
                                 }
                             }
@@ -356,8 +355,8 @@ public class PolicyAdapter
                                     Throwable t
                             ) {
 
-                                Toast.makeText(
-                                        holder.itemView.getContext(),
+                                Snackbar.make(
+                                        holder.itemView,
                                         "서버 연결 실패",
                                         Snackbar.LENGTH_SHORT
                                 ).show();
@@ -439,10 +438,10 @@ public class PolicyAdapter
 
                                 } else {
 
-                                    Toast.makeText(
-                                            holder.itemView.getContext(),
+                                    Snackbar.make(
+                                            holder.itemView,
                                             "찜 해제에 실패했습니다.",
-                                            Toast.LENGTH_SHORT
+                                            Snackbar.LENGTH_SHORT
                                     ).show();
                                 }
                             }
@@ -453,10 +452,10 @@ public class PolicyAdapter
                                     Throwable t
                             ) {
 
-                                Toast.makeText(
-                                        holder.itemView.getContext(),
+                                Snackbar.make(
+                                        holder.itemView,
                                         "서버 연결 실패",
-                                        Toast.LENGTH_SHORT
+                                        Snackbar.LENGTH_SHORT
                                 ).show();
                             }
                         }
@@ -511,4 +510,5 @@ public class PolicyAdapter
                     );
         }
     }
+
 }
