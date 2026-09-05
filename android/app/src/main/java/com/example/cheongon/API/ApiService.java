@@ -189,4 +189,8 @@ public interface ApiService {
     @GET("api/policy/{policy_id}")
     Call<Map<String, Object>> getPolicyDetail(
             @Path("policy_id") String policyId);
+
+    //자소서
+    @POST("/api/cover-letter/review")
+    Call<Map<String, Object>> requestAiCoverLetterReview(@Body Map<String, String> body);
 }

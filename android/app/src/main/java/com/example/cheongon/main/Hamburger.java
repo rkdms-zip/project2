@@ -14,6 +14,7 @@ import com.example.cheongon.R;
 import com.example.cheongon.community.LikedPostsActivity;
 import com.example.cheongon.community.MyCommentsActivity;
 import com.example.cheongon.community.MyPostsActivity;
+import com.example.cheongon.jobtool.CoverLetterEditActivity;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.mypage.CalendarActivity;
@@ -255,6 +256,17 @@ public class Hamburger {
             drawerLayout.closeDrawers();
         });
 
+        // 취업 도구 - 자기소개서 첨삭 연결
+        drawerResume.setOnClickListener(view -> {
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            CoverLetterEditActivity.class
+                    )
+            );
+            drawerLayout.closeDrawers();
+        });
+
         // 로그인 프로필
         layoutLoggedIn.setOnClickListener(view -> {
 
@@ -335,14 +347,12 @@ public class Hamburger {
             activity.startActivity(
                     new Intent(
                             activity,
-                            LikedPostsActivity.class // LikedPostsActivity 파일 이름에 맞게 설정
+                            LikedPostsActivity.class
                     )
             );
             drawerLayout.closeDrawers();
         });
     }
-
-
 
     public void updateLoginState() {
 

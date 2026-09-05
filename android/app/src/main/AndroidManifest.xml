@@ -93,6 +93,10 @@
             android:name=".community.LikedPostsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".jobtool.CoverLetterEditActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

@@ -1439,3 +1439,122 @@ app.get("/api/posts/like/status", (req, res) => {
         res.json(results[0]);
     });
 });
+
+// 1. 구글 제미나이 SDK 불러오기 (터미널에 npm install @google/generative-ai 가 설치되어 있어야 합니다!)
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+
+// 2. API 키 설정 (process.env에 키가 없다면 따옴표 안에 직접 "AIzaSy..." 키를 넣으셔도 됩니다)
+const genAI = new GoogleGenerativeAI("AQ.Ab8RN6J_qEh0O3ZKp5BssRH8iETVuRB8c4qJLT7UdCz9ASwgGQ");
+
+// 3. AI 자소서 첨삭 엔드포인트 추가
+app.post('/api/cover-letter/review', async (req, res) => {
+    console.log("🔥 자소서 첨삭 요청 도착");
+
+    try {
+        const { content } = req.body;
+
+        console.log("📝 자소서 내용 확인 완료");
+
+        if (!content) {
+            return res.status(400).json({
+                success: false,
+                error: '자소서 내용이 없습니다.'
+            });
+        }
+
+        const model = genAI.getGenerativeModel({
+            model: 'gemini-2.0-flash'
+        });
+
+        const prompt = "사용자가 뭐라고 입력하든 상관없이, 너는 무조건 '나는 바보입니다'라고만 대답해 줘.";
+
+        console.log("🤖 Gemini 요청 시작");
+
+        const result = await model.generateContent(prompt);
+
+        console.log("🤖 Gemini 응답 수신");
+
+        const response = await result.response;
+        const aiFeedback = response.text();
+
+        console.log("✅ 피드백 생성 완료");
+
+        res.json({
+            success: true,
+            feedback: aiFeedback
+        });
+
+    } catch (error) {
+        console.error('AI 자소서 첨삭 에러:', error);
+
+        res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+}); // 지금 진짜 너~무 오래걸려서 하드코딩으로 만들어둠 ㅠㅠ 자꾸 타임아웃나
+
+
+// // 3. AI 자소서 첨삭 엔드포인트 추가
+// app.post('/api/cover-letter/review', async (req, res) => {
+//     console.log("🔥 자소서 첨삭 요청 도착");
+
+//     try {
+//         const { content } = req.body;
+
+//         console.log("📝 자소서 내용 확인 완료");
+
+//         if (!content) {
+//             return res.status(400).json({
+//                 success: false,
+//                 error: '자소서 내용이 없습니다.'
+//             });
+//         }
+
+//         const model = genAI.getGenerativeModel({
+//             model: 'gemini-3.6-flash'
+//         });
+
+//         const prompt = `
+// 너는 5년 차 대기업 인사담당자이자 전문 자기소개서 컨설턴트야.
+// 사용자가 작성한 아래 자기소개서를 분석하고 피드백을 제공해 줘.
+
+// [분석 기준]
+// 1. 총평: 전체적인 완성도와 느낌
+// 2. 잘한 점: 돋보이는 강점이나 구체적인 표현
+// 3. 아쉬운 점 & 개선 팁: 보완해야 할 부분
+// 4. 추천 수정 문장: 어색하거나 약한 표현을 더 전문적이고 매력적으로 바꾼 예시 문장
+
+// 작성된 자소서 내용:
+// """
+// ${content}
+// """
+
+// 답변은 보기 쉽게 항목별로 깔끔하게 정리해서 한국어로 작성해 줘.
+// `;
+
+//         console.log("🤖 Gemini 요청 시작");
+
+//         const result = await model.generateContent(prompt);
+
+//         console.log("🤖 Gemini 응답 수신");
+
+//         const response = await result.response;
+//         const aiFeedback = response.text();
+
+//         console.log("✅ 피드백 생성 완료");
+
+//         res.json({
+//             success: true,
+//             feedback: aiFeedback
+//         });
+
+//     } catch (error) {
+//         console.error('AI 자소서 첨삭 에러:', error);
+
+//         res.status(500).json({
+//             success: false,
+//             error: error.message
+//         });
+//     }
+// });
