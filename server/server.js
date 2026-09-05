@@ -3,7 +3,7 @@ require('dotenv').config();
 const express = require("express");
 const path = require("path");
 const mysql = require("mysql2");
-const bcrypt = require("bcrypt");
+const bcrypt = require('bcryptjs');
 const cors = require("cors");
 const axios = require("axios");
 const { OAuth2Client } = require("google-auth-library");
