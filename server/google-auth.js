@@ -22,7 +22,7 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
     }
     return payload;
   }
-  async function find(sub) {const name
+  async function find(sub) {
     const rows = await query(
       "SELECT users_id, name, email FROM users WHERE auth_provider = 'google' AND provider_subject = ?",
       [sub]);
@@ -59,7 +59,7 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
         try {
           const result = await query(
             `INSERT INTO users (name, email, password, auth_provider, provider_subject,
-              nickname, terms_version, terms_agreed_at, privacy_agreed_at)
+              terms_version, terms_agreed_at, privacy_agreed_at)
              VALUES (?, ?, ?, 'google', ?, ?, NOW(), NOW())`,
             [name, payload.email, password, payload.sub, version]);
           return res.status(201).json({ user: userResponse({ users_id: result.insertId, name, email: payload.email }) });

@@ -13,7 +13,6 @@ async function main() {
     const additions = {
       auth_provider: "VARCHAR(16) NOT NULL DEFAULT 'local'",
       provider_subject: "VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL",
-      nickname: "VARCHAR(20) NULL",
       terms_version: "VARCHAR(100) NULL",
       terms_agreed_at: "DATETIME NULL",
       privacy_agreed_at: "DATETIME NULL",

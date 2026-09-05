@@ -6,7 +6,7 @@ const { signupTerms } = require("./signup-terms");
 function setup({ existing = false, invalid = false, duplicate = false } = {}) {
   const calls = [];
   let stored = existing;
-  const user = { users_id: 12, name: "internal", nickname: "청온", email: "same@example.com" };
+  const user = { users_id: 12, name: "청온", email: "same@example.com" };
   const handler = createGoogleAuth({
     verifyToken: async token => {
       if (invalid || token !== "verified-token") throw new Error("Invalid token");
@@ -21,7 +21,7 @@ function setup({ existing = false, invalid = false, duplicate = false } = {}) {
       return { insertId: 12 };
     },
   });
-  const req = { body: { provider: "google", id_token: "verified-token", nickname: "청온",
+  const req = { body: { provider: "google", id_token: "verified-token", name: "청온",
     terms_agreed: true, privacy_agreed: true, terms_version: signupTerms.terms_version } };
   const res = { code: 200, status(n) { this.code = n; return this; }, json(body) { this.body = body; return this; } };
   return { handler, req, res, calls };
@@ -44,7 +44,7 @@ test("invalid token cannot query or insert on either endpoint", async () => {
   }
 });
 test("completion requires strict boolean consents, valid nickname and current terms", async () => {
-  for (const overrides of [{ terms_agreed: false }, { privacy_agreed: "true" }, { nickname: "x" }, { terms_version: "old" }]) {
+  for (const overrides of [{ terms_agreed: false }, { privacy_agreed: "true" }, { name: "x" }, { terms_version: "old" }]) {
     const t = setup(); Object.assign(t.req.body, overrides); await t.handler.complete(t.req, t.res);
     assert.ok(t.res.code === 400 || t.res.code === 409); assert.equal(t.calls.length, 0);
   }
@@ -57,7 +57,9 @@ test("completion inserts verified identity and consent atomically, ignores forge
   assert.equal(insert.values[1], "same@example.com"); assert.equal(insert.values[3], "google-subject");
   assert.match(insert.sql, /terms_agreed_at, privacy_agreed_at/);
   assert.equal(t.res.body.user.user_id, "청온");
-  assert.equal(insert.values[5], signupTerms.terms_version);
+  assert.deepEqual(insert.values, ["청온", "same@example.com", "hash", "google-subject", signupTerms.terms_version]);
+  assert.doesNotMatch(insert.sql, /nickname/);
+  assert.equal((insert.sql.match(/\?/g) || []).length, insert.values.length);
 });
 test("new signup works without externally configured terms URLs", async () => {
   const previous = [process.env.TERMS_URL, process.env.PRIVACY_URL, process.env.SIGNUP_TERMS_VERSION];

@@ -47,7 +47,7 @@ public class GoogleSignupActivity extends AppCompatActivity {
         Map<String, Object> body = new HashMap<>();
         body.put("provider", "google");
         body.put("id_token", token);
-        body.put("nickname", name);
+        body.put("name", name);
         consent.addTo(body);
         signupCall = ApiClient.getClient().create(ApiService.class).completeSocialSignup(body);
         signupCall.enqueue(new Callback<Map<String, Object>>() {
