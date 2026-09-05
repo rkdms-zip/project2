@@ -99,7 +99,7 @@ public interface ApiService {
     Call<Map<String, Object>> sendChatMessage(
             @Body Map<String, String> request
     );
-}
+
 
     // 전체 게시글 목록 조회 (로그인한 유저의 좋아요 상태를 함께 받기 위해 users_id 추가)
     @GET("api/posts")
