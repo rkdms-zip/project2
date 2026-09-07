@@ -1,4 +1,6 @@
 package com.example.cheongon.mypage;
 
-public class MyPageActivity {
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MyPageActivity extends AppCompatActivity {
 }

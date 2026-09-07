@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.view.View;
 
 import com.example.cheongon.R;
+import com.example.cheongon.mypage.NotificationActivity;
 
 public class TopHeader {
 
@@ -19,12 +20,11 @@ public class TopHeader {
     private void initHeader() {
         View notification = activity.findViewById(R.id.btnNotification);
         if (notification != null) {
-            notification.setOnClickListener(v ->
-                    new androidx.appcompat.app.AlertDialog.Builder(activity)
-                            .setTitle("알림")
-                            .setMessage("알림 기능은 준비 중입니다.")
-                            .setPositiveButton("확인", null)
-                            .show());
+            notification.setOnClickListener(v -> {
+                if (!(activity instanceof NotificationActivity)) {
+                    activity.startActivity(new Intent(activity, NotificationActivity.class));
+                }
+            });
         }
 
         // 로고 + 청온 클릭
