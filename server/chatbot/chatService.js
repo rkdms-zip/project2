@@ -107,6 +107,11 @@ const SYSTEM_PROMPT = `
 
 // OpenAI 호출 공통 함수
 async function callOpenAI(messages, maxTokens = 400, temperature = 0.3) {
+   const apiKey = process.env.OPENAI_API_KEY?.trim();
+
+  if (!apiKey) {
+    throw new Error("OPENAI_API_KEY가 설정되지 않았습니다.");
+  }
 
   const response = await axios.post(
     "https://api.openai.com/v1/chat/completions",
@@ -118,7 +123,7 @@ async function callOpenAI(messages, maxTokens = 400, temperature = 0.3) {
     },
     {
       headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       timeout: 15000,
