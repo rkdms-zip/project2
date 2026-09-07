@@ -86,7 +86,7 @@
                 android:id="@+id/imgLike"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
-                android:src="@drawable/ic_favorite_border"
+                android:src="@drawable/heart_w"
                 android:clickable="false"
                 android:focusable="false"
                 app:tint="#3F7BFF" />

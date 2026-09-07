@@ -39,7 +39,7 @@
                 android:layout_centerVertical="true"
                 android:layout_marginStart="20dp"
                 android:contentDescription="뒤로가기"
-                android:src="@drawable/ic_back"
+                android:src="@drawable/back_w"
                 app:tint="#FFFFFF" />
 
             <TextView
@@ -99,21 +99,16 @@
                 android:textColor="#333333"
                 android:textSize="15sp" />
 
-            <Button
+            <ImageButton
                 android:id="@+id/btnSend"
                 android:layout_width="45dp"
                 android:layout_height="45dp"
                 android:layout_marginStart="10dp"
-                android:backgroundTint="#2960CF"
-                android:insetLeft="0dp"
-                android:insetTop="0dp"
-                android:insetRight="0dp"
-                android:insetBottom="0dp"
-                android:padding="0dp"
-                android:text="➤"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                app:cornerRadius="25dp" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="메시지 전송"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/send_w" />
 
         </LinearLayout>
 

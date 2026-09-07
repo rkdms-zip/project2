@@ -70,18 +70,18 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
 
         // 좋아요 상태(isLiked)에 따라 하트 아이콘 채우기/비우기 처리
         if (post.isLiked()) {
-            holder.imgLike.setImageResource(R.drawable.ic_favorite); // 채워진 하트
-            // 빨간색 틴트 적용
+            holder.imgLike.setImageResource(R.drawable.heart_b); // 채워진 하트
+            // PNG 원본의 검정색 사용
             androidx.core.widget.ImageViewCompat.setImageTintList(
                     holder.imgLike,
-                    android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FF0000"))
+                    null
             );
         } else {
-            holder.imgLike.setImageResource(R.drawable.ic_favorite_border); // 테두리 하트
-            // 회색(또는 기존 기본 색상) 틴트 적용
+            holder.imgLike.setImageResource(R.drawable.heart_w); // 테두리 하트
+            // PNG 원본의 검정색 사용
             androidx.core.widget.ImageViewCompat.setImageTintList(
                     holder.imgLike,
-                    android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#757575"))
+                    null
             );
         }
         // 전체 카드 클릭 이벤트

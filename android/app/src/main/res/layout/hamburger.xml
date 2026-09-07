@@ -145,7 +145,7 @@
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:contentDescription="프로필"
-                android:src="@drawable/mypage_g" />
+                android:src="@drawable/my_w" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -190,7 +190,7 @@
             android:layout_height="58dp"
             android:clickable="true"
             android:focusable="true"
-            android:drawableStart="@drawable/home_g"
+            
             android:drawablePadding="18dp"
             android:gravity="center_vertical"
             android:paddingStart="24dp"

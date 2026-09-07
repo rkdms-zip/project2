@@ -334,19 +334,19 @@ public class PostDetailActivity extends AppCompatActivity {
         if (imgLike != null) {
             if (isLiked) {
                 // 채워진 하트 아이콘으로 변경
-                imgLike.setImageResource(R.drawable.ic_favorite);
+                imgLike.setImageResource(R.drawable.heart_b);
                 // 하트 색상을 빨간색으로 변경 (#FF0000)
                 androidx.core.widget.ImageViewCompat.setImageTintList(
                         imgLike,
-                        android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FF0000"))
+                        null
                 );
             } else {
                 // 테두리 하트 아이콘으로 변경
-                imgLike.setImageResource(R.drawable.ic_favorite_border);
+                imgLike.setImageResource(R.drawable.heart_w);
                 // 하트 색상을 회색(또는 기본 아이콘 색상)으로 변경 (#757575)
                 androidx.core.widget.ImageViewCompat.setImageTintList(
                         imgLike,
-                        android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#757575"))
+                        null
                 );
             }
         }

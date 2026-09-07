@@ -65,7 +65,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
                         android:focusable="true"
-                        android:src="@drawable/ic_back"
+                        android:src="@drawable/back_w"
                         android:contentDescription="뒤로가기" />
 
                     <!-- 페이지 제목 -->

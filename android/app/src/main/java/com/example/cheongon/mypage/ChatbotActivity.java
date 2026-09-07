@@ -4,7 +4,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -35,7 +35,7 @@ public class ChatbotActivity extends AppCompatActivity {
     private ScrollView chatScrollView;
     private LinearLayout chatWindow;
     private EditText userInput;
-    private Button btnSend;
+    private ImageButton btnSend;
 
     private Hamburger hamburger;
 

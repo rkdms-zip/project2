@@ -187,14 +187,14 @@ public class PolicyAdapter
 
             // 찜 상태
             holder.imgBookmark.setImageResource(
-                    R.drawable.ic_favorite
+                    R.drawable.heart_b
             );
 
         } else {
 
             // 찜 안 된 상태
             holder.imgBookmark.setImageResource(
-                    R.drawable.ic_favorite_border
+                    R.drawable.heart_w
             );
         }
 
@@ -330,7 +330,7 @@ public class PolicyAdapter
 
                                     holder.imgBookmark
                                             .setImageResource(
-                                                    R.drawable.ic_favorite
+                                                    R.drawable.heart_b
                                             );
 
                                     Snackbar.make(
@@ -426,7 +426,7 @@ public class PolicyAdapter
                                         // 추천 화면에서는 빈 하트로 변경
                                         holder.imgBookmark
                                                 .setImageResource(
-                                                        R.drawable.ic_favorite_border
+                                                        R.drawable.heart_w
                                                 );
                                     }
 
