@@ -15,6 +15,8 @@ import com.example.cheongon.community.LikedPostsActivity;
 import com.example.cheongon.community.MyCommentsActivity;
 import com.example.cheongon.community.MyPostsActivity;
 import com.example.cheongon.jobtool.CoverLetterEditActivity;
+import com.example.cheongon.jobtool.InterviewQuestionActivity;
+import com.google.android.material.snackbar.Snackbar;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.mypage.CalendarActivity;
@@ -265,6 +267,18 @@ public class Hamburger {
                     )
             );
             drawerLayout.closeDrawers();
+        });
+
+        drawerInterview.setOnClickListener(view -> {
+            drawerLayout.closeDrawers();
+            if (!loginPreferences.getBoolean("isLoggedIn", false)) {
+                Snackbar.make(activity.findViewById(android.R.id.content),
+                        "로그인 후 이용해주세요", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            if (!(activity instanceof InterviewQuestionActivity)) {
+                activity.startActivity(new Intent(activity, InterviewQuestionActivity.class));
+            }
         });
 
         // 로그인 프로필

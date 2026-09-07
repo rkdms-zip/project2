@@ -7,6 +7,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
@@ -29,7 +30,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-/** 제공자 인증과 청온 서버의 가입/로그인을 한 곳에서 처리한다. */
+
 final class SocialLoginManager {
     private static final String TAG = "SocialLogin";
     private final AppCompatActivity activity;
@@ -47,7 +48,7 @@ final class SocialLoginManager {
                 .addCredentialOption(option)
                 .build();
         CredentialManager.create(activity).getCredentialAsync(
-                activity, request, null, activity.getMainExecutor(),
+                activity, request, null, ContextCompat.getMainExecutor(activity),
                 new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                     @Override public void onResult(GetCredentialResponse result) {
                         Credential credential = result.getCredential();

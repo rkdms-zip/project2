@@ -16,6 +16,7 @@ function setup({ existing = false, invalid = false, duplicate = false } = {}) {
     query: async (sql, values) => {
       calls.push({ sql, values });
       if (sql.startsWith("SELECT")) return stored ? [user] : [];
+      if (sql.startsWith("UPDATE")) return { affectedRows: stored ? 1 : 0 };
       stored = true;
       if (duplicate) throw Object.assign(new Error(), { code: "ER_DUP_ENTRY" });
       return { insertId: 12 };

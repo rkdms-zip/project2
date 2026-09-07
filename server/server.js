@@ -24,6 +24,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+const { createInterviewHandler } = require('./interview');
+app.post('/api/interview/questions', createInterviewHandler());
+
 app.use(express.static(path.join(__dirname, "../화면")));
 
 // DB 연결

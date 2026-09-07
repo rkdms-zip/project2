@@ -20,6 +20,11 @@ import retrofit2.http.Query;
 
 public interface ApiService {
 
+    @POST("api/interview/questions")
+    Call<com.example.cheongon.jobtool.InterviewQuestionResponse> generateInterviewQuestions(
+            @Body com.example.cheongon.jobtool.InterviewQuestionRequest request
+    );
+
     @GET("api/policy")
     Call<List<Map<String, Object>>> getPolicies();
 

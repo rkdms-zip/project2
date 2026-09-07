@@ -97,6 +97,11 @@
             android:name=".jobtool.CoverLetterEditActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".jobtool.InterviewQuestionActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
