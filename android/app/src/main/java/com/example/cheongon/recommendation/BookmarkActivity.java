@@ -1,8 +1,13 @@
 package com.example.cheongon.recommendation;
 
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.PopupMenu;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -58,8 +63,15 @@ public class BookmarkActivity extends AppCompatActivity {
 
         usersId = getSharedPreferences("loginInfo", MODE_PRIVATE)
                 .getInt("id", -1);
+
         if (usersId <= 0) {
-            Snackbar.make(findViewById(android.R.id.content), "로그인 정보가 없습니다.", Snackbar.LENGTH_SHORT).show();
+
+            Snackbar.make(
+                    findViewById(android.R.id.content),
+                    "로그인 정보가 없습니다.",
+                    Snackbar.LENGTH_SHORT
+            ).show();
+
             finish();
             return;
         }
@@ -113,7 +125,9 @@ public class BookmarkActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        findViewById(R.id.btnBack).setOnClickListener(view -> finish());
+
+        findViewById(R.id.btnBack)
+                .setOnClickListener(view -> finish());
 
         txtSort.setOnClickListener(view ->
                 showSortMenu()
@@ -308,68 +322,147 @@ public class BookmarkActivity extends AppCompatActivity {
         );
     }
 
+    // 정렬 메뉴
     private void showSortMenu() {
 
-        PopupMenu popupMenu =
-                new PopupMenu(
-                        this,
-                        txtSort
+        // 메뉴 전체 레이아웃
+        LinearLayout layout = new LinearLayout(this);
+
+        layout.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        layout.setPadding(
+                0,
+                dpToPx(4),
+                0,
+                dpToPx(4)
+        );
+
+        // 흰색 배경
+        layout.setBackgroundColor(
+                Color.WHITE
+        );
+
+        // 메뉴 항목
+        TextView scoreHigh =
+                createSortItem("점수 높은 순");
+
+        TextView scoreLow =
+                createSortItem("점수 낮은 순");
+
+        TextView title =
+                createSortItem("가나다순");
+
+        layout.addView(scoreHigh);
+        layout.addView(scoreLow);
+        layout.addView(title);
+
+        // PopupWindow
+        final PopupWindow popupWindow =
+                new PopupWindow(
+                        layout,
+                        dpToPx(140),
+                        dpToPx(144),
+                        true
                 );
 
-        popupMenu.getMenu().add(
-                "점수 높은 순"
+        // 흰색 직사각형 배경
+        popupWindow.setBackgroundDrawable(
+                new ColorDrawable(Color.WHITE)
         );
 
-        popupMenu.getMenu().add(
-                "점수 낮은 순"
+        // 그림자
+        popupWindow.setElevation(
+                dpToPx(8)
         );
 
-        popupMenu.getMenu().add(
-                "가나다순"
-        );
+        // 점수 높은 순
+        scoreHigh.setOnClickListener(v -> {
 
-        popupMenu.setOnMenuItemClickListener(item -> {
+            sortScoreHigh();
 
-            String selected =
-                    item.getTitle().toString();
+            txtSort.setText(
+                    "점수 높은 순 ▼"
+            );
 
-            switch (selected) {
-
-                case "점수 높은 순":
-
-                    sortScoreHigh();
-
-                    txtSort.setText(
-                            "점수 높은 순 ▼"
-                    );
-
-                    break;
-
-                case "점수 낮은 순":
-
-                    sortScoreLow();
-
-                    txtSort.setText(
-                            "점수 낮은 순 ▼"
-                    );
-
-                    break;
-
-                case "가나다순":
-
-                    sortTitle();
-
-                    txtSort.setText(
-                            "가나다순 ▼"
-                    );
-
-                    break;
-            }
-
-            return true;
+            popupWindow.dismiss();
         });
 
-        popupMenu.show();
+        // 점수 낮은 순
+        scoreLow.setOnClickListener(v -> {
+
+            sortScoreLow();
+
+            txtSort.setText(
+                    "점수 낮은 순 ▼"
+            );
+
+            popupWindow.dismiss();
+        });
+
+        // 가나다순
+        title.setOnClickListener(v -> {
+
+            sortTitle();
+
+            txtSort.setText(
+                    "가나다순 ▼"
+            );
+
+            popupWindow.dismiss();
+        });
+
+        // 정렬 버튼 아래에 표시
+        popupWindow.showAsDropDown(
+                txtSort,
+                -dpToPx(90),
+                dpToPx(4)
+        );
+    }
+
+    // 정렬 메뉴 항목 생성
+    private TextView createSortItem(String text) {
+
+        TextView item = new TextView(this);
+
+        item.setText(text);
+        item.setTextSize(14);
+        item.setTextColor(Color.DKGRAY);
+
+        item.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        item.setPadding(
+                dpToPx(16),
+                0,
+                dpToPx(16),
+                0
+        );
+
+        item.setBackgroundResource(
+                android.R.drawable.list_selector_background
+        );
+
+        item.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(44)
+                )
+        );
+
+        return item;
+    }
+
+    // dp → px 변환
+    private int dpToPx(int dp) {
+
+        return (int) (
+                dp * getResources()
+                        .getDisplayMetrics()
+                        .density
+        );
     }
 
     // 점수 높은 순
@@ -436,5 +529,4 @@ public class BookmarkActivity extends AppCompatActivity {
             hamburger.updateLoginState();
         }
     }
-
 }
