@@ -423,49 +423,31 @@ function cosine(a, b) {
   let normB = 0;
 
   for (let i = 0; i < a.length; i++) {
-
-    const valueA = Number(a[i]);
-    const valueB = Number(b[i]);
-
-    if (isNaN(valueA) || isNaN(valueB)) {
-      return 0;
-    }
-
-    dot += valueA * valueB;
-    normA += valueA * valueA;
-    normB += valueB * valueB;
+    if (!Number.isFinite(Number(a[i])) || !Number.isFinite(Number(b[i]))) return 0;
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
   }
 
-  if (normA === 0 || normB === 0) {
-    return 0;
-  }
+  if (normA === 0 || normB === 0) return 0;
 
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
 // 소득 비교용 계산
 function incomeSimilarity(userIncome, maxIncome) {
+  const max = Number(maxIncome);
+  if (maxIncome === null || maxIncome === undefined || maxIncome === "" || max === 0)
+    return 1;
 
   const user = Number(userIncome);
-  const max = Number(maxIncome);
-
-  // 정책에 소득 제한이 없으면 완전 일치
-  if (!maxIncome || isNaN(max) || max <= 0) {
-    return 1;
-  }
-
-  // 사용자 소득값이 없거나 숫자가 아니면
-  if (userIncome === null ||
-      userIncome === undefined ||
-      userIncome === "" ||
-      isNaN(user)) {
+  if (!Number.isFinite(max) || max < 0 ||
+      userIncome === null || userIncome === undefined ||
+      String(userIncome).trim() === "" || !Number.isFinite(user) || user < 0)
     return 0;
-  }
 
-  // 최대 소득 이하
-  if (user <= max) {
+  if (user <= max)
     return 1;
-  }
 
   const diff = user - max;
 
@@ -556,7 +538,6 @@ for (const p of result) {
 
     if (
         p.region &&
-        p.region !== "전국" &&
         p.user_region &&
         !p.region.includes(p.user_region)
     ) continue;
@@ -581,106 +562,36 @@ for (const p of result) {
     if (
         p.employment_condition &&
         p.employment_condition !== "무관" &&
-        p.employment_status &&
-        !p.employment_condition.includes(p.employment_status) &&
-        !p.employment_status.includes(p.employment_condition)
+        !p.employment_condition.includes(p.employment_status)
     ) continue;
 
-    const idealVector = [];
-    const userVector = [];
-    const matchedReasons = [];
-    let activeWeight = 0;
-    const totalPossibleWeight = 8.05;
+    const baseScore = 50;
 
-    // [일치, 불일치] 쌍으로 넣어 단일 조건의 부분 일치도 구분한다.
-    // weight는 해당 조건이 추천 결과에서 차지하는 상대적 중요도다.
-    const addCriterion = (similarity, weight, label) => {
-      const value = Math.max(0, Math.min(1, Number(similarity) || 0));
-      idealVector.push(weight, 0);
-      userVector.push(weight * value, weight * (1 - value));
-      activeWeight += weight;
-      if (value >= 0.8) matchedReasons.push(label);
-    };
+    const incomeSim = incomeSimilarity(
+        p.income,
+        p.max_income
+    );
 
-    const restricted = (value) =>
-      value !== null &&
-      value !== undefined &&
-      String(value).trim() !== "" &&
-      String(value).trim() !== "무관";
+    const householdSim =
+        !p.household_condition ||
+        p.household_condition === "무관" ||
+        (p.household_type && p.household_condition.includes(p.household_type))
+            ? 1 : 0;
 
-    if (restricted(p.region) && p.region !== "전국") {
-      addCriterion(p.user_region && p.region.includes(p.user_region) ? 1 : 0, 1.25, "거주지역");
-    }
+    const vulnerableSim =
+        !p.vulnerable_condition ||
+        p.vulnerable_condition === "무관" ||
+        p.vulnerable_condition.includes(p.vulnerable_status)
+            ? 1 : 0;
 
-    if (restricted(p.gender_condition)) {
-      addCriterion(p.gender_condition === p.gender ? 1 : 0, 0.8, "성별");
-    }
+    const similarity = cosine(
+        [1,1,1],
+        [incomeSim, householdSim, vulnerableSim]
+    );
 
-    const minAge = Number(p.min_age);
-    const maxAge = Number(p.max_age);
-    if (Number.isFinite(minAge) || Number.isFinite(maxAge)) {
-      const lower = Number.isFinite(minAge) ? minAge : 0;
-      const upper = Number.isFinite(maxAge) ? maxAge : 120;
-      const ageSimilarity = p.age >= lower && p.age <= upper ? 1 : 0;
-      addCriterion(ageSimilarity, 1.1, "연령");
-    }
-
-    if (restricted(p.employment_condition)) {
-      const employmentMatch = p.employment_status && (
-        p.employment_condition.includes(p.employment_status) ||
-        p.employment_status.includes(p.employment_condition)
-      );
-      addCriterion(employmentMatch ? 1 : 0, 1.15, "재직상태");
-    }
-
-    if (restricted(p.military_condition)) {
-      const militaryMatch = p.military_status && (
-        p.military_condition.includes(p.military_status) ||
-        p.military_status.includes(p.military_condition)
-      );
-      addCriterion(militaryMatch ? 1 : 0, 0.75, "병역");
-    }
-
-    const minIncome = Number(p.min_income);
-    const maxIncome = Number(p.max_income);
-    if ((Number.isFinite(minIncome) && minIncome > 0) ||
-        (Number.isFinite(maxIncome) && maxIncome > 0)) {
-      const userIncome = Number(p.income);
-      let incomeSim = 0;
-      if (Number.isFinite(userIncome)) {
-        const lower = Number.isFinite(minIncome) && minIncome > 0 ? minIncome : 0;
-        const upper = Number.isFinite(maxIncome) && maxIncome > 0 ? maxIncome : Infinity;
-        if (userIncome >= lower && userIncome <= upper) {
-          incomeSim = 1;
-        } else if (userIncome > upper && Number.isFinite(upper)) {
-          incomeSim = Math.max(0, 1 - (userIncome - upper) / upper);
-        } else if (userIncome < lower && lower > 0) {
-          incomeSim = Math.max(0, userIncome / lower);
-        }
-      }
-      addCriterion(incomeSim, 1.2, "소득");
-    }
-
-    if (restricted(p.household_condition)) {
-      const householdMatch = p.household_type &&
-        p.household_condition.includes(p.household_type);
-      addCriterion(householdMatch ? 1 : 0, 0.9, "가구형태");
-    }
-
-    if (restricted(p.vulnerable_condition)) {
-      const vulnerableMatch = p.vulnerable_status &&
-        p.vulnerable_condition.includes(p.vulnerable_status);
-      addCriterion(vulnerableMatch ? 1 : 0, 0.9, "취약계층");
-    }
-
-    const similarity = idealVector.length === 0
-      ? 0
-      : cosine(idealVector, userVector);
-    const coverage = Math.min(1, activeWeight / totalPossibleWeight);
-    const rawScore = idealVector.length === 0
-      ? 60
-      : 50 + similarity * 40 + coverage * 10;
-    const score = Number(Math.max(0, Math.min(100, rawScore)).toFixed(2));
+    const score = Number(
+        (baseScore + similarity * 50).toFixed(2)
+    );
 
     recommendations.push({
         id: p.id,
@@ -692,19 +603,14 @@ for (const p of result) {
         apply_url: p.apply_url,
         deadlineText: p.deadlineText,
         score: score,
-        reason: matchedReasons.length > 0
-          ? `${matchedReasons.join(", ")} 조건 일치`
-          : "세부 조건 유사도 기반 추천"
+        reason: "코사인 유사도 기반 추천"
     });
 }
 
-recommendations.sort((a, b) => b.score - a.score);
-
-// console.log("========== 추천 결과 ==========");
-// console.log(recommendations);
-// console.log("==============================");
+recommendations.sort((a,b)=>b.score-a.score);
 
 res.json(recommendations);
+
   });
 });
 

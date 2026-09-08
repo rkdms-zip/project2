@@ -2,9 +2,14 @@ package com.example.cheongon.recommendation;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.ImageView;
-import android.widget.PopupMenu;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -85,11 +90,20 @@ public class RecommendationActivity extends AppCompatActivity {
 
         recyclerPolicy.setAdapter(policyAdapter);
 
-        // 🐾 [여기 추가] 아이템 클릭 시 정책 상세 화면으로 이동
+        // 아이템 클릭 시 정책 상세 화면으로 이동
         policyAdapter.setOnItemClickListener(recommendation -> {
-            Intent intent = new Intent(RecommendationActivity.this, PolicyDetailActivity.class);
+
+            Intent intent = new Intent(
+                    RecommendationActivity.this,
+                    PolicyDetailActivity.class
+            );
+
             // 숫자를 문자열로 안전하게 변환해서 전달
-            intent.putExtra("policy_id", String.valueOf(recommendation.getId()));
+            intent.putExtra(
+                    "policy_id",
+                    String.valueOf(recommendation.getId())
+            );
+
             startActivity(intent);
         });
 
@@ -141,6 +155,7 @@ public class RecommendationActivity extends AppCompatActivity {
                                 && response.body() != null) {
 
                             recommendationList.clear();
+
                             recommendationList.addAll(
                                     response.body()
                             );
@@ -194,6 +209,7 @@ public class RecommendationActivity extends AppCompatActivity {
                                 && response.body() != null) {
 
                             bookmarkList.clear();
+
                             bookmarkList.addAll(
                                     response.body()
                             );
@@ -215,40 +231,127 @@ public class RecommendationActivity extends AppCompatActivity {
     // 정렬 선택창
     private void showSortDialog() {
 
-        PopupMenu popupMenu =
-                new PopupMenu(this, txtSort);
+        // 전체 메뉴 레이아웃
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
 
-        popupMenu.getMenu().add("점수 높은 순");
-        popupMenu.getMenu().add("점수 낮은 순");
-        popupMenu.getMenu().add("가나다순");
+        layout.setPadding(
+                0,
+                dpToPx(4),
+                0,
+                dpToPx(4)
+        );
 
-        popupMenu.setOnMenuItemClickListener(item -> {
+        // 흰색 배경
+        layout.setBackgroundColor(Color.WHITE);
 
-            String selected =
-                    item.getTitle().toString();
+        // 메뉴 항목
+        TextView scoreHigh = createSortItem("점수 높은 순");
+        TextView scoreLow = createSortItem("점수 낮은 순");
+        TextView title = createSortItem("가나다순");
 
-            switch (selected) {
+        layout.addView(scoreHigh);
+        layout.addView(scoreLow);
+        layout.addView(title);
 
-                case "점수 높은 순":
-                    sortScoreHigh();
-                    txtSort.setText("점수 높은 순 ▼");
-                    break;
+        // PopupWindow
+        final PopupWindow popupWindow = new PopupWindow(
+                layout,
+                dpToPx(140),
+                dpToPx(144),
+                true
+        );
 
-                case "점수 낮은 순":
-                    sortScoreLow();
-                    txtSort.setText("점수 낮은 순 ▼");
-                    break;
+        // 흰색 직사각형 배경
+        popupWindow.setBackgroundDrawable(
+                new ColorDrawable(Color.WHITE)
+        );
 
-                case "가나다순":
-                    sortTitle();
-                    txtSort.setText("가나다순 ▼");
-                    break;
-            }
+        // 그림자
+        popupWindow.setElevation(
+                dpToPx(8)
+        );
 
-            return true;
+        // 점수 높은 순
+        scoreHigh.setOnClickListener(v -> {
+
+            sortScoreHigh();
+
+            txtSort.setText("점수 높은 순 ▼");
+
+            popupWindow.dismiss();
         });
 
-        popupMenu.show();
+        // 점수 낮은 순
+        scoreLow.setOnClickListener(v -> {
+
+            sortScoreLow();
+
+            txtSort.setText("점수 낮은 순 ▼");
+
+            popupWindow.dismiss();
+        });
+
+        // 가나다순
+        title.setOnClickListener(v -> {
+
+            sortTitle();
+
+            txtSort.setText("가나다순 ▼");
+
+            popupWindow.dismiss();
+        });
+
+        // 정렬 버튼 아래에 표시
+        popupWindow.showAsDropDown(
+                txtSort,
+                -dpToPx(40),
+                dpToPx(4)
+        );
+    }
+
+    // 정렬 메뉴 항목 생성
+    private TextView createSortItem(String text) {
+
+        TextView item = new TextView(this);
+
+        item.setText(text);
+        item.setTextSize(14);
+        item.setTextColor(Color.DKGRAY);
+
+        item.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        item.setPadding(
+                dpToPx(16),
+                0,
+                dpToPx(16),
+                0
+        );
+
+        item.setBackgroundResource(
+                android.R.drawable.list_selector_background
+        );
+
+        item.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(44)
+                )
+        );
+
+        return item;
+    }
+
+    // dp → px
+    private int dpToPx(int dp) {
+
+        return (int) (
+                dp * getResources()
+                        .getDisplayMetrics()
+                        .density
+        );
     }
 
     // 점수 높은 순
@@ -317,5 +420,4 @@ public class RecommendationActivity extends AppCompatActivity {
             loadBookmarks();
         }
     }
-
 }

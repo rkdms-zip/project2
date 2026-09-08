@@ -2,14 +2,18 @@ package com.example.cheongon.community;
 
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.PopupMenu;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import com.example.cheongon.main.FloatingChatbotHelper;
@@ -161,45 +165,143 @@ public class MyCommentsActivity extends AppCompatActivity {
 
     private void showSortDialog() {
 
-        PopupMenu popupMenu =
-                new PopupMenu(this, txtSort);
+        // 메뉴 전체를 담는 레이아웃
+        LinearLayout menuLayout =
+                new LinearLayout(this);
 
-        // 최신순 / 가나다순만 사용
-        popupMenu.getMenu().add("최신순");
-        popupMenu.getMenu().add("가나다순");
+        menuLayout.setOrientation(
+                LinearLayout.VERTICAL
+        );
 
-        popupMenu.setOnMenuItemClickListener(item -> {
+        // 흰색 배경
+        menuLayout.setBackgroundColor(
+                Color.WHITE
+        );
 
-            String selected =
-                    item.getTitle().toString();
+        // 정렬 메뉴 항목
+        TextView latestItem =
+                createSortItem("최신순");
 
-            switch (selected) {
+        TextView titleItem =
+                createSortItem("가나다순");
 
-                case "최신순":
+        menuLayout.addView(latestItem);
+        menuLayout.addView(titleItem);
 
-                    sortLatest();
+        // PopupWindow 생성
+        final PopupWindow popupWindow =
+                new PopupWindow(
+                        menuLayout,
+                        dpToPx(120),
+                        dpToPx(96),
+                        true
+                );
 
-                    if (txtSort != null) {
-                        txtSort.setText("최신순 ▼");
-                    }
+        // 팝업 배경 흰색
+        popupWindow.setBackgroundDrawable(
+                new ColorDrawable(Color.WHITE)
+        );
 
-                    break;
+        // 바깥 영역 클릭 시 닫기
+        popupWindow.setOutsideTouchable(true);
 
-                case "가나다순":
+        // 그림자
+        popupWindow.setElevation(
+                dpToPx(6)
+        );
 
-                    sortTitle();
+        // 최신순
+        latestItem.setOnClickListener(v -> {
 
-                    if (txtSort != null) {
-                        txtSort.setText("가나다순 ▼");
-                    }
+            sortLatest();
 
-                    break;
+            if (txtSort != null) {
+                txtSort.setText("최신순 ▼");
             }
 
-            return true;
+            popupWindow.dismiss();
         });
 
-        popupMenu.show();
+        // 가나다순
+        titleItem.setOnClickListener(v -> {
+
+            sortTitle();
+
+            if (txtSort != null) {
+                txtSort.setText("가나다순 ▼");
+            }
+
+            popupWindow.dismiss();
+        });
+
+        // 정렬 버튼 아래에 표시
+        popupWindow.showAsDropDown(
+                txtSort,
+                -dpToPx(70),
+                -dpToPx(4)
+        );
+    }
+
+    // =========================================================
+    // 정렬 메뉴 항목 생성
+    // =========================================================
+
+    private TextView createSortItem(String text) {
+
+        TextView item =
+                new TextView(this);
+
+        item.setText(text);
+
+        item.setTextColor(
+                Color.parseColor("#333333")
+        );
+
+        item.setTextSize(14);
+
+        item.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        item.setPadding(
+                dpToPx(16),
+                0,
+                dpToPx(16),
+                0
+        );
+
+        // 흰색 배경
+        item.setBackgroundColor(
+                Color.WHITE
+        );
+
+        item.setClickable(true);
+        item.setFocusable(true);
+
+        item.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(48)
+                )
+        );
+
+        return item;
+    }
+
+    // =========================================================
+    // dp → px 변환
+    // =========================================================
+
+    private int dpToPx(int dp) {
+
+        float density =
+                getResources()
+                        .getDisplayMetrics()
+                        .density;
+
+        return Math.round(
+                dp * density
+        );
     }
 
     // =========================================================
@@ -226,8 +328,11 @@ public class MyCommentsActivity extends AppCompatActivity {
 
         commentList.sort((a, b) -> {
 
-            String textA = a.getComment_text();
-            String textB = b.getComment_text();
+            String textA =
+                    a.getComment_text();
+
+            String textB =
+                    b.getComment_text();
 
             // null 처리
             if (textA == null) {
@@ -242,24 +347,34 @@ public class MyCommentsActivity extends AppCompatActivity {
             textB = textB.trim();
 
             // 빈 댓글은 마지막으로
-            if (textA.isEmpty() && !textB.isEmpty()) {
+            if (textA.isEmpty()
+                    && !textB.isEmpty()) {
+
                 return 1;
             }
 
-            if (!textA.isEmpty() && textB.isEmpty()) {
+            if (!textA.isEmpty()
+                    && textB.isEmpty()) {
+
                 return -1;
             }
 
-            if (textA.isEmpty() && textB.isEmpty()) {
+            if (textA.isEmpty()
+                    && textB.isEmpty()) {
+
                 return 0;
             }
 
             // 한글 우선 정렬
             boolean koreanA =
-                    isKorean(textA.charAt(0));
+                    isKorean(
+                            textA.charAt(0)
+                    );
 
             boolean koreanB =
-                    isKorean(textB.charAt(0));
+                    isKorean(
+                            textB.charAt(0)
+                    );
 
             if (koreanA && !koreanB) {
                 return -1;
@@ -270,7 +385,9 @@ public class MyCommentsActivity extends AppCompatActivity {
             }
 
             // 가나다순
-            return textA.compareToIgnoreCase(textB);
+            return textA.compareToIgnoreCase(
+                    textB
+            );
         });
 
         commentAdapter.notifyDataSetChanged();
@@ -282,9 +399,12 @@ public class MyCommentsActivity extends AppCompatActivity {
 
     private boolean isKorean(char c) {
 
-        return (c >= '\uAC00' && c <= '\uD7A3')
-                || (c >= '\u3131' && c <= '\u314E')
-                || (c >= '\u314F' && c <= '\u3163');
+        return (c >= '\uAC00'
+                && c <= '\uD7A3')
+                || (c >= '\u3131'
+                && c <= '\u314E')
+                || (c >= '\u314F'
+                && c <= '\u3163');
     }
 
     // =========================================================
@@ -296,7 +416,9 @@ public class MyCommentsActivity extends AppCompatActivity {
         if (txtCount != null) {
 
             txtCount.setText(
-                    "내 댓글 " + commentList.size() + "개"
+                    "내 댓글 "
+                            + commentList.size()
+                            + "개"
             );
         }
 
@@ -304,13 +426,23 @@ public class MyCommentsActivity extends AppCompatActivity {
 
             if (commentList.isEmpty()) {
 
-                txtEmpty.setVisibility(View.VISIBLE);
-                recyclerMyComments.setVisibility(View.GONE);
+                txtEmpty.setVisibility(
+                        View.VISIBLE
+                );
+
+                recyclerMyComments.setVisibility(
+                        View.GONE
+                );
 
             } else {
 
-                txtEmpty.setVisibility(View.GONE);
-                recyclerMyComments.setVisibility(View.VISIBLE);
+                txtEmpty.setVisibility(
+                        View.GONE
+                );
+
+                recyclerMyComments.setVisibility(
+                        View.VISIBLE
+                );
             }
         }
     }
@@ -580,7 +712,9 @@ public class MyCommentsActivity extends AppCompatActivity {
                                             Snackbar.LENGTH_SHORT
                                     ).show();
 
-                                    commentList.remove(position);
+                                    commentList.remove(
+                                            position
+                                    );
 
                                     commentAdapter
                                             .notifyItemRemoved(
