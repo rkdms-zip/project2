@@ -58,7 +58,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
                         android:focusable="true"
-                        android:src="@drawable/back_w"
+                        android:src="@drawable/ic_back"
                         android:contentDescription="뒤로가기" />
 
                     <TextView

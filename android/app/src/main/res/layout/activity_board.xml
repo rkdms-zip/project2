@@ -52,7 +52,7 @@
                     android:clickable="true"
                     android:contentDescription="뒤로가기"
                     android:focusable="true"
-                    android:src="@drawable/back_w" />
+                    android:src="@drawable/ic_back" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -140,11 +140,11 @@
             android:layout_marginEnd="20dp"
             android:layout_marginBottom="20dp"
             android:contentDescription="글쓰기"
-            android:src="@drawable/add_w"
+            android:src="@android:drawable/ic_input_add"
             app:backgroundTint="#3F7BFF"
             app:layout_constraintBottom_toTopOf="@id/bottomMenu"
             app:layout_constraintEnd_toEndOf="parent"
-            app:tint="@null" />
+            app:tint="#FFFFFF" />
 
         <!-- 하단바 -->
         <include

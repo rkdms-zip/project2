@@ -1,8 +1,6 @@
 package com.example.cheongon.main;
 
 import android.app.Activity;
-import android.graphics.drawable.Drawable;
-import androidx.appcompat.content.res.AppCompatResources;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.view.View;
@@ -42,7 +40,7 @@ public class Hamburger {
     private final TextView btnSignUp;
     private final TextView btnLogout;
 
-    private final View btnMenu;
+    private final TextView btnMenu;
 
     // 홈
     private final TextView drawerHome;
@@ -151,38 +149,7 @@ public class Hamburger {
                 );
 
         setup();
-        setupMenuIcons();
         updateLoginState();
-    }
-
-    private void setMenuIcon(int viewId, int drawableId) {
-        TextView menu = activity.findViewById(viewId);
-        if (menu == null) return;
-        Drawable icon = AppCompatResources.getDrawable(activity, drawableId);
-        if (icon == null) return;
-        float density = activity.getResources().getDisplayMetrics().density;
-        int size = Math.round(24 * density);
-        icon = icon.mutate();
-        icon.setBounds(0, 0, size, size);
-        menu.setCompoundDrawablesRelative(icon, null, null, null);
-        menu.setCompoundDrawablePadding(Math.round(12 * density));
-    }
-
-    private void setupMenuIcons() {
-        setMenuIcon(R.id.drawerHome, R.drawable.home_w);
-        setMenuIcon(R.id.drawerPolicy, R.drawable.filter_w);
-        setMenuIcon(R.id.drawerRecommendation, R.drawable.recommend_w);
-        setMenuIcon(R.id.drawerBookmark, R.drawable.heart_w);
-        setMenuIcon(R.id.drawerCalendar, R.drawable.calendar_w);
-        setMenuIcon(R.id.drawerResume, R.drawable.document_w);
-        setMenuIcon(R.id.drawerInterview, R.drawable.interview_w);
-        setMenuIcon(R.id.drawerCommunity, R.drawable.community_w);
-        setMenuIcon(R.id.drawerMyPosts, R.drawable.document_w);
-        setMenuIcon(R.id.drawerMyComments, R.drawable.comment_w);
-        setMenuIcon(R.id.drawerLikedPosts, R.drawable.heart_w);
-        setMenuIcon(R.id.drawerMyPage, R.drawable.my_w);
-        setMenuIcon(R.id.drawerSettings, R.drawable.settings_w);
-        setMenuIcon(R.id.btnLogout, R.drawable.logout_w);
     }
 
     private void setup() {

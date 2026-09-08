@@ -46,7 +46,7 @@
                 android:clickable="true"
                 android:contentDescription="뒤로가기"
                 android:focusable="true"
-                android:src="@drawable/back_w" />
+                android:src="@drawable/ic_back" />
 
             <TextView
                 android:layout_width="0dp"
@@ -195,7 +195,7 @@
                                     android:layout_height="24dp"
                                     android:clickable="false"
                                     android:focusable="false"
-                                    android:src="@drawable/heart_w"
+                                    android:src="@drawable/ic_favorite_border"
                                     app:tint="#3F7BFF" />
 
                                 <TextView
