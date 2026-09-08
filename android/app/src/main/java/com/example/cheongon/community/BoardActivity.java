@@ -188,7 +188,7 @@ public class BoardActivity extends AppCompatActivity {
                     postAdapter.notifyDataSetChanged();
 
                     if (txtCount != null) {
-                        txtCount.setText("전체 " + postList.size() + "개");
+                        txtCount.setText("전체 게시글 " + postList.size() + "개");
                     }
                 } else {
                     Log.e("BoardActivity", "서버 응답 실패 코드: " + response.code());
