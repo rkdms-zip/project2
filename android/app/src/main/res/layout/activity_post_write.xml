@@ -59,7 +59,7 @@
                         android:clickable="true"
                         android:contentDescription="뒤로가기"
                         android:focusable="true"
-                        android:src="@drawable/back_w" />
+                        android:src="@drawable/ic_back" />
 
                     <TextView
                         android:layout_width="wrap_content"
