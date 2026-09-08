@@ -200,10 +200,10 @@ public class PolicyAdapter
 
         // 하트 클릭 (하트를 누를 때는 상세화면으로 넘어가지 않고 찜 기능만 동작하도록 이벤트 차단)
         holder.imgBookmark.setOnClickListener(view -> {
-            view.setOnClickListener(v -> {
-                // 하트 클릭이 아이템 전체 클릭으로 퍼지는 것 방지
-                v.setClickable(true);
-            });
+            // 아래 리스너를 등록하면 두 번째 클릭부터 찜 추가/취소가 실행되지 않음.
+            // view.setOnClickListener(v -> {
+            //     v.setClickable(true);
+            // });
 
             Bookmark currentBookmark =
                     findBookmark(
