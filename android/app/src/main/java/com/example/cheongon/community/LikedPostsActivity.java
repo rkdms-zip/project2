@@ -2,9 +2,14 @@ package com.example.cheongon.community;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -301,39 +306,105 @@ public class LikedPostsActivity extends AppCompatActivity {
     // 정렬 메뉴
     private void showSortDialog() {
 
-        androidx.appcompat.widget.PopupMenu popupMenu =
-                new androidx.appcompat.widget.PopupMenu(
-                        this,
-                        txtSort
-                );
+        // 전체 메뉴를 담을 레이아웃
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(0, 4, 0, 4);
+        layout.setBackgroundColor(Color.WHITE);
 
-        popupMenu.getMenu().add("최신순");
-        popupMenu.getMenu().add("좋아요순");
-        popupMenu.getMenu().add("가나다순");
+        // 최신순
+        TextView latest = createSortItem("최신순");
 
-        popupMenu.setOnMenuItemClickListener(item -> {
+        // 좋아요순
+        TextView popular = createSortItem("좋아요순");
 
-            String selected = item.getTitle().toString();
+        // 가나다순
+        TextView title = createSortItem("가나다순");
 
-            switch (selected) {
+        layout.addView(latest);
+        layout.addView(popular);
+        layout.addView(title);
 
-                case "최신순":
-                    sortLatest();
-                    break;
+        // PopupWindow 생성
+        final PopupWindow popupWindow = new PopupWindow(
+                layout,
+                dpToPx(130),
+                dpToPx(144),
+                true
+        );
 
-                case "좋아요순":
-                    sortPopular();
-                    break;
+        // 흰색 배경
+        popupWindow.setBackgroundDrawable(
+                new ColorDrawable(Color.WHITE)
+        );
 
-                case "가나다순":
-                    sortTitle();
-                    break;
-            }
+        // 그림자
+        popupWindow.setElevation(dpToPx(8));
 
-            return true;
+        // 최신순 클릭
+        latest.setOnClickListener(v -> {
+            sortLatest();
+            popupWindow.dismiss();
         });
 
-        popupMenu.show();
+        // 좋아요순 클릭
+        popular.setOnClickListener(v -> {
+            sortPopular();
+            popupWindow.dismiss();
+        });
+
+        // 가나다순 클릭
+        title.setOnClickListener(v -> {
+            sortTitle();
+            popupWindow.dismiss();
+        });
+
+        // 정렬 버튼 아래쪽에 표시
+        popupWindow.showAsDropDown(
+                txtSort,
+                -dpToPx(80),
+                dpToPx(4)
+        );
+    }
+
+    // 정렬 메뉴 항목 생성
+    private TextView createSortItem(String text) {
+
+        TextView item = new TextView(this);
+
+        item.setText(text);
+        item.setTextSize(14);
+        item.setTextColor(Color.DKGRAY);
+        item.setGravity(Gravity.CENTER_VERTICAL);
+        item.setPadding(
+                dpToPx(16),
+                0,
+                dpToPx(16),
+                0
+        );
+
+        item.setBackgroundResource(
+                android.R.drawable.list_selector_background
+        );
+
+        item.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(44)
+                )
+        );
+
+        return item;
+    }
+
+    // dp → px 변환
+    private int dpToPx(int dp) {
+
+        return (int) (
+                dp * getResources()
+                        .getDisplayMetrics()
+                        .density
+        );
     }
 
     // 최신순
