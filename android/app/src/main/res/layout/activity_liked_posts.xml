@@ -23,7 +23,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- 상단 타이틀 및 개수 영역 -->
+        <!-- 좋아요 누른 게시글 타이틀 영역 -->
         <LinearLayout
             android:id="@+id/likedPostsHeader"
             android:layout_width="0dp"
@@ -33,7 +33,7 @@
             android:paddingStart="20dp"
             android:paddingTop="18dp"
             android:paddingEnd="20dp"
-            android:paddingBottom="14dp"
+            android:paddingBottom="18dp"
             app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -59,49 +59,76 @@
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/txtCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="내가 누른 좋아요 0개"
-                android:textColor="#6B7684"
-                android:textSize="14sp" />
-
         </LinearLayout>
 
-        <!-- 좋아요 누른 게시글 목록 및 빈 화면 영역 -->
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <!-- 게시글 개수 + 정렬 -->
+        <LinearLayout
+            android:id="@+id/listHeader"
             android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             app:layout_constraintTop_toBottomOf="@id/likedPostsHeader"
-            app:layout_constraintBottom_toTopOf="@id/bottomMenu"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerLikedPosts"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="16dp" />
-
-            <!-- 좋아요 누른 글이 없을 때 중앙에 나타날 안내 텍스트 -->
             <TextView
-                android:id="@+id/txtEmpty"
-                android:layout_width="wrap_content"
+                android:id="@+id/txtCount"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="좋아요를 누른 게시글이 없습니다."
-                android:textColor="#8B95A1"
-                android:textSize="15sp"
-                android:visibility="gone"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent" />
+                android:layout_weight="1"
+                android:textColor="#4E5968"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="내가 누른 좋아요 0개" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/txtSort"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp"
+                android:text="정렬 ▼"
+                android:textColor="#4E5968"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- 게시글 리스트 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerLikedPosts"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:clipToPadding="false"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp"
+            app:layout_constraintTop_toBottomOf="@id/listHeader"
+            app:layout_constraintBottom_toTopOf="@id/bottomMenu"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- 좋아요 누른 글이 없을 때 중앙에 나타날 안내 텍스트 -->
+        <TextView
+            android:id="@+id/txtEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="좋아요를 누른 게시글이 없습니다."
+            android:textColor="#8B95A1"
+            android:textSize="15sp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/listHeader"
+            app:layout_constraintBottom_toTopOf="@id/bottomMenu"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- 하단바 -->
         <include
@@ -113,8 +140,9 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- 공통 챗봇 플로팅 버튼 포함 -->
+        <!-- 공통 챗봇 플로팅 버튼 -->
         <include
+            android:id="@+id/floatingChatbot"
             layout="@layout/layout_floating_chatbot"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
