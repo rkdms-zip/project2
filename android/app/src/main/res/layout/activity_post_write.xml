@@ -85,7 +85,7 @@
                     android:textSize="17sp"
                     android:textStyle="bold"
                     android:textColor="#2563EB"
-                    android:backgroundTint="#EFF6FF"
+                    android:backgroundTint="#D1E5FF"
                     app:cornerRadius="6dp"
                     android:gravity="center" />
 

@@ -70,7 +70,7 @@
                 android:textStyle="bold"
                 android:textSize="13sp"
                 android:textColor="#FF3B30"
-                android:backgroundTint="#FFEEED"
+                android:backgroundTint="#FDE2E1"
                 app:cornerRadius="6dp"
                 android:gravity="center"
                 android:visibility="gone" />
@@ -87,7 +87,7 @@
                 android:textStyle="bold"
                 android:textSize="13sp"
                 android:textColor="#2563EB"
-                android:backgroundTint="#EFF6FF"
+                android:backgroundTint="#D1E5FF"
                 app:cornerRadius="6dp"
                 android:gravity="center"
                 android:visibility="gone" />
