@@ -20,6 +20,7 @@ import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 import com.google.android.material.snackbar.Snackbar;
@@ -81,6 +82,9 @@ public class PostDetailActivity extends AppCompatActivity {
         txtDetailContent = findViewById(R.id.txtDetailContent);
         btnDeletePost = findViewById(R.id.btnDeletePost);
         btnEditPost = findViewById(R.id.btnEditPost);
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         // 좋아요 뷰 초기화 바인딩
         layoutLike = findViewById(R.id.layoutLike);

@@ -17,6 +17,7 @@ import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
 import com.google.android.material.snackbar.Snackbar;
@@ -47,6 +48,9 @@ public class MyPostsActivity extends AppCompatActivity {
         new TopHeader(this);
         new BottomMenu(this);
         hamburger = new Hamburger(this);
+
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
 
         ImageView btnBack = findViewById(R.id.btnBack);
         if (btnBack != null) {

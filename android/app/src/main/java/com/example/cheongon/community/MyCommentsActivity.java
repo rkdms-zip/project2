@@ -11,6 +11,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import com.example.cheongon.main.FloatingChatbotHelper;
 import com.google.android.material.snackbar.Snackbar;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -50,6 +52,9 @@ public class MyCommentsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_comments);
 
+        // 챗봇 플로팅 버튼 동작 활성화
+        FloatingChatbotHelper.init(this);
+
         new TopHeader(this);
         new BottomMenu(this);
         hamburger = new Hamburger(this);
@@ -77,6 +82,8 @@ public class MyCommentsActivity extends AppCompatActivity {
             public void onDeleteClick(int commentId, int position) {
                 deleteCommentFromServer(commentId, position);
             }
+
+
         });
 
         recyclerMyComments.setAdapter(commentAdapter);
