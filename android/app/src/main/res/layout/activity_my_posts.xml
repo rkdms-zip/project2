@@ -62,7 +62,7 @@
 
         </LinearLayout>
 
-        <!-- 게시글 개수 -->
+        <!-- 게시글 개수 + 정렬 -->
         <LinearLayout
             android:id="@+id/listHeader"
             android:layout_width="0dp"
@@ -86,6 +86,21 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="내 게시글 0개" />
+
+            <TextView
+                android:id="@+id/txtSort"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp"
+                android:text="정렬 ▼"
+                android:textColor="#4E5968"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
