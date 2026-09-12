@@ -164,9 +164,12 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/btnMyInfo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:text="내 정보 보기 〉"
                     android:textColor="#777777"
                     android:textSize="12sp" />
@@ -377,44 +380,47 @@
                 android:textColor="#555555"
                 android:textSize="14sp" />
 
-            <!-- 마이페이지 -->
+            <!-- 설정 -->
             <TextView
+                android:id="@+id/drawerSettings"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="6dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
-                android:text="마이페이지"
+                android:text="설정"
                 android:textColor="#2563EB"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/drawerMyPage"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:paddingStart="48dp"
-                android:paddingEnd="24dp"
-                android:text="회원정보 수정"
-                android:textColor="#555555"
-                android:textSize="14sp" />
+<!--            <TextView-->
+<!--                android:id="@+id/drawerMyPage"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="46dp"-->
+<!--                android:clickable="true"-->
+<!--                android:focusable="true"-->
+<!--                android:gravity="center_vertical"-->
+<!--                android:paddingStart="48dp"-->
+<!--                android:paddingEnd="24dp"-->
+<!--                android:text="회원정보 수정"-->
+<!--                android:textColor="#555555"-->
+<!--                android:textSize="14sp" />-->
 
-            <TextView
-                android:id="@+id/drawerSettings"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:paddingStart="48dp"
-                android:paddingEnd="24dp"
-                android:text="설정"
-                android:textColor="#555555"
-                android:textSize="14sp" />
+<!--            <TextView-->
+<!--                android:id="@+id/drawerSettings"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="46dp"-->
+<!--                android:clickable="true"-->
+<!--                android:focusable="true"-->
+<!--                android:gravity="center_vertical"-->
+<!--                android:paddingStart="48dp"-->
+<!--                android:paddingEnd="24dp"-->
+<!--                android:text="설정"-->
+<!--                android:textColor="#555555"-->
+<!--                android:textSize="14sp" />-->
 
             <TextView
                 android:id="@+id/btnLogout"

@@ -104,6 +104,14 @@
         <activity
             android:name=".mypage.NotificationActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".main.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".main.EditProfileActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

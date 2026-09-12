@@ -47,6 +47,18 @@ public interface ApiService {
             @Body Map<String, String> request
     );
 
+    // 아이디 변경
+    @PUT("api/user/change-id")
+    Call<Map<String, Object>> changeUserId(
+            @Body Map<String, Object> request
+    );
+
+    // 비밀번호 변경
+    @PUT("api/user/change-password")
+    Call<Map<String, Object>> changePassword(
+            @Body Map<String, Object> request
+    );
+
     // 이메일 자동 중복 확인
     @POST("api/check-email")
     Call<Map<String, Object>> checkEmailDuplicate(
@@ -57,6 +69,13 @@ public interface ApiService {
     @POST("login")
     Call<Map<String, Object>> login(
             @Body Map<String, String> user
+    );
+
+
+    // 회원탈퇴
+    @POST("api/user/delete")
+    Call<Map<String, Object>> deleteUser(
+            @Body Map<String, Object> request
     );
 
     // 제공자 토큰은 서버에서 각 제공자 API로 검증한 뒤 기존 회원 로그인 또는 신규 가입 처리

@@ -227,17 +227,260 @@ app.get("/api/auth/signup-terms", (req, res) => {
   res.json(require("./signup-terms").signupTerms);
 });
 
-// 전체 정책 조회
-app.get("/api/policy", (req, res) => {
-  const sql = "SELECT * FROM policy LIMIT 100";
 
-  db.query(sql, (err, result) => {
+// ===============================
+// 아이디 변경
+// ===============================
+app.put("/api/user/change-id", (req, res) => {
+
+  const { users_id, new_user_id } = req.body;
+
+  if (!users_id || !new_user_id) {
+    return res.status(400).json({
+      success: false,
+      message: "사용자 정보와 새로운 아이디를 입력해주세요."
+    });
+  }
+
+  // 새로운 아이디가 이미 사용 중인지 확인
+  const checkSql =
+    "SELECT users_id FROM users WHERE name = ? AND users_id != ?";
+
+  db.query(checkSql, [new_user_id, users_id], (err, result) => {
+
     if (err) {
-      console.error("정책 조회 DB 오류:", err);
-      return res.status(500).send("정책 조회 실패");
+      console.error("아이디 중복 확인 오류:", err);
+
+      return res.status(500).json({
+        success: false,
+        message: "서버 오류가 발생했습니다."
+      });
     }
 
-    res.json(result);
+    if (result.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: "이미 사용 중인 아이디입니다."
+      });
+    }
+
+    // 아이디 변경
+    const updateSql =
+      "UPDATE users SET name = ? WHERE users_id = ?";
+
+    db.query(updateSql, [new_user_id, users_id], (err, updateResult) => {
+
+      if (err) {
+        console.error("아이디 변경 오류:", err);
+
+        return res.status(500).json({
+          success: false,
+          message: "아이디 변경에 실패했습니다."
+        });
+      }
+
+      if (updateResult.affectedRows === 0) {
+        return res.status(404).json({
+          success: false,
+          message: "사용자를 찾을 수 없습니다."
+        });
+      }
+
+      return res.json({
+        success: true,
+        message: "아이디가 변경되었습니다."
+      });
+    });
+  });
+});
+
+
+// ===============================
+// 비밀번호 변경
+// ===============================
+app.put("/api/user/change-password", async (req, res) => {
+
+  const { user_id, new_password } = req.body;
+
+  if (!user_id || !new_password) {
+    return res.status(400).json({
+      success: false,
+      message: "아이디와 새로운 비밀번호를 입력해주세요."
+    });
+  }
+
+  try {
+
+    // 아이디 확인
+    const sql =
+      "SELECT users_id FROM users WHERE name = ? AND auth_provider = 'local'";
+
+    db.query(sql, [user_id], async (err, result) => {
+
+      if (err) {
+        console.error("비밀번호 변경 - 아이디 확인 오류:", err);
+
+        return res.status(500).json({
+          success: false,
+          message: "서버 오류가 발생했습니다."
+        });
+      }
+
+      if (result.length === 0) {
+        return res.status(404).json({
+          success: false,
+          message: "존재하지 않는 아이디입니다."
+        });
+      }
+
+      // 비밀번호 암호화
+      const hashedPassword = await bcrypt.hash(new_password, 10);
+
+      // DB 비밀번호 변경
+      const updateSql =
+        "UPDATE users SET password = ? WHERE users_id = ?";
+
+      db.query(
+        updateSql,
+        [hashedPassword, result[0].users_id],
+        (err) => {
+
+          if (err) {
+            console.error("비밀번호 변경 오류:", err);
+
+            return res.status(500).json({
+              success: false,
+              message: "비밀번호 변경에 실패했습니다."
+            });
+          }
+
+          return res.json({
+            success: true,
+            message: "비밀번호가 변경되었습니다."
+          });
+        }
+      );
+    });
+
+  } catch (error) {
+
+    console.error("비밀번호 변경 오류:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "서버 오류가 발생했습니다."
+    });
+  }
+});
+
+// ===============================
+// 회원탈퇴
+// ===============================
+// app.post("/api/user/delete", (req, res) => {
+//   const { users_id } = req.body;
+
+//   if (!users_id) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "사용자 정보가 없습니다."
+//     });
+//   }
+
+//   const sql = "DELETE FROM users WHERE users_id = ?";
+
+//   db.query(sql, [users_id], (err, result) => {
+
+//     if (err) {
+//       console.error("회원탈퇴 오류:", err);
+
+//       return res.status(500).json({
+//         success: false,
+//         message: "회원탈퇴 처리 중 오류가 발생했습니다."
+//       });
+//     }
+
+//     if (result.affectedRows === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "사용자를 찾을 수 없습니다."
+//       });
+//     }
+
+//     return res.json({
+//       success: true,
+//       message: "회원탈퇴가 완료되었습니다."
+//     });
+//   });
+// });
+
+
+// // 전체 정책 조회
+// app.get("/api/policy", (req, res) => {
+//   const sql = "SELECT * FROM policy LIMIT 100";
+
+//   db.query(sql, (err, result) => {
+//     if (err) {
+//       console.error("정책 조회 DB 오류:", err);
+//       return res.status(500).send("정책 조회 실패");
+//     }
+
+//     res.json(result);
+//   });
+// });
+
+app.post("/api/user/delete", (req, res) => {
+
+  console.log("========== 회원탈퇴 요청 ==========");
+  console.log("받은 데이터:", req.body);
+
+  const { users_id } = req.body;
+
+  console.log("users_id:", users_id);
+
+  if (!users_id) {
+    console.log("users_id가 없음");
+
+    return res.status(400).json({
+      success: false,
+      message: "사용자 정보가 없습니다."
+    });
+  }
+
+  const sql = "DELETE FROM users WHERE users_id = ?";
+
+  console.log("실행할 SQL:", sql);
+  console.log("SQL 파라미터:", users_id);
+
+  db.query(sql, [users_id], (err, result) => {
+
+    if (err) {
+
+      console.error("회원탈퇴 DB 오류:", err);
+
+      return res.status(500).json({
+        success: false,
+        message: "회원탈퇴 처리 중 오류가 발생했습니다."
+      });
+    }
+
+    console.log("DELETE 결과:", result);
+
+    if (result.affectedRows === 0) {
+
+      console.log("삭제된 사용자가 없음");
+
+      return res.status(404).json({
+        success: false,
+        message: "사용자를 찾을 수 없습니다."
+      });
+    }
+
+    console.log("회원탈퇴 성공!");
+
+    return res.json({
+      success: true,
+      message: "회원탈퇴가 완료되었습니다."
+    });
   });
 });
 

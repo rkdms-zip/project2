@@ -21,6 +21,7 @@ import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.mypage.CalendarActivity;
 import com.example.cheongon.mypage.MyPageActivity;
+import com.example.cheongon.main.SettingsActivity;
 import com.example.cheongon.recommendation.BookmarkActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
 import com.example.cheongon.recommendation.RecommendationActivity;
@@ -39,6 +40,7 @@ public class Hamburger {
     private final TextView btnLogin;
     private final TextView btnSignUp;
     private final TextView btnLogout;
+    private final TextView btnMyInfo;
 
     private final TextView btnMenu;
 
@@ -62,7 +64,7 @@ public class Hamburger {
     private final TextView drawerLikedPosts;
 
     // 마이페이지
-    private final TextView drawerMyPage;
+//    private final TextView drawerMyPage;
     private final TextView drawerSettings;
 
     private final SharedPreferences loginPreferences;
@@ -95,8 +97,11 @@ public class Hamburger {
         btnLogout =
                 activity.findViewById(R.id.btnLogout);
 
+        btnMyInfo = activity.findViewById(R.id.btnMyInfo);
+
         btnMenu =
                 activity.findViewById(R.id.btnMenu);
+
 
         // 홈
         drawerHome =
@@ -135,9 +140,9 @@ public class Hamburger {
         drawerLikedPosts =
                 activity.findViewById(R.id.drawerLikedPosts);
 
-        // 마이페이지
-        drawerMyPage =
-                activity.findViewById(R.id.drawerMyPage);
+        // 설정
+//        drawerMyPage =
+//                activity.findViewById(R.id.drawerMyPage);
 
         drawerSettings =
                 activity.findViewById(R.id.drawerSettings);
@@ -188,6 +193,12 @@ public class Hamburger {
             );
 
             drawerLayout.closeDrawers();
+        });
+
+        // 내 정보 보기
+        btnMyInfo.setOnClickListener(view -> {
+            Intent intent = new Intent(activity, SettingsActivity.class);
+            activity.startActivity(intent);
         });
 
         // 홈
@@ -295,12 +306,25 @@ public class Hamburger {
         });
 
         // 회원정보 수정
-        drawerMyPage.setOnClickListener(view -> {
+//        drawerMyPage.setOnClickListener(view -> {
+//
+//            activity.startActivity(
+//                    new Intent(
+//                            activity,
+//                            MyPageActivity.class
+//                    )
+//            );
+//
+//            drawerLayout.closeDrawers();
+//        });
+
+        // 설정
+        drawerSettings.setOnClickListener(view -> {
 
             activity.startActivity(
                     new Intent(
                             activity,
-                            MyPageActivity.class
+                            SettingsActivity.class
                     )
             );
 
