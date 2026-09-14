@@ -8,12 +8,10 @@
     android:layout_height="match_parent"
     android:background="#F5F6F8"
     tools:context=".recommendation.ConditionInputActivity">
-
     <!-- 메인 화면 -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-
         <!-- 공통 상단바 -->
         <include
             android:id="@+id/topHeader"
@@ -23,7 +21,6 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
-
         <!-- 스크롤 영역 -->
         <ScrollView
             android:layout_width="0dp"
@@ -36,13 +33,11 @@
             app:layout_constraintBottom_toTopOf="@id/bottomMenu"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="#F5F6F8">
-
                 <!-- 조건 설정 타이틀 -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -53,14 +48,12 @@
                     android:paddingEnd="18dp"
                     android:paddingBottom="18dp"
                     android:background="#F5F6F8">
-
                     <!-- 뒤로가기 + 조건 설정 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-
                         <ImageView
                             android:id="@+id/btnBack"
                             android:layout_width="22dp"
@@ -70,7 +63,6 @@
                             android:contentDescription="뒤로가기"
                             android:focusable="true"
                             android:src="@drawable/ic_back" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -80,9 +72,7 @@
                             android:textColor="#191F28"
                             android:textSize="22sp"
                             android:textStyle="bold" />
-
                     </LinearLayout>
-
                     <!-- 설명 -->
                     <TextView
                         android:layout_width="wrap_content"
@@ -91,9 +81,7 @@
                         android:text="나에게 맞는 정책을 찾기 위한 정보를 선택해주세요."
                         android:textColor="#8B95A1"
                         android:textSize="13sp" />
-
                 </LinearLayout>
-
                 <!-- 연령 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -104,13 +92,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -118,7 +104,6 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <!-- EditText와 "세" 글자의 간격을 2dp로 바짝 좁힌 레이아웃 -->
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -126,7 +111,6 @@
                             android:layout_marginTop="10dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
-
                             <EditText
                                 android:id="@+id/etAgeInput"
                                 android:layout_width="40dp"
@@ -140,10 +124,7 @@
                                 android:maxLength="2"
                                 android:textColor="#2563EB"
                                 android:textSize="23sp"
-                                android:textStyle="bold"
-                                 />
-
-
+                                android:textStyle="bold" />
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -152,7 +133,6 @@
                                 android:textSize="21sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
-
                         <SeekBar
                             android:id="@+id/seekBarAge"
                             android:layout_width="match_parent"
@@ -162,13 +142,11 @@
                             android:progress="10"
                             android:progressTint="#2563EB"
                             android:thumbTint="#2563EB" />
-
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:orientation="horizontal">
-
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -176,20 +154,15 @@
                                 android:text="18세"
                                 android:textColor="#8B95A1"
                                 android:textSize="12sp" />
-
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="39세"
                                 android:textColor="#8B95A1"
                                 android:textSize="12sp" />
-
                         </LinearLayout>
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 거주지 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -200,13 +173,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -214,7 +185,6 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <Spinner
                             android:id="@+id/spinnerRegion"
                             android:layout_width="match_parent"
@@ -223,7 +193,6 @@
                             android:background="@drawable/edittext_background"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp" />
-
                         <Spinner
                             android:id="@+id/spinnerSubRegion"
                             android:layout_width="match_parent"
@@ -233,11 +202,8 @@
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
                             android:visibility="gone" />
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 성별 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -248,13 +214,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -262,13 +226,11 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="14dp"
                             android:orientation="horizontal">
-
                             <androidx.appcompat.widget.AppCompatButton
                                 android:id="@+id/btnMale"
                                 android:layout_width="0dp"
@@ -281,7 +243,6 @@
                                 android:textColor="#4E5968"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
-
                             <androidx.appcompat.widget.AppCompatButton
                                 android:id="@+id/btnFemale"
                                 android:layout_width="0dp"
@@ -295,13 +256,9 @@
                                 android:textColor="#4E5968"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
-
                         </LinearLayout>
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 재직 상태 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -312,13 +269,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -326,7 +281,6 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <Spinner
                             android:id="@+id/spinnerJob"
                             android:layout_width="match_parent"
@@ -335,11 +289,8 @@
                             android:background="@drawable/edittext_background"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp" />
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 가구 특성 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -350,13 +301,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -364,7 +313,6 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <Spinner
                             android:id="@+id/spinnerFamily"
                             android:layout_width="match_parent"
@@ -373,11 +321,8 @@
                             android:background="@drawable/edittext_background"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp" />
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 취약계층 여부 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -388,13 +333,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -402,7 +345,6 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <Spinner
                             android:id="@+id/spinnerWeak"
                             android:layout_width="match_parent"
@@ -411,11 +353,8 @@
                             android:background="@drawable/edittext_background"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp" />
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 병역 상태 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -426,13 +365,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -440,7 +377,6 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <Spinner
                             android:id="@+id/spinnerMilitary"
                             android:layout_width="match_parent"
@@ -449,11 +385,8 @@
                             android:background="@drawable/edittext_background"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp" />
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 소득 현황 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -464,13 +397,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -478,7 +409,6 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-
                         <EditText
                             android:id="@+id/etIncome"
                             android:layout_width="match_parent"
@@ -491,7 +421,6 @@
                             android:paddingEnd="16dp"
                             android:textColor="#191F28"
                             android:textSize="15sp" />
-
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/btnOpenIncomeCalculator"
                             android:layout_width="match_parent"
@@ -503,11 +432,8 @@
                             android:textColor="#2563EB"
                             android:textSize="14sp"
                             android:textStyle="bold" />
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 매칭 결과 -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnMatching"
@@ -523,11 +449,8 @@
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
-
         </ScrollView>
-
         <!-- 공통 하단바 -->
         <include
             android:id="@+id/bottomMenu"
@@ -537,7 +460,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
-
         <!-- 공통 챗봇 플로팅 버튼 포함 -->
         <include
             layout="@layout/layout_floating_chatbot"
@@ -547,9 +469,7 @@
             android:layout_marginBottom="96dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-
     <!-- 햄버거 메뉴 -->
     <include
         android:id="@+id/drawerMenuInclude"
@@ -557,5 +477,4 @@
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="end" />
-
 </androidx.drawerlayout.widget.DrawerLayout>

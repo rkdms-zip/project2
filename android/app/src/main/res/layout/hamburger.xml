@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="320dp"
     android:layout_height="match_parent"
     android:layout_gravity="start"
     android:background="#FFFFFF"
     android:fillViewport="true">
-
     <LinearLayout
         android:id="@+id/navigationDrawer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
-
         <!-- 상단 파란 영역 -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -22,7 +20,6 @@
             android:orientation="vertical"
             android:paddingStart="24dp"
             android:paddingEnd="24dp">
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -30,7 +27,6 @@
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -38,9 +34,7 @@
                 android:text="청년의 오늘을 응원합니다"
                 android:textColor="#EAF1FF"
                 android:textSize="14sp" />
-
         </LinearLayout>
-
         <!-- 로그인 전 프로필 영역 -->
         <LinearLayout
             android:id="@+id/layoutLoggedOut"
@@ -51,19 +45,16 @@
             android:orientation="vertical"
             android:padding="16dp"
             android:visibility="visible">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -71,7 +62,6 @@
                         android:textColor="#222222"
                         android:textSize="16sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -79,17 +69,13 @@
                         android:text="로그인하고 더 많은 서비스를 이용해보세요."
                         android:textColor="#777777"
                         android:textSize="12sp" />
-
                 </LinearLayout>
-
             </LinearLayout>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:layout_marginTop="16dp"
                 android:orientation="horizontal">
-
                 <TextView
                     android:id="@+id/btnLogin"
                     android:layout_width="0dp"
@@ -103,11 +89,9 @@
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
                 <Space
                     android:layout_width="10dp"
                     android:layout_height="match_parent" />
-
                 <TextView
                     android:id="@+id/btnSignUp"
                     android:layout_width="0dp"
@@ -121,11 +105,8 @@
                     android:textColor="#2563EB"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
-
         </LinearLayout>
-
         <!-- 로그인 후 프로필 영역 -->
         <LinearLayout
             android:id="@+id/layoutLoggedIn"
@@ -139,21 +120,18 @@
             android:orientation="horizontal"
             android:padding="16dp"
             android:visibility="gone">
-
             <ImageView
                 android:id="@+id/imgProfile"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:contentDescription="프로필"
                 android:src="@drawable/mypage_g" />
-
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
-
                 <TextView
                     android:id="@+id/tvUserName"
                     android:layout_width="wrap_content"
@@ -162,7 +140,6 @@
                     android:textColor="#222222"
                     android:textSize="17sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:id="@+id/btnMyInfo"
                     android:layout_width="wrap_content"
@@ -173,11 +150,8 @@
                     android:text="내 정보 보기 〉"
                     android:textColor="#777777"
                     android:textSize="12sp" />
-
             </LinearLayout>
-
         </LinearLayout>
-
         <!-- 구분선 -->
         <View
             android:layout_width="match_parent"
@@ -185,7 +159,6 @@
             android:layout_marginStart="20dp"
             android:layout_marginEnd="20dp"
             android:background="#EEEEEE" />
-
         <!-- 홈 -->
         <TextView
             android:id="@+id/drawerHome"
@@ -202,7 +175,6 @@
             android:textColor="#222222"
             android:textSize="16sp"
             android:textStyle="bold" />
-
         <!-- 로그인 후 메뉴 -->
         <LinearLayout
             android:id="@+id/layoutLoginMenu"
@@ -210,7 +182,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone">
-
             <!-- 정책 찾기 -->
             <TextView
                 android:layout_width="match_parent"
@@ -223,7 +194,6 @@
                 android:textColor="#2563EB"
                 android:textSize="15sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/drawerPolicy"
                 android:layout_width="match_parent"
@@ -236,7 +206,6 @@
                 android:text="조건 설정"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/drawerRecommendation"
                 android:layout_width="match_parent"
@@ -249,7 +218,6 @@
                 android:text="추천 정책"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/drawerBookmark"
                 android:layout_width="match_parent"
@@ -262,7 +230,6 @@
                 android:text="찜한 정책"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/drawerCalendar"
                 android:layout_width="match_parent"
@@ -275,7 +242,6 @@
                 android:text="정책 캘린더"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <!-- 취업 도구 -->
             <TextView
                 android:layout_width="match_parent"
@@ -288,7 +254,6 @@
                 android:textColor="#2563EB"
                 android:textSize="15sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/drawerResume"
                 android:layout_width="match_parent"
@@ -301,7 +266,6 @@
                 android:text="자소서 첨삭"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/drawerInterview"
                 android:layout_width="match_parent"
@@ -314,7 +278,6 @@
                 android:text="면접 질문 생성"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <!-- 커뮤니티 -->
             <TextView
                 android:layout_width="match_parent"
@@ -327,7 +290,6 @@
                 android:textColor="#2563EB"
                 android:textSize="15sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/drawerCommunity"
                 android:layout_width="match_parent"
@@ -340,7 +302,6 @@
                 android:text="게시판"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/drawerMyPosts"
                 android:layout_width="match_parent"
@@ -353,7 +314,6 @@
                 android:text="내가 쓴 게시글"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/drawerMyComments"
                 android:layout_width="match_parent"
@@ -366,7 +326,6 @@
                 android:text="내가 쓴 댓글"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/drawerLikedPosts"
                 android:layout_width="match_parent"
@@ -379,7 +338,6 @@
                 android:text="좋아요 누른 게시물"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-
             <!-- 설정 -->
             <TextView
                 android:id="@+id/drawerSettings"
@@ -395,33 +353,30 @@
                 android:textColor="#2563EB"
                 android:textSize="15sp"
                 android:textStyle="bold" />
-
-<!--            <TextView-->
-<!--                android:id="@+id/drawerMyPage"-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="46dp"-->
-<!--                android:clickable="true"-->
-<!--                android:focusable="true"-->
-<!--                android:gravity="center_vertical"-->
-<!--                android:paddingStart="48dp"-->
-<!--                android:paddingEnd="24dp"-->
-<!--                android:text="회원정보 수정"-->
-<!--                android:textColor="#555555"-->
-<!--                android:textSize="14sp" />-->
-
-<!--            <TextView-->
-<!--                android:id="@+id/drawerSettings"-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="46dp"-->
-<!--                android:clickable="true"-->
-<!--                android:focusable="true"-->
-<!--                android:gravity="center_vertical"-->
-<!--                android:paddingStart="48dp"-->
-<!--                android:paddingEnd="24dp"-->
-<!--                android:text="설정"-->
-<!--                android:textColor="#555555"-->
-<!--                android:textSize="14sp" />-->
-
+            <!--            <TextView-->
+            <!--                android:id="@+id/drawerMyPage"-->
+            <!--                android:layout_width="match_parent"-->
+            <!--                android:layout_height="46dp"-->
+            <!--                android:clickable="true"-->
+            <!--                android:focusable="true"-->
+            <!--                android:gravity="center_vertical"-->
+            <!--                android:paddingStart="48dp"-->
+            <!--                android:paddingEnd="24dp"-->
+            <!--                android:text="회원정보 수정"-->
+            <!--                android:textColor="#555555"-->
+            <!--                android:textSize="14sp" />-->
+            <!--            <TextView-->
+            <!--                android:id="@+id/drawerSettings"-->
+            <!--                android:layout_width="match_parent"-->
+            <!--                android:layout_height="46dp"-->
+            <!--                android:clickable="true"-->
+            <!--                android:focusable="true"-->
+            <!--                android:gravity="center_vertical"-->
+            <!--                android:paddingStart="48dp"-->
+            <!--                android:paddingEnd="24dp"-->
+            <!--                android:text="설정"-->
+            <!--                android:textColor="#555555"-->
+            <!--                android:textSize="14sp" />-->
             <TextView
                 android:id="@+id/btnLogout"
                 android:layout_width="match_parent"
@@ -434,9 +389,6 @@
                 android:text="로그아웃"
                 android:textColor="#E53935"
                 android:textSize="14sp" />
-
         </LinearLayout>
-
     </LinearLayout>
-
 </ScrollView>

@@ -13,7 +13,6 @@ import java.util.List;
 import android.util.Log;
 
 public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
-
     private List<Post> postList;
     private OnItemClickListener itemClickListener;
     private OnLikeClickListener likeClickListener;

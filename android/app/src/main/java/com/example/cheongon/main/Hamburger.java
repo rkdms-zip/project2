@@ -28,7 +28,6 @@ import com.example.cheongon.recommendation.RecommendationActivity;
 import com.example.cheongon.community.BoardActivity;
 
 public class Hamburger {
-
     private final Activity activity;
     private final DrawerLayout drawerLayout;
 
@@ -70,7 +69,6 @@ public class Hamburger {
     private final SharedPreferences loginPreferences;
 
     public Hamburger(Activity activity) {
-
         this.activity = activity;
 
         drawerLayout =
@@ -101,7 +99,6 @@ public class Hamburger {
 
         btnMenu =
                 activity.findViewById(R.id.btnMenu);
-
 
         // 홈
         drawerHome =
@@ -158,10 +155,8 @@ public class Hamburger {
     }
 
     private void setup() {
-
         // 햄버거 열기
         if (btnMenu != null) {
-
             btnMenu.setOnClickListener(view ->
                     drawerLayout.openDrawer(
                             GravityCompat.END
@@ -171,7 +166,6 @@ public class Hamburger {
 
         // 로그인
         btnLogin.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -184,7 +178,6 @@ public class Hamburger {
 
         // 회원가입
         btnSignUp.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -203,9 +196,7 @@ public class Hamburger {
 
         // 홈
         drawerHome.setOnClickListener(view -> {
-
             if (!(activity instanceof Main)) {
-
                 activity.startActivity(
                         new Intent(
                                 activity,
@@ -219,7 +210,6 @@ public class Hamburger {
 
         // 조건 설정
         drawerPolicy.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -232,7 +222,6 @@ public class Hamburger {
 
         // 추천 정책
         drawerRecommendation.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -245,7 +234,6 @@ public class Hamburger {
 
         // 찜한 정책
         drawerBookmark.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -258,7 +246,6 @@ public class Hamburger {
 
         // 정책 캘린더
         drawerCalendar.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -294,7 +281,6 @@ public class Hamburger {
 
         // 로그인 프로필
         layoutLoggedIn.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -320,7 +306,6 @@ public class Hamburger {
 
         // 설정
         drawerSettings.setOnClickListener(view -> {
-
             activity.startActivity(
                     new Intent(
                             activity,
@@ -333,7 +318,6 @@ public class Hamburger {
 
         // 로그아웃
         btnLogout.setOnClickListener(view -> {
-
             loginPreferences.edit()
                     .clear()
                     .apply();
@@ -345,9 +329,7 @@ public class Hamburger {
 
         // 커뮤니티 (게시판)
         drawerCommunity.setOnClickListener(view -> {
-
             if (!(activity instanceof BoardActivity)) {
-
                 activity.startActivity(
                         new Intent(
                                 activity,
@@ -393,7 +375,6 @@ public class Hamburger {
     }
 
     public void updateLoginState() {
-
         boolean isLoggedIn =
                 loginPreferences.getBoolean(
                         "isLoggedIn",
@@ -401,7 +382,6 @@ public class Hamburger {
                 );
 
         if (isLoggedIn) {
-
             // 로그인 안내 숨기기
             layoutLoggedOut.setVisibility(
                     View.GONE
@@ -426,9 +406,7 @@ public class Hamburger {
             tvUserName.setText(
                     userName + "님"
             );
-
         } else {
-
             // 로그인 안내 표시
             layoutLoggedOut.setVisibility(
                     View.VISIBLE

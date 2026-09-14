@@ -48,6 +48,9 @@ db.connect((err) => {
   }
 });
 
+const notificationService = require('./notifications');
+notificationService.installNotifications(app, db.promise());
+
 // ==========================================
 // 1. 회원가입 API (/signup)
 // ==========================================
@@ -1462,7 +1465,9 @@ app.post('/api/comments', (req, res) => {
             console.error('댓글 등록 실패:', err);
             return res.status(500).json({ error: 'Database error' });
         }
-        res.json({ success: true, message: '댓글이 등록되었습니다.' });
+        notificationService.notifyPost(db.promise(), post_id)
+            .catch(error => console.error('댓글 알림 저장 실패:', error.code))
+            .finally(() => res.json({ success: true, message: '댓글이 등록되었습니다.' }));
     });
 });
 
@@ -1477,7 +1482,14 @@ app.post("/api/posts/like", (req, res) => {
             return res.status(500).json({ message: "서버 오류" });
         }
 
-        const proceedAfterToggle = (newLikedState) => {
+        const proceedAfterToggle = async (newLikedState) => {
+            if (newLikedState) {
+                try {
+                    await notificationService.notifyPost(db.promise(), post_id);
+                } catch (error) {
+                    console.error('좋아요 알림 저장 실패:', error.code);
+                }
+            }
             // 좋아요를 누른 후, 해당 게시글의 최신 좋아요 개수를 다시 카운트
             const countSql = "SELECT COUNT(*) AS likeCount FROM post_likes WHERE post_id = ?";
             db.query(countSql, [post_id], (countErr, countResult) => {

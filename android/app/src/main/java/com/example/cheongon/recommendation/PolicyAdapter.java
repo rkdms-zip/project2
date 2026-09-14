@@ -24,7 +24,6 @@ import retrofit2.Response;
 
 public class PolicyAdapter
         extends RecyclerView.Adapter<PolicyAdapter.PolicyViewHolder> {
-
     private final List<Recommendation> policyList;
 
     private List<Bookmark> bookmarkList;
@@ -52,7 +51,6 @@ public class PolicyAdapter
     public PolicyAdapter(
             List<Recommendation> policyList
     ) {
-
         this.policyList = policyList;
 
         this.bookmarkList = null;
@@ -68,7 +66,6 @@ public class PolicyAdapter
             List<Bookmark> bookmarkList,
             int userId
     ) {
-
         this.policyList = policyList;
 
         this.bookmarkList = bookmarkList;
@@ -86,7 +83,6 @@ public class PolicyAdapter
             boolean bookmarkMode,
             Runnable onBookmarkRemoved
     ) {
-
         this.policyList = policyList;
 
         this.bookmarkList = bookmarkList;
@@ -104,7 +100,6 @@ public class PolicyAdapter
             @NonNull ViewGroup parent,
             int viewType
     ) {
-
         View view =
                 LayoutInflater
                         .from(parent.getContext())
@@ -122,7 +117,6 @@ public class PolicyAdapter
             @NonNull PolicyViewHolder holder,
             int position
     ) {
-
         Recommendation policy =
                 policyList.get(position);
         holder.txtDeadline.setText(PolicyDeadline.label(policy.getEnd_date(), new java.util.Date()));
@@ -162,7 +156,6 @@ public class PolicyAdapter
         // 캘린더 등 북마크 기능 없는 화면
         if (bookmarkList == null
                 || userId == -1) {
-
             holder.imgBookmark.setVisibility(
                     View.GONE
             );
@@ -185,14 +178,11 @@ public class PolicyAdapter
                 );
 
         if (bookmark != null) {
-
             // 찜 상태
             holder.imgBookmark.setImageResource(
                     R.drawable.ic_favorite
             );
-
         } else {
-
             // 찜 안 된 상태
             holder.imgBookmark.setImageResource(
                     R.drawable.ic_favorite_border
@@ -212,20 +202,16 @@ public class PolicyAdapter
                     );
 
             if (currentBookmark != null) {
-
                 // 찜 해제
                 deleteBookmark(
                         holder,
                         currentBookmark,
                         policy
                 );
-
             } else {
-
                 // 찜 화면에서는 모든 정책이
                 // 이미 찜 상태이므로 추가 기능 사용 안 함
                 if (!bookmarkMode) {
-
                     addBookmark(
                             holder,
                             policy
@@ -239,19 +225,16 @@ public class PolicyAdapter
     private Bookmark findBookmark(
             String policyId
     ) {
-
         if (bookmarkList == null) {
             return null;
         }
 
         for (Bookmark bookmark
                 : bookmarkList) {
-
             if (policyId != null
                     && policyId.equals(
                     bookmark.getPolicy_id()
             )) {
-
                 return bookmark;
             }
         }
@@ -264,7 +247,6 @@ public class PolicyAdapter
             PolicyViewHolder holder,
             Recommendation policy
     ) {
-
         ApiService apiService =
                 ApiClient
                         .getClient()
@@ -288,16 +270,13 @@ public class PolicyAdapter
         apiService.addBookmark(request)
                 .enqueue(
                         new Callback<Map<String, Object>>() {
-
                             @Override
                             public void onResponse(
                                     Call<Map<String, Object>> call,
                                     Response<Map<String, Object>> response
                             ) {
-
                                 if (response.isSuccessful()
                                         && response.body() != null) {
-
                                     Object bookmarkIdObject =
                                             response.body()
                                                     .get(
@@ -305,7 +284,6 @@ public class PolicyAdapter
                                                     );
 
                                     if (bookmarkIdObject == null) {
-
                                         Snackbar.make(
                                                 holder.itemView,
                                                 "찜 정보를 불러오지 못했습니다.",
@@ -339,9 +317,7 @@ public class PolicyAdapter
                                             "♥  찜 목록에 추가했어요",
                                             Snackbar.LENGTH_SHORT
                                     ).show();
-
                                 } else {
-
                                     Snackbar.make(
                                             holder.itemView,
                                             "찜 추가에 실패했습니다.",
@@ -355,7 +331,6 @@ public class PolicyAdapter
                                     Call<Map<String, Object>> call,
                                     Throwable t
                             ) {
-
                                 Snackbar.make(
                                         holder.itemView,
                                         "서버 연결 실패",
@@ -372,7 +347,6 @@ public class PolicyAdapter
             Bookmark bookmark,
             Recommendation policy
     ) {
-
         ApiService apiService =
                 ApiClient
                         .getClient()
@@ -385,29 +359,24 @@ public class PolicyAdapter
                 )
                 .enqueue(
                         new Callback<Map<String, Object>>() {
-
                             @Override
                             public void onResponse(
                                     Call<Map<String, Object>> call,
                                     Response<Map<String, Object>> response
                             ) {
-
                                 if (response.isSuccessful()) {
-
                                     // 북마크 목록에서 삭제
                                     bookmarkList.remove(
                                             bookmark
                                     );
 
                                     if (bookmarkMode) {
-
                                         // 찜 화면에서는 카드 자체 삭제
                                         int currentPosition =
                                                 holder.getBindingAdapterPosition();
 
                                         if (currentPosition
                                                 != RecyclerView.NO_POSITION) {
-
                                             policyList.remove(
                                                     currentPosition
                                             );
@@ -421,9 +390,7 @@ public class PolicyAdapter
                                                 onBookmarkRemoved.run();
                                             }
                                         }
-
                                     } else {
-
                                         // 추천 화면에서는 빈 하트로 변경
                                         holder.imgBookmark
                                                 .setImageResource(
@@ -436,9 +403,7 @@ public class PolicyAdapter
                                             "♥  찜에서 삭제했어요",
                                             Snackbar.LENGTH_SHORT
                                     ).show();
-
                                 } else {
-
                                     Snackbar.make(
                                             holder.itemView,
                                             "찜 해제에 실패했습니다.",
@@ -452,7 +417,6 @@ public class PolicyAdapter
                                     Call<Map<String, Object>> call,
                                     Throwable t
                             ) {
-
                                 Snackbar.make(
                                         holder.itemView,
                                         "서버 연결 실패",
@@ -465,13 +429,11 @@ public class PolicyAdapter
 
     @Override
     public int getItemCount() {
-
         return policyList.size();
     }
 
     static class PolicyViewHolder
             extends RecyclerView.ViewHolder {
-
         TextView txtCategory;
         TextView txtDeadline;
         TextView txtTitle;
@@ -483,7 +445,6 @@ public class PolicyAdapter
         public PolicyViewHolder(
                 @NonNull View itemView
         ) {
-
             super(itemView);
             txtDeadline = itemView.findViewById(R.id.txtDeadline);
 
@@ -513,5 +474,4 @@ public class PolicyAdapter
                     );
         }
     }
-
 }

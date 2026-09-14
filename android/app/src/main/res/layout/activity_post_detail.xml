@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -9,11 +8,9 @@
     android:layout_height="match_parent"
     android:background="#F5F6F8"
     tools:context=".community.PostDetailActivity">
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-
         <!-- 상단 헤더 -->
         <include
             android:id="@+id/topHeader"
@@ -23,7 +20,6 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
-
         <!-- 상단 타이틀 영역 (뒤로가기 + 제목 + 삭제/수정 버튼) -->
         <LinearLayout
             android:id="@+id/detailHeader"
@@ -38,7 +34,6 @@
             app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-
             <ImageView
                 android:id="@+id/btnBack"
                 android:layout_width="22dp"
@@ -48,7 +43,6 @@
                 android:contentDescription="뒤로가기"
                 android:focusable="true"
                 android:src="@drawable/ic_back" />
-
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -59,7 +53,6 @@
                 android:textColor="#191F28"
                 android:textSize="22sp"
                 android:textStyle="bold" />
-
             <!-- 본인 글일 때만 노출되는 삭제 버튼 -->
             <Button
                 android:id="@+id/btnDeletePost"
@@ -74,7 +67,6 @@
                 app:cornerRadius="6dp"
                 android:gravity="center"
                 android:visibility="gone" />
-
             <!-- 본인 글일 때만 노출되는 수정 버튼 -->
             <Button
                 android:id="@+id/btnEditPost"
@@ -91,9 +83,7 @@
                 app:cornerRadius="6dp"
                 android:gravity="center"
                 android:visibility="gone" />
-
         </LinearLayout>
-
         <!-- 본문 및 댓글 전체 스크롤 영역 -->
         <ScrollView
             android:layout_width="0dp"
@@ -103,7 +93,6 @@
             app:layout_constraintBottom_toTopOf="@id/commentInputLayout"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -111,7 +100,6 @@
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:paddingBottom="16dp">
-
                 <!-- 게시글 내용 카드 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -120,13 +108,11 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="1dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
-
                         <TextView
                             android:id="@+id/txtDetailTitle"
                             android:layout_width="match_parent"
@@ -135,7 +121,6 @@
                             android:textColor="#191F28"
                             android:textSize="18sp"
                             android:textStyle="bold" />
-
                         <!-- 작성자/날짜 정보 및 좋아요 영역 -->
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -144,7 +129,6 @@
                             android:gravity="center_vertical"
                             android:layout_marginTop="8dp"
                             android:layout_marginBottom="16dp">
-
                             <!-- 작성자 및 날짜 묶음 -->
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -152,7 +136,6 @@
                                 android:layout_weight="1"
                                 android:orientation="horizontal"
                                 android:gravity="center_vertical">
-
                                 <TextView
                                     android:id="@+id/txtDetailWriter"
                                     android:layout_width="wrap_content"
@@ -160,14 +143,12 @@
                                     android:text="작성자"
                                     android:textColor="#4E5968"
                                     android:textSize="13sp" />
-
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text=" · "
                                     android:textColor="#8B95A1"
                                     android:textSize="13sp" />
-
                                 <TextView
                                     android:id="@+id/txtDetailDate"
                                     android:layout_width="wrap_content"
@@ -175,9 +156,7 @@
                                     android:text="날짜"
                                     android:textColor="#8B95A1"
                                     android:textSize="13sp" />
-
                             </LinearLayout>
-
                             <!-- 좋아요 영역 -->
                             <LinearLayout
                                 android:id="@+id/layoutLike"
@@ -189,7 +168,6 @@
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:padding="8dp">
-
                                 <ImageView
                                     android:id="@+id/imgLike"
                                     android:layout_width="24dp"
@@ -198,7 +176,6 @@
                                     android:focusable="false"
                                     android:src="@drawable/ic_favorite_border"
                                     app:tint="#3F7BFF" />
-
                                 <TextView
                                     android:id="@+id/txtLikeCount"
                                     android:layout_width="wrap_content"
@@ -210,17 +187,13 @@
                                     android:textSize="13sp"
                                     android:textStyle="bold"
                                     tools:text="0" />
-
                             </LinearLayout>
-
                         </LinearLayout>
-
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
                             android:background="#E5E8EB"
                             android:layout_marginBottom="16dp" />
-
                         <TextView
                             android:id="@+id/txtDetailContent"
                             android:layout_width="match_parent"
@@ -229,11 +202,8 @@
                             android:textColor="#333D4B"
                             android:textSize="15sp"
                             android:lineSpacingExtra="4dp" />
-
                     </LinearLayout>
-
                 </androidx.cardview.widget.CardView>
-
                 <!-- 댓글 목록 타이틀 -->
                 <TextView
                     android:layout_width="match_parent"
@@ -244,18 +214,14 @@
                     android:textStyle="bold"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="8dp" />
-
                 <!-- 댓글 리사이클러뷰 -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerComments"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
-
             </LinearLayout>
-
         </ScrollView>
-
         <!-- 공통 챗봇 플로팅 버튼 -->
         <!-- 댓글 입력창 바로 위에 위치 -->
         <include
@@ -267,7 +233,6 @@
             android:layout_marginBottom="12dp"
             app:layout_constraintBottom_toTopOf="@id/commentInputLayout"
             app:layout_constraintEnd_toEndOf="parent" />
-
         <!-- 하단 댓글 입력 바 -->
         <LinearLayout
             android:id="@+id/commentInputLayout"
@@ -283,7 +248,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-
             <androidx.cardview.widget.CardView
                 android:layout_width="0dp"
                 android:layout_height="44dp"
@@ -292,7 +256,6 @@
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="#F5F6F8"
                 app:cardPreventCornerOverlap="false">
-
                 <!-- 댓글 입력 -->
                 <EditText
                     android:id="@+id/edtCommentInput"
@@ -306,9 +269,7 @@
                     android:textColor="#191F28"
                     android:textColorHint="#8B95A1"
                     android:textSize="14sp" />
-
             </androidx.cardview.widget.CardView>
-
             <!-- 댓글 등록 버튼 -->
             <Button
                 android:id="@+id/btnSubmitComment"
@@ -320,12 +281,8 @@
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 app:cornerRadius="8dp" />
-
         </LinearLayout>
-
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-
     <!-- 햄버거 메뉴 -->
     <include
         android:id="@+id/drawerMenuInclude"
@@ -333,5 +290,4 @@
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="end" />
-
 </androidx.drawerlayout.widget.DrawerLayout>

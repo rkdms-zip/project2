@@ -9,12 +9,10 @@
     app:cardCornerRadius="18dp"
     app:cardElevation="2dp"
     app:cardBackgroundColor="#FFFFFF">
-
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp">
-
         <!-- 작성자 -->
         <TextView
             android:id="@+id/txtWriter"
@@ -27,7 +25,6 @@
             android:paddingVertical="4dp"
             android:background="@drawable/bg_category"
             tools:text="작성자" />
-
         <!-- 작성 날짜 (우측 상단 배치) -->
         <TextView
             android:id="@+id/txtDate"
@@ -37,7 +34,6 @@
             android:textColor="#999999"
             android:textSize="12sp"
             tools:text="2026-09-02" />
-
         <!-- 게시글 제목 -->
         <TextView
             android:id="@+id/txtTitle"
@@ -51,7 +47,6 @@
             android:maxLines="1"
             android:ellipsize="end"
             tools:text="게시글 제목" />
-
         <!-- 게시글 본문 미리보기 -->
         <TextView
             android:id="@+id/txtDescription"
@@ -64,7 +59,6 @@
             android:maxLines="2"
             android:ellipsize="end"
             tools:text="게시글 본문 내용이 두 줄까지 미리보기로 표시되는 영역입니다." />
-
         <!-- 하단 좋아요 영역 -->
         <LinearLayout
             android:id="@+id/layoutLike"
@@ -81,7 +75,6 @@
             android:elevation="4dp"
             android:stateListAnimator="@null"
             android:padding="6dp">
-
             <ImageView
                 android:id="@+id/imgLike"
                 android:layout_width="18dp"
@@ -90,7 +83,6 @@
                 android:clickable="false"
                 android:focusable="false"
                 app:tint="#3F7BFF" />
-
             <TextView
                 android:id="@+id/txtLikeCount"
                 android:layout_width="wrap_content"
@@ -103,7 +95,5 @@
                 android:focusable="false"
                 tools:text="0" />
         </LinearLayout>
-
     </RelativeLayout>
-
 </androidx.cardview.widget.CardView>

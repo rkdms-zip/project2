@@ -37,6 +37,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.example.cheongon.mypage.NotificationSession.initialize(this);
         setContentView(R.layout.activity_login);
 
         etId = findViewById(R.id.etId);
@@ -99,6 +100,9 @@ public class LoginActivity extends AppCompatActivity {
                             editor.putBoolean("isLoggedIn", true);
                             editor.putBoolean("isMockSocialLogin", false);
                             editor.putString("authProvider", "local");
+                            editor.putString("notificationToken",
+                                    user.get("notificationToken") instanceof String
+                                            ? (String) user.get("notificationToken") : "");
                             editor.putInt("id", userId);
                             editor.putString("userName", userName);
                             editor.putString("email", email);

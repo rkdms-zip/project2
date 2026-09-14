@@ -22,6 +22,7 @@ public class Main extends AppCompatActivity {
 
         // 햄버거
         hamburgerMenu = new Hamburger(this);
+        new TopHeader(this);
 
         // 하단 메뉴
         new BottomMenu(this);

@@ -11,7 +11,6 @@ import com.example.cheongon.community.BoardActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
 
 public class BottomMenu {
-
     private final Activity activity;
 
     public BottomMenu(Activity activity) {

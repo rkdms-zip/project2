@@ -16,6 +16,14 @@ public class ApiClient {
         if (retrofit == null) {
 
             OkHttpClient okHttpClient = new OkHttpClient.Builder()
+                    .addInterceptor(chain -> {
+                        String token = com.example.cheongon.mypage.NotificationSession.token();
+                        okhttp3.Request.Builder request = chain.request().newBuilder();
+                        if (!token.isEmpty()) {
+                            request.header("Authorization", "Bearer " + token);
+                        }
+                        return chain.proceed(request.build());
+                    })
                     .connectTimeout(30, TimeUnit.SECONDS)
                     .readTimeout(300, TimeUnit.SECONDS)
                     .writeTimeout(30, TimeUnit.SECONDS)

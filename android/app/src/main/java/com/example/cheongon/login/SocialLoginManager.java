@@ -124,6 +124,8 @@ final class SocialLoginManager {
         editor.putString("userName", stringValue(user.get("user_id")));
         editor.putString("email", stringValue(user.get("email")));
         editor.putString("authProvider", "google");
+        editor.putString("notificationToken", stringValue(user.get("notificationToken")));
+        com.example.cheongon.mypage.NotificationSession.initialize(activity);
         editor.apply();
 
         Snackbar.make(

@@ -6,12 +6,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F5F6F8">
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#F5F6F8">
-
         <!-- 상단 헤더 -->
         <include
             android:id="@+id/topHeader"
@@ -21,7 +19,6 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
-
         <!-- 챗봇 타이틀 -->
         <RelativeLayout
             android:id="@+id/chatHeader"
@@ -31,7 +28,6 @@
             app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-
             <ImageView
                 android:id="@+id/btnBack"
                 android:layout_width="24dp"
@@ -41,7 +37,6 @@
                 android:contentDescription="뒤로가기"
                 android:src="@drawable/ic_back"
                 app:tint="#FFFFFF" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -50,9 +45,7 @@
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
-
         </RelativeLayout>
-
         <!-- 채팅 메시지 영역 -->
         <ScrollView
             android:id="@+id/chatScrollView"
@@ -64,15 +57,12 @@
             app:layout_constraintBottom_toTopOf="@id/inputArea"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-
             <LinearLayout
                 android:id="@+id/chatWindow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
-
         </ScrollView>
-
         <!-- 하단 입력 영역 -->
         <LinearLayout
             android:id="@+id/inputArea"
@@ -86,7 +76,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-
             <EditText
                 android:id="@+id/userInput"
                 android:layout_width="0dp"
@@ -98,7 +87,6 @@
                 android:paddingEnd="16dp"
                 android:textColor="#333333"
                 android:textSize="15sp" />
-
             <Button
                 android:id="@+id/btnSend"
                 android:layout_width="45dp"
@@ -114,11 +102,8 @@
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 app:cornerRadius="25dp" />
-
         </LinearLayout>
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-
     <!-- 햄버거 메뉴 -->
     <include
         android:id="@+id/drawerMenuInclude"
@@ -126,5 +111,4 @@
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="end" />
-
 </androidx.drawerlayout.widget.DrawerLayout>

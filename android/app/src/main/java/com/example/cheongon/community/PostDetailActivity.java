@@ -38,7 +38,6 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class PostDetailActivity extends AppCompatActivity {
-
     private DrawerLayout drawerLayout;
     private ImageView btnBack;
     private Hamburger hamburger;
@@ -460,5 +459,4 @@ public class PostDetailActivity extends AppCompatActivity {
             fetchLikeStatusAndCount(postId);
         }
     }
-
 }

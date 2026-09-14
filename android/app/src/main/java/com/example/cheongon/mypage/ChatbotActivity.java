@@ -28,7 +28,6 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class ChatbotActivity extends AppCompatActivity {
-
     private ImageView btnBack;
 
     // 챗봇 화면 요소들
@@ -125,7 +124,6 @@ public class ChatbotActivity extends AppCompatActivity {
                         android.util.Log.e("ChatbotError", "데이터 파싱 실패: " + e.getMessage());
                         addAiMessage("응답을 처리하는 중에 문제가 생겼다냥 🐾");
                     }
-
                 } else {
                     // 🔍 서버가 200 외의 에러 코드(400, 500 등)를 보냈을 때의 로그
                     try {
