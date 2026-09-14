@@ -59,12 +59,22 @@ public class GoogleSignupActivity extends AppCompatActivity {
                     return;
                 }
                 String error = "가입을 완료하지 못했습니다. 다시 시도해주세요.";
+                String code = "";
                 try {
-                    if (response.errorBody() != null) error = new JSONObject(response.errorBody().string()).optString("message", error);
+                    if (response.errorBody() != null) {
+                        JSONObject body = new JSONObject(response.errorBody().string());
+                        error = body.optString("message", error);
+                        code = body.optString("code", "");
+                    }
                 } catch (Exception ignored) { }
+                if ("NICKNAME_TAKEN".equals(code)) {
+                    nickname.setError(error);
+                    nickname.requestFocus();
+                    return;
+                }
                 message(error);
                 if (response.code() == 401) finish();
-                if (response.code() == 409) consent.reload();
+                if (response.code() == 409 && "TERMS_CHANGED".equals(code)) consent.reload();
             }
             @Override public void onFailure(Call<Map<String, Object>> call, Throwable error) {
                 if (!call.isCanceled() && !isDestroyed()) {

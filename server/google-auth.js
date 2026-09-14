@@ -33,6 +33,12 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
     console.error("Google 회원 처리 실패:", error.code || error.name);
     return res.status(500).json({ message: "Google 회원 처리에 실패했습니다." });
   }
+  async function nameTaken(name) {
+    return (await query("SELECT users_id FROM users WHERE name = ? LIMIT 1", [name])).length > 0;
+  }
+  function duplicateName(res) {
+    return res.status(409).json({ code: "NICKNAME_TAKEN", message: "이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해주세요." });
+  }
   return {
     async login(req, res) {
       try {
@@ -54,7 +60,8 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
           return res.status(400).json({ message: "닉네임은 한글, 영문, 숫자, 밑줄 2~20자로 입력해주세요." });
         }
         const consentError = validateSignupConsent(req.body);
-        if (consentError) return res.status(consentError.status).json({ message: consentError.message });
+        if (consentError) return res.status(consentError.status).json({
+          code: consentError.status === 409 ? "TERMS_CHANGED" : "CONSENT_REQUIRED", message: consentError.message });
         const version = signupTerms.terms_version;
         const existing = await find(payload.sub);
         if (existing) {
@@ -62,6 +69,7 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
           return res.json({ user: userResponse(existing) });
         }
 
+        if (await nameTaken(name)) return duplicateName(res);
         const password = await hashPassword(crypto.randomBytes(32).toString("hex"), 10);
         try {
           // [추가] 최초 회원가입 INSERT 시 last_login_at과 NOW() 추가
@@ -78,7 +86,8 @@ function createGoogleAuth({ query, verifyToken, hashPassword }) {
               await query("UPDATE users SET last_login_at = NOW() WHERE users_id = ?", [user.users_id]);
               return res.json({ user: userResponse(user) });
             }
-            return res.status(409).json({ message: "이미 등록된 계정 정보입니다." });
+            if (await nameTaken(name)) return duplicateName(res);
+            return res.status(409).json({ code: "ACCOUNT_CONFLICT", message: "이미 등록된 계정 정보입니다." });
           }
           throw error;
         }

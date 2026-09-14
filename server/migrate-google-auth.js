@@ -26,6 +26,13 @@ async function main() {
       groups.get(index.Key_name).push(index);
     }
     // Replace ONLY a single-column email unique key; preserve unrelated keys.
+    const hasUniqueName = [...groups.values()].some(entries =>
+      entries.length === 1 && entries[0].Column_name === "name" && entries[0].Non_unique === 0);
+    if (!hasUniqueName) {
+      const [duplicates] = await db.query("SELECT 1 FROM users GROUP BY name HAVING COUNT(*) > 1 LIMIT 1");
+      if (duplicates.length) throw new Error("Existing duplicate user names must be resolved before migration.");
+      changes.push("ADD UNIQUE KEY uq_users_name (name)");
+    }
     for (const [name, entries] of groups) {
       if (entries.length === 1 && entries[0].Column_name === "email" && entries[0].Non_unique === 0) {
         changes.push(`DROP INDEX \`${name.replaceAll("`", "``")}\``);

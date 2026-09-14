@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { createGoogleAuth } = require("./google-auth");
 const { signupTerms } = require("./signup-terms");
 
-function setup({ existing = false, invalid = false, duplicate = false } = {}) {
+function setup({ existing = false, invalid = false, duplicate = false, nameTaken = false, nameRace = false, accountConflict = false } = {}) {
   const calls = [];
   let stored = existing;
   const user = { users_id: 12, name: "청온", email: "same@example.com" };
@@ -15,10 +15,11 @@ function setup({ existing = false, invalid = false, duplicate = false } = {}) {
     hashPassword: async () => "hash",
     query: async (sql, values) => {
       calls.push({ sql, values });
+      if (sql.includes("WHERE name = ?")) return nameTaken || (nameRace && calls.some(c => c.sql.startsWith("INSERT"))) ? [user] : [];
       if (sql.startsWith("SELECT")) return stored ? [user] : [];
       if (sql.startsWith("UPDATE")) return { affectedRows: stored ? 1 : 0 };
-      stored = true;
-      if (duplicate) throw Object.assign(new Error(), { code: "ER_DUP_ENTRY" });
+      stored = !nameRace && !accountConflict;
+      if (duplicate || nameRace || accountConflict) throw Object.assign(new Error(), { code: "ER_DUP_ENTRY" });
       return { insertId: 12 };
     },
   });
@@ -82,4 +83,34 @@ test("repeat completion and concurrent insert return existing account", async ()
     const t = setup(options); await t.handler.complete(t.req, t.res);
     assert.equal(t.res.code, 200); assert.equal(t.res.body.user.id, 12);
   }
+});
+
+test("taken nickname is rejected before insertion across all providers", async () => {
+  const t = setup({ nameTaken: true });
+  t.req.body.name = " 청온 ";
+  await t.handler.complete(t.req, t.res);
+  assert.equal(t.res.code, 409);
+  assert.equal(t.res.body.code, "NICKNAME_TAKEN");
+  assert.ok(!t.calls.some(c => c.sql.startsWith("INSERT")));
+  const check = t.calls.find(c => c.sql.includes("WHERE name = ?"));
+  assert.deepEqual(check.values, ["청온"]);
+  assert.doesNotMatch(check.sql, /auth_provider/);
+});
+
+test("concurrent nickname conflict is distinguished from account conflict", async () => {
+  for (const [options, code] of [[{ nameRace: true }, "NICKNAME_TAKEN"], [{ accountConflict: true }, "ACCOUNT_CONFLICT"]]) {
+    const t = setup(options); await t.handler.complete(t.req, t.res);
+    assert.equal(t.res.code, 409); assert.equal(t.res.body.code, code);
+    assert.equal(t.res.body.user, undefined);
+  }
+});
+
+test("terms conflict has its own code and existing member bypasses nickname check", async () => {
+  const stale = setup(); stale.req.body.terms_version = "old";
+  await stale.handler.complete(stale.req, stale.res);
+  assert.equal(stale.res.body.code, "TERMS_CHANGED");
+  const member = setup({ existing: true, nameTaken: true });
+  await member.handler.complete(member.req, member.res);
+  assert.equal(member.res.code, 200);
+  assert.ok(!member.calls.some(c => c.sql.includes("WHERE name = ?")));
 });
