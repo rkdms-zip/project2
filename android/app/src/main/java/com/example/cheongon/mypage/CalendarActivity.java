@@ -1,8 +1,9 @@
 package com.example.cheongon.mypage;
 
 import android.content.SharedPreferences;
+import android.content.Intent;
 import android.os.Bundle;
-import android.widget.CalendarView;
+
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -19,6 +20,8 @@ import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.recommendation.PolicyAdapter;
 import com.example.cheongon.recommendation.Recommendation;
+import com.example.cheongon.recommendation.PolicyDeadline;
+import com.example.cheongon.recommendation.PolicyDetailActivity;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -34,7 +37,7 @@ public class CalendarActivity extends AppCompatActivity {
 
     private Hamburger hamburgerMenu;
 
-    private CalendarView calendarView;
+    private PolicyMonthView calendarView;
     private TextView txtSelectedDate;
     private TextView txtPolicyCount;
     private RecyclerView recyclerCalendarPolicy;
@@ -69,6 +72,9 @@ public class CalendarActivity extends AppCompatActivity {
 
         calendarView =
                 findViewById(R.id.calendarView);
+        if (savedInstanceState != null) {
+            calendarView.setDate(savedInstanceState.getLong("selectedDate", calendarView.getDate()));
+        }
 
         txtSelectedDate =
                 findViewById(R.id.txtSelectedDate);
@@ -88,6 +94,11 @@ public class CalendarActivity extends AppCompatActivity {
                 new PolicyAdapter(selectedPolicyList);
 
         recyclerCalendarPolicy.setAdapter(policyAdapter);
+        policyAdapter.setOnItemClickListener(policy -> {
+            Intent intent = new Intent(this, PolicyDetailActivity.class);
+            intent.putExtra("policy_id", policy.getId());
+            startActivity(intent);
+        });
 
         // Retrofit
         apiService = ApiClient
@@ -122,15 +133,17 @@ public class CalendarActivity extends AppCompatActivity {
         }
 
         // 추천 정책 불러오기
+        recommendationList.addAll(PolicyCalendarStore.load(this, usersId));
+        refreshSelectedDate();
         loadRecommendations(usersId);
 
         // 날짜 선택
         calendarView.setOnDateChangeListener(
-                new CalendarView.OnDateChangeListener() {
+                new PolicyMonthView.OnDateChangeListener() {
 
                     @Override
                     public void onSelectedDayChange(
-                            @NonNull CalendarView view,
+                            @NonNull PolicyMonthView view,
                             int year,
                             int month,
                             int dayOfMonth
@@ -178,10 +191,12 @@ public class CalendarActivity extends AppCompatActivity {
                             recommendationList.addAll(
                                     response.body()
                             );
+                            mergeSavedPolicies(usersId);
 
                             // 오늘 날짜
                             Calendar today =
                                     Calendar.getInstance();
+                            today.setTimeInMillis(calendarView.getDate());
 
                             int year =
                                     today.get(Calendar.YEAR);
@@ -240,6 +255,12 @@ public class CalendarActivity extends AppCompatActivity {
             int day
     ) {
 
+        java.util.Set<String> dates = new java.util.HashSet<>();
+        for (Recommendation policy : recommendationList) {
+            String deadline = PolicyDeadline.date(policy.getEnd_date());
+            if (deadline != null) dates.add(deadline);
+        }
+        calendarView.setPolicyDates(dates);
         selectedPolicyList.clear();
 
         String selectedDate =
@@ -254,8 +275,7 @@ public class CalendarActivity extends AppCompatActivity {
         for (Recommendation policy
                 : recommendationList) {
 
-            String endDate =
-                    policy.getEnd_date();
+            String endDate = PolicyDeadline.date(policy.getEnd_date());
 
             if (endDate == null) {
                 continue;
@@ -281,6 +301,41 @@ public class CalendarActivity extends AppCompatActivity {
 
         // RecyclerView 갱신
         policyAdapter.notifyDataSetChanged();
+    }
+
+    @Override protected void onSaveInstanceState(@NonNull Bundle state) {
+        state.putLong("selectedDate", calendarView.getDate());
+        super.onSaveInstanceState(state);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        int userId = getSharedPreferences("loginInfo", MODE_PRIVATE).getInt("id", -1);
+        if (userId > 0 && policyAdapter != null) {
+            mergeSavedPolicies(userId);
+            refreshSelectedDate();
+            policyAdapter.notifyDataSetChanged();
+        }
+    }
+
+    private void mergeSavedPolicies(int userId) {
+        for (Recommendation saved : PolicyCalendarStore.load(this, userId)) {
+            if (saved == null || saved.getId() == null) continue;
+            boolean found = false;
+            for (Recommendation policy : recommendationList) {
+                if (saved.getId().equals(policy.getId())) { found = true; break; }
+            }
+            if (!found) recommendationList.add(saved);
+        }
+    }
+
+    private void refreshSelectedDate() {
+        Calendar selected = Calendar.getInstance();
+        selected.setTimeInMillis(calendarView.getDate());
+        int month = selected.get(Calendar.MONTH) + 1;
+        int day = selected.get(Calendar.DAY_OF_MONTH);
+        txtSelectedDate.setText(String.format(Locale.KOREA, "%d월 %d일 정책", month, day));
+        filterPoliciesByDate(selected.get(Calendar.YEAR), month, day);
     }
 
 }

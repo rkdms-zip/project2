@@ -125,6 +125,7 @@ public class PolicyAdapter
 
         Recommendation policy =
                 policyList.get(position);
+        holder.txtDeadline.setText(PolicyDeadline.label(policy.getEnd_date(), new java.util.Date()));
 
         // 카테고리
         holder.txtCategory.setText(
@@ -472,6 +473,7 @@ public class PolicyAdapter
             extends RecyclerView.ViewHolder {
 
         TextView txtCategory;
+        TextView txtDeadline;
         TextView txtTitle;
         TextView txtDescription;
         TextView txtScore;
@@ -483,6 +485,7 @@ public class PolicyAdapter
         ) {
 
             super(itemView);
+            txtDeadline = itemView.findViewById(R.id.txtDeadline);
 
             txtCategory =
                     itemView.findViewById(

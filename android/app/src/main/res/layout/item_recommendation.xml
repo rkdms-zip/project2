@@ -30,6 +30,18 @@
             android:background="@drawable/bg_category"/>
 
         <!-- 하트 -->
+        <TextView
+            android:id="@+id/txtDeadline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toEndOf="@id/txtCategory"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="10dp"
+            android:background="@drawable/bg_category"
+            android:paddingVertical="4dp"
+            android:textColor="#2563EB"
+            android:textStyle="bold"
+            android:textSize="11sp" />
 
         <ImageView
             android:id="@+id/imgBookmark"
