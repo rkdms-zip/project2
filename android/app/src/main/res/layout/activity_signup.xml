@@ -117,6 +117,26 @@
             android:background="@drawable/logo_background"
             android:backgroundTint="@null" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="간편 로그인 · 회원가입"
+            android:textColor="#777777"
+            android:textSize="13sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnGoogleSignup"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="108dp"
+            android:background="@drawable/bg_social_google"
+            android:backgroundTint="@null"
+            android:text="Google로 계속하기"
+            android:textAllCaps="false"
+            android:textColor="#202124" />
+
     </LinearLayout>
 
 </ScrollView>

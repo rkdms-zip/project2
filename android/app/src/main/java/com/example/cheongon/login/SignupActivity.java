@@ -53,6 +53,8 @@ public class SignupActivity extends AppCompatActivity {
         btnSignup = findViewById(R.id.btnSignup);
         btnBack = findViewById(R.id.btnBack);
         consent = new SignupConsent(this, btnSignup);
+        SocialLoginManager socialLoginManager = new SocialLoginManager(this);
+        findViewById(R.id.btnGoogleSignup).setOnClickListener(view -> socialLoginManager.loginWithGoogle());
 
         // 뒤로가기 버튼
         btnBack.setOnClickListener(view -> finish());
