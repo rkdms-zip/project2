@@ -82,6 +82,7 @@
                         android:textColor="#8B95A1"
                         android:textSize="13sp" />
                 </LinearLayout>
+
                 <!-- 연령 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -92,11 +93,14 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp">
+
+                        <!-- "연령" 타이틀 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -104,35 +108,43 @@
                             android:textColor="#191F28"
                             android:textSize="17sp"
                             android:textStyle="bold" />
-                        <!-- EditText와 "세" 글자의 간격을 2dp로 바짝 좁힌 레이아웃 -->
+
+                        <!-- ⭐ '연'자와 '2'자의 왼쪽 시작선을 정확히 맞춘 입력 영역 -->
                         <LinearLayout
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:orientation="horizontal"
+                            android:paddingStart="0dp">
+
                             <EditText
                                 android:id="@+id/etAgeInput"
-                                android:layout_width="40dp"
+                                android:layout_width="47dp"
                                 android:layout_height="44dp"
-                                android:layout_marginTop="0dp"
                                 android:background="@drawable/edittext_background"
                                 android:backgroundTint="#FFFFFF"
-                                android:gravity="center"
+                                android:gravity="center_vertical|start"
                                 android:hint="29"
                                 android:inputType="number"
                                 android:maxLength="2"
+                                android:paddingStart="15dp"
+                                android:paddingEnd="4dp"
                                 android:textColor="#2563EB"
-                                android:textSize="23sp"
+                                android:textSize="25sp"
                                 android:textStyle="bold" />
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="0dp"
                                 android:text="세"
                                 android:textColor="#191F28"
                                 android:textSize="21sp"
                                 android:textStyle="bold" />
+
                         </LinearLayout>
+
                         <SeekBar
                             android:id="@+id/seekBarAge"
                             android:layout_width="match_parent"
@@ -142,11 +154,13 @@
                             android:progress="10"
                             android:progressTint="#2563EB"
                             android:thumbTint="#2563EB" />
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -154,15 +168,20 @@
                                 android:text="18세"
                                 android:textColor="#8B95A1"
                                 android:textSize="12sp" />
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="39세"
                                 android:textColor="#8B95A1"
                                 android:textSize="12sp" />
+
                         </LinearLayout>
+
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
+
+
                 <!-- 거주지 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
