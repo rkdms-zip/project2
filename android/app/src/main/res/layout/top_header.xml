@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/headerLayout"
     android:layout_width="match_parent"
     android:layout_height="60dp"
@@ -54,6 +55,7 @@
             android:focusable="true"
             android:padding="6dp"
             android:scaleType="fitCenter"
+            app:tint="#000000"
             android:src="@drawable/notification_g" />
         <View
             android:id="@+id/notificationBadge"
@@ -77,6 +79,6 @@
         android:focusable="true"
         android:gravity="center"
         android:text="☰"
-        android:textColor="#222222"
+        android:textColor="#000000"
         android:textSize="26sp" />
 </LinearLayout>

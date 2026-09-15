@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/bottomMenu"
     android:layout_width="match_parent"
     android:layout_height="88dp"
@@ -28,6 +29,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:scaleType="fitCenter"
+            app:tint="#000000"
             android:src="@drawable/home_g" />
         <TextView
             android:layout_width="wrap_content"
@@ -52,6 +54,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:scaleType="fitCenter"
+            app:tint="#000000"
             android:src="@drawable/search_g" />
         <TextView
             android:layout_width="wrap_content"
@@ -77,6 +80,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:scaleType="fitCenter"
+            app:tint="#000000"
             android:src="@drawable/calender_g" />
         <TextView
             android:layout_width="wrap_content"
@@ -102,6 +106,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:scaleType="fitCenter"
+            app:tint="#000000"
             android:src="@drawable/mypage_g" />
         <TextView
             android:layout_width="wrap_content"
@@ -127,6 +132,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:scaleType="fitCenter"
+            app:tint="#000000"
             android:src="@drawable/mypage_g" />
         <TextView
             android:layout_width="wrap_content"
