@@ -213,11 +213,11 @@ public class SettingsActivity extends AppCompatActivity {
 
 
         // 서버 요청 시작
-        Snackbar.make(
-                findViewById(android.R.id.content),
-                "회원탈퇴 성공",
-                Snackbar.LENGTH_SHORT
-        ).show();
+//        Snackbar.make(
+//                findViewById(android.R.id.content),
+//                "회원탈퇴 성공",
+//                Snackbar.LENGTH_SHORT
+//        ).show();
 
 
         apiService.deleteUser(request)

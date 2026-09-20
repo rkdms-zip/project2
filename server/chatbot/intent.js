@@ -30,7 +30,14 @@ function isPolicyQuestion(message) {
     "지원대상",
     "신청조건",
     "소득조건",
-    "무주택"
+    "무주택",
+    "교육",
+    "직업",
+    "금융",
+    "복지",
+    "문화",
+    "일자리",
+    "참여"
   ];
 
   return policyKeywords.some((keyword) => text.includes(keyword));

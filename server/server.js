@@ -441,15 +441,24 @@ app.post("/api/user/delete", (req, res) => {
   console.log("users_id:", users_id);
 
   if (!users_id) {
-    console.log("users_id가 없음");
-
     return res.status(400).json({
       success: false,
       message: "사용자 정보가 없습니다."
     });
   }
 
-  const sql = "DELETE FROM users WHERE users_id = ?";
+  const sql = `
+    UPDATE users
+    SET
+      name = '탈퇴한 회원',
+      email = CONCAT('deleted_', users_id, '@deleted.local'),
+      password = CONCAT('DELETED_ACCOUNT_', users_id),
+      auth_provider = 'deleted',
+      provider_subject = NULL,
+      is_deleted = 1
+    WHERE users_id = ?
+      AND is_deleted = 0
+  `;
 
   console.log("실행할 SQL:", sql);
   console.log("SQL 파라미터:", users_id);
@@ -457,7 +466,6 @@ app.post("/api/user/delete", (req, res) => {
   db.query(sql, [users_id], (err, result) => {
 
     if (err) {
-
       console.error("회원탈퇴 DB 오류:", err);
 
       return res.status(500).json({
@@ -466,15 +474,12 @@ app.post("/api/user/delete", (req, res) => {
       });
     }
 
-    console.log("DELETE 결과:", result);
+    console.log("UPDATE 결과:", result);
 
     if (result.affectedRows === 0) {
-
-      console.log("삭제된 사용자가 없음");
-
       return res.status(404).json({
         success: false,
-        message: "사용자를 찾을 수 없습니다."
+        message: "사용자를 찾을 수 없거나 이미 탈퇴한 회원입니다."
       });
     }
 
