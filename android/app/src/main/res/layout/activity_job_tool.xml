@@ -27,7 +27,7 @@
             android:id="@+id/toolHeader"
             android:layout_width="0dp"
             android:layout_height="56dp"
-            android:background="#FFFFFF"
+            android:background="#2563EB"
             app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
                 android:text="취업 도구 🛠️"
-                android:textColor="#191F28"
+                android:textColor="#FFFFFF"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -93,7 +93,8 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="AI 분석과 맞춤형 훈련을 제공하는 유료 서비스입니다."
+                            android:text="AI 분석과 맞춤형 훈련을 제공하는 유료 서비스입니다.
+                                          \n구독하시면 어쩌고 저쩌고한 다양한 기능들을 만나보실 수 있습니다."
                             android:textColor="#4E5968"
                             android:textSize="12sp"
                             android:layout_marginTop="4dp" />
