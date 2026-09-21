@@ -13,6 +13,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.API.ApiClient;
+import com.example.cheongon.API.NotificationApi;
 import com.example.cheongon.R;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.main.BottomMenu;

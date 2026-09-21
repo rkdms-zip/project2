@@ -12,7 +12,7 @@ import androidx.lifecycle.LifecycleOwner;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.R;
 import com.example.cheongon.mypage.NotificationActivity;
-import com.example.cheongon.mypage.NotificationApi;
+import com.example.cheongon.API.NotificationApi;
 import com.example.cheongon.mypage.NotificationSession;
 
 import java.util.Map;

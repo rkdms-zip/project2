@@ -1,4 +1,6 @@
-package com.example.cheongon.mypage;
+package com.example.cheongon.API;
+
+import com.example.cheongon.mypage.NotificationItem;
 
 import java.util.List;
 import java.util.Map;
