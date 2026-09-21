@@ -9,6 +9,7 @@ public class Post {
     private String writer;
     private String date;
     private int likeCount;
+    private int commentCount;
     private int users_id;
 
     @SerializedName(value = "liked", alternate = {"isLiked"})
@@ -29,6 +30,7 @@ public class Post {
     public String getWriter() { return writer; }
     public String getDate() { return date; }
     public int getLikeCount() { return likeCount; }
+    public int getCommentCount() { return commentCount; }
     public int getUsers_id() { return users_id; }
 
     // 서버에서 주는 데이터 형식(Boolean, Number 1/0, String)에 상관없이 안전하게 판별
@@ -51,6 +53,7 @@ public class Post {
     public void setWriter(String writer) { this.writer = writer; }
     public void setDate(String date) { this.date = date; }
     public void setLikeCount(int likeCount) { this.likeCount = likeCount; }
+    public void setCommentCount(int commentCount) { this.commentCount = commentCount; }
     public void setUsers_id(int users_id) { this.users_id = users_id; }
 
     public void setLiked(boolean liked) {

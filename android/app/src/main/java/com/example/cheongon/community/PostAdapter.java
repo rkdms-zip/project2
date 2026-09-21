@@ -61,6 +61,9 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
             holder.txtDate.setText(fullDate);
         }
         holder.txtLikeCount.setText(String.valueOf(post.getLikeCount()));
+        holder.txtCommentCount.setText(
+                String.valueOf(post.getCommentCount())
+        );
 
         // 작성자(Writer) 뷰가 있다면 추가로 바인딩 (Post 모델에 getWriter()가 있다고 가정)
         if (holder.txtWriter != null && post.getWriter() != null) {
@@ -80,7 +83,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
             // 회색(또는 기존 기본 색상) 틴트 적용
             androidx.core.widget.ImageViewCompat.setImageTintList(
                     holder.imgLike,
-                    android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#757575"))
+                    android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#3F7BFF"))
             );
         }
         // 전체 카드 클릭 이벤트
@@ -109,7 +112,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView txtTitle, txtDescription, txtDate, txtLikeCount, txtWriter;
+        TextView txtTitle, txtDescription, txtDate, txtLikeCount, txtCommentCount, txtWriter;
         LinearLayout layoutLike;
         ImageView imgLike;
 
@@ -119,6 +122,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
             txtDescription = itemView.findViewById(R.id.txtDescription);
             txtDate = itemView.findViewById(R.id.txtDate);
             txtLikeCount = itemView.findViewById(R.id.txtLikeCount);
+            txtCommentCount = itemView.findViewById(R.id.txtCommentCount);
             txtWriter = itemView.findViewById(R.id.txtWriter);
 
             // 좋아요 관련 뷰 바인딩

@@ -1336,11 +1336,12 @@ app.get("/api/posts", (req, res) => {
   const sql = `
     SELECT p.post_id, p.title, p.content, p.users_id, p.created_at AS date, u.name AS writer,
            (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.post_id) AS likeCount,
+           (SELECT COUNT(*) FROM comment c WHERE c.post_id = p.post_id) AS commentCount,
            (CASE WHEN (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.post_id AND pl.users_id = ?) > 0 THEN true ELSE false END) AS liked
     FROM posts p
     LEFT JOIN users u ON p.users_id = u.users_id
     ORDER BY p.created_at DESC
-  `;
+`;
 
   db.query(sql, [users_id], (err, result) => {
     if (err) {

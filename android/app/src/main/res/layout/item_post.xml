@@ -9,10 +9,12 @@
     app:cardCornerRadius="18dp"
     app:cardElevation="2dp"
     app:cardBackgroundColor="#FFFFFF">
+
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp">
+
         <!-- 작성자 -->
         <TextView
             android:id="@+id/txtWriter"
@@ -25,7 +27,8 @@
             android:paddingVertical="4dp"
             android:background="@drawable/bg_category"
             tools:text="작성자" />
-        <!-- 작성 날짜 (우측 상단 배치) -->
+
+        <!-- 작성 날짜 -->
         <TextView
             android:id="@+id/txtDate"
             android:layout_width="wrap_content"
@@ -34,6 +37,7 @@
             android:textColor="#999999"
             android:textSize="12sp"
             tools:text="2026-09-02" />
+
         <!-- 게시글 제목 -->
         <TextView
             android:id="@+id/txtTitle"
@@ -47,6 +51,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             tools:text="게시글 제목" />
+
         <!-- 게시글 본문 미리보기 -->
         <TextView
             android:id="@+id/txtDescription"
@@ -59,41 +64,90 @@
             android:maxLines="2"
             android:ellipsize="end"
             tools:text="게시글 본문 내용이 두 줄까지 미리보기로 표시되는 영역입니다." />
-        <!-- 하단 좋아요 영역 -->
+
+        <!-- 하단 좋아요 + 댓글 영역 -->
         <LinearLayout
-            android:id="@+id/layoutLike"
+            android:id="@+id/layoutBottom"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/txtDescription"
             android:layout_alignParentEnd="true"
             android:layout_marginTop="12dp"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:elevation="4dp"
-            android:stateListAnimator="@null"
-            android:padding="6dp">
-            <ImageView
-                android:id="@+id/imgLike"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:src="@drawable/ic_favorite_border"
-                android:clickable="false"
-                android:focusable="false"
-                app:tint="#3F7BFF" />
-            <TextView
-                android:id="@+id/txtLikeCount"
+            android:gravity="center_vertical">
+
+            <!-- 좋아요 -->
+            <LinearLayout
+                android:id="@+id/layoutLike"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:textColor="#3F7BFF"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:clickable="false"
-                android:focusable="false"
-                tools:text="0" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:elevation="4dp"
+                android:stateListAnimator="@null"
+                android:padding="6dp">
+
+                <ImageView
+                    android:id="@+id/imgLike"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_favorite_border"
+                    android:clickable="false"
+                    android:focusable="false"
+                    app:tint="#3F7BFF" />
+
+                <TextView
+                    android:id="@+id/txtLikeCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:textColor="#3F7BFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:clickable="false"
+                    android:focusable="false"
+                    tools:text="0" />
+
+            </LinearLayout>
+
+            <!-- 댓글 -->
+            <LinearLayout
+                android:id="@+id/layoutComment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="6dp">
+
+                <ImageView
+                    android:id="@+id/imgComment"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_comment"
+                    android:clickable="false"
+                    android:focusable="false"
+                    app:tint="#3F7BFF" />
+
+                <TextView
+                    android:id="@+id/txtCommentCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:textColor="#3F7BFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:clickable="false"
+                    android:focusable="false"
+                    tools:text="0" />
+
+            </LinearLayout>
+
         </LinearLayout>
+
     </RelativeLayout>
+
 </androidx.cardview.widget.CardView>

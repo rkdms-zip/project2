@@ -351,7 +351,7 @@ public class PostDetailActivity extends AppCompatActivity {
                 // 하트 색상을 회색(또는 기본 아이콘 색상)으로 변경 (#757575)
                 androidx.core.widget.ImageViewCompat.setImageTintList(
                         imgLike,
-                        android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#757575"))
+                        android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#3F7BFF"))
                 );
             }
         }
