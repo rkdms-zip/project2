@@ -59,6 +59,7 @@ public class PostDetailActivity extends AppCompatActivity {
     private List<Comment> commentList = new ArrayList<>();
     private EditText edtCommentInput;
     private Button btnSubmitComment;
+    private TextView txtCommentCount;
 
     private int postId = -1;
     private static final int EDIT_REQUEST_CODE = 100;
@@ -94,6 +95,7 @@ public class PostDetailActivity extends AppCompatActivity {
             imgLike.setOnClickListener(v -> toggleLike());
         }
 
+        txtCommentCount = findViewById(R.id.txtCommentCount);
         recyclerComments = findViewById(R.id.recyclerComments);
         recyclerComments.setLayoutManager(new LinearLayoutManager(this));
         commentAdapter = new CommentAdapter(commentList);
@@ -388,9 +390,17 @@ public class PostDetailActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<List<Comment>> call, Response<List<Comment>> response) {
                 if (response.isSuccessful() && response.body() != null) {
+
+                    Log.d("COMMENT_TEST", "서버에서 받은 댓글 수: " + response.body().size());
+
                     commentList.clear();
                     commentList.addAll(response.body());
+
                     commentAdapter.notifyDataSetChanged();
+
+                    txtCommentCount.setText(
+                            String.valueOf(commentAdapter.getItemCount())
+                    );
                 }
             }
 
