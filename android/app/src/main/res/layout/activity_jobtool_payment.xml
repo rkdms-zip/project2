@@ -63,7 +63,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_pro_service_badge"
-                    android:text="청온 PRO"
+                    android:text="PRO"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:textColor="#2563EB" />
@@ -161,7 +161,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_pro_service_badge"
-                    android:text="토스페이먼츠"
+                    android:text="토스페이먼츠 · 테스트 결제"
                     android:textSize="15sp"
                     android:textColor="#2563EB" />
 

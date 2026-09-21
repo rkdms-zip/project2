@@ -175,6 +175,7 @@
             android:textColor="#222222"
             android:textSize="16sp"
             android:textStyle="bold" />
+        
 
         <!-- 챗봇 -->
         <TextView
@@ -259,42 +260,7 @@
                 android:text="정책 캘린더"
                 android:textColor="#555555"
                 android:textSize="14sp" />
-            <!-- 취업 도구 -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:text="취업 도구"
-                android:textColor="#2563EB"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/drawerResume"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:paddingStart="48dp"
-                android:paddingEnd="24dp"
-                android:text="자소서 첨삭"
-                android:textColor="#555555"
-                android:textSize="14sp" />
-            <TextView
-                android:id="@+id/drawerInterview"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:paddingStart="48dp"
-                android:paddingEnd="24dp"
-                android:text="면접 질문 생성"
-                android:textColor="#555555"
-                android:textSize="14sp" />
+
             <!-- 커뮤니티 -->
             <TextView
                 android:layout_width="match_parent"
@@ -353,6 +319,65 @@
                 android:paddingStart="48dp"
                 android:paddingEnd="24dp"
                 android:text="좋아요 누른 게시물"
+                android:textColor="#555555"
+                android:textSize="14sp" />
+
+            <!-- 취업 도구 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="취업 도구"
+                    android:textColor="#2563EB"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pro_service_badge"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp"
+                    android:text="PRO"
+                    android:textColor="#2563EB"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/drawerResume"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="48dp"
+                android:paddingEnd="24dp"
+                android:text="자소서 첨삭"
+                android:textColor="#555555"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/drawerInterview"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="48dp"
+                android:paddingEnd="24dp"
+                android:text="면접 질문 생성"
                 android:textColor="#555555"
                 android:textSize="14sp" />
             <!-- 설정 -->

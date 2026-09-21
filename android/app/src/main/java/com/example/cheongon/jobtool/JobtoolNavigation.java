@@ -14,7 +14,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-/** Shared confirmation for the bottom menu and drawer entry points. */
+
 public final class JobtoolNavigation {
     private static final Set<Activity> checking = Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -48,7 +48,6 @@ public final class JobtoolNavigation {
             if (activity.getSharedPreferences("loginInfo", 0).getBoolean("isLoggedIn", false)) {
                 showLogin(activity);
             } else {
-                // 비회원도 구매 안내 화면은 열 수 있습니다.
                 showPurchasePrompt(activity);
             }
             return;
@@ -119,7 +118,7 @@ public final class JobtoolNavigation {
     private static void showLogin(Activity activity) {
         new AlertDialog.Builder(activity)
                 .setTitle("구매 내역 확인")
-                .setMessage("구매 내역 확인에는 재로그인이 필요해요.\n구매 페이지로 이동하시겠습니까?")
+                .setMessage("구매 내역 확인에는 로그인이 필요해요.\n구매 페이지로 이동하시겠습니까?")
                 .setPositiveButton("예", (dialog, which) -> openPurchasePage(activity))
                 .setNeutralButton("다시 로그인", (dialog, which) -> {
                     activity.startActivity(new Intent(activity, LoginActivity.class)

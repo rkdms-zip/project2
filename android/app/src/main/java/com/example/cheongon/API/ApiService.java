@@ -30,6 +30,11 @@ public interface ApiService {
             @retrofit2.http.Header("Authorization") String authorization
     );
 
+    @POST("api/jobtool/payment-order")
+    Call<Map<String, Object>> createJobtoolPaymentOrder(
+            @retrofit2.http.Header("Authorization") String authorization
+    );
+
     @GET("api/policy")
     Call<List<Map<String, Object>>> getPolicies();
 

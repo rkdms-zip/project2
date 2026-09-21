@@ -45,6 +45,17 @@ const jobtoolAccess = createJobtoolAccess(async (sql, values) => (await db.promi
 const authenticate = createAuthenticate(async (sql, values) => (await db.promise().query(sql, values))[0]);
 app.get('/api/jobtool/access', authenticate, jobtoolAccess.status);
 
+// Use the same cloud DB configuration as this server, with dedicated transactional connections.
+const paymentPool = mysql.createPool({
+  host: db.config.host,
+  port: db.config.port,
+  user: db.config.user,
+  password: db.config.password,
+  database: db.config.database,
+  connectionLimit: 4,
+}).promise();
+require('./toss-payments').installTossPayments(app, { pool: paymentPool, authenticate });
+
 db.connect((err) => {
   if (err) {
     console.error("DB 연결 실패:", err);
