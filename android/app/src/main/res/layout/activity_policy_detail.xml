@@ -8,12 +8,14 @@
     android:layout_height="match_parent"
     android:background="#F5F6F8"
     tools:context=".recommendation.PolicyDetailActivity">
+
     <!-- =========================
          메인 화면 영역
          ========================= -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
+
         <!-- 공통 상단바 -->
         <include
             android:id="@+id/topHeader"
@@ -23,6 +25,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
+
         <!-- =========================
              상세정보 내용 (스크롤 영역)
              ========================= -->
@@ -300,7 +303,7 @@
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="30dp"
+                    android:layout_marginBottom="24dp"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp">
@@ -328,8 +331,63 @@
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
+                <!-- =========================
+                     중앙 하단 찜(추천) 버튼 영역
+                     ========================= -->
+                <LinearLayout
+                    android:id="@+id/layoutLike"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="30dp"
+                    android:background="@drawable/bg_round"
+                    android:backgroundTint="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingLeft="24dp"
+                    android:paddingRight="24dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <!-- 파란 하늘색 동그라미 배경 박스 -->
+                    <FrameLayout
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/circle"
+                        android:backgroundTint="#F8F9FC">
+
+                        <!-- 빈 하트 / 채워진 하트 아이콘 -->
+                        <ImageView
+                            android:id="@+id/imgLike"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:src="@drawable/ic_favorite_border"
+                            app:tint="#2563EB"
+                            android:contentDescription="찜하기 버튼" />
+                    </FrameLayout>
+
+                    <!-- 하트 아래 찜 개수 텍스트 -->
+                    <TextView
+                        android:id="@+id/txtLikeCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:textColor="#2563EB"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="0" />
+                </LinearLayout>
+
             </LinearLayout>
         </ScrollView>
+
         <!-- 공통 하단바 -->
         <include
             android:id="@+id/bottomMenu"
@@ -339,6 +397,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
+
         <!-- 공통 챗봇 플로팅 버튼 포함 -->
         <include
             layout="@layout/layout_floating_chatbot"
@@ -348,7 +407,9 @@
             android:layout_marginBottom="96dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
+
     <!-- 햄버거 메뉴 -->
     <include
         android:id="@+id/drawerMenuInclude"
@@ -356,4 +417,5 @@
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="end" />
+
 </androidx.drawerlayout.widget.DrawerLayout>
