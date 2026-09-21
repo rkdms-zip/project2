@@ -175,6 +175,23 @@
             android:textColor="#222222"
             android:textSize="16sp"
             android:textStyle="bold" />
+
+        <!-- 챗봇 -->
+        <TextView
+            android:id="@+id/drawerChatbot"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:drawableStart="@drawable/home_g"
+            android:drawablePadding="18dp"
+            android:gravity="center_vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="챗봇"
+            android:textColor="#222222"
+            android:textSize="16sp"
+            android:textStyle="bold" />
         <!-- 로그인 후 메뉴 -->
         <LinearLayout
             android:id="@+id/layoutLoginMenu"

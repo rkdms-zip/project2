@@ -3,7 +3,9 @@ package com.example.cheongon.recommendation;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,7 +16,6 @@ import com.example.cheongon.R;
 import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
-import com.example.cheongon.main.TopHeader;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Map;
@@ -26,8 +27,9 @@ import retrofit2.Response;
 public class PolicyDetailActivity extends AppCompatActivity {
 
     private ImageView btnBack;
-    private TextView tvCategory, tvPolicyTitle, tvApplyPeriod, tvApplyLink;
-    private TextView tvOrganization, tvAgeRange, tvDescription;
+    private TextView tvCategory, tvPolicyTitle, tvBenefitAmount, tvOrganization, tvApplyPeriod, tvApplyLink;
+    private TextView tvSupportContent, tvDescription, tvAgeRange, tvIncomeCondition, tvEmploymentCondition, tvRegion, tvApplyCondition, tvApplicationMethod;
+    private LinearLayout layoutBenefit;
 
     private String policyId;
     private Hamburger hamburger;
@@ -37,15 +39,15 @@ public class PolicyDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_policy_detail);
 
-        // 1. 공통 컴포넌트 초기화 (ConditionInputActivity와 동일한 방식)
+        // 1. 공통 컴포넌트 초기화
         hamburger = new Hamburger(this);
-        new TopHeader(this);
+        new com.example.cheongon.main.TopHeader(this);
         new BottomMenu(this);
 
         // 챗봇 플로팅 버튼 동작 활성화
         FloatingChatbotHelper.init(this);
 
-        // 2. 인텐트로부터 정책 ID 받아오기 (문자열 및 숫자 모두 안전하게 대응)
+        // 2. 인텐트로부터 정책 ID 받아오기
         policyId = getIntent().getStringExtra("policy_id");
         if (policyId == null) {
             policyId = getIntent().getStringExtra("POLICY_ID");
@@ -80,11 +82,22 @@ public class PolicyDetailActivity extends AppCompatActivity {
         btnBack = findViewById(R.id.btnBack);
         tvCategory = findViewById(R.id.tvCategory);
         tvPolicyTitle = findViewById(R.id.tvPolicyTitle);
+        tvBenefitAmount = findViewById(R.id.tvBenefitAmount);
+        tvOrganization = findViewById(R.id.tvOrganization);
         tvApplyPeriod = findViewById(R.id.tvApplyPeriod);
         tvApplyLink = findViewById(R.id.tvApplyLink);
-        tvOrganization = findViewById(R.id.tvOrganization);
-        tvAgeRange = findViewById(R.id.tvAgeRange);
+
+        tvSupportContent = findViewById(R.id.tvSupportContent);
         tvDescription = findViewById(R.id.tvDescription);
+
+        tvAgeRange = findViewById(R.id.tvAgeRange);
+        tvIncomeCondition = findViewById(R.id.tvIncomeCondition);
+        tvEmploymentCondition = findViewById(R.id.tvEmploymentCondition);
+        tvRegion = findViewById(R.id.tvRegion);
+        tvApplyCondition = findViewById(R.id.tvApplyCondition);
+
+        tvApplicationMethod = findViewById(R.id.tvApplicationMethod);
+        layoutBenefit = findViewById(R.id.layoutBenefit);
     }
 
     private void setupListeners() {
@@ -96,7 +109,6 @@ public class PolicyDetailActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // 화면에 다시 돌아올 때 햄버거 메뉴의 로그인 정보 새로고침
         if (hamburger != null) {
             hamburger.updateLoginState();
         }
@@ -104,7 +116,6 @@ public class PolicyDetailActivity extends AppCompatActivity {
 
     private void loadPolicyData() {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
-
         Call<Map<String, Object>> call = apiService.getPolicyDetail(policyId);
 
         call.enqueue(new Callback<Map<String, Object>>() {
@@ -115,37 +126,82 @@ public class PolicyDetailActivity extends AppCompatActivity {
                     Map<String, Object> policy = (Map<String, Object>) resBody.get("policy");
 
                     if (policy != null) {
-                        // 제목
-                        String title = (String) policy.get("title");
+                        // 1. 정책 제목
+                        String title = (String) policy.get("policy_name"); // DB 컬럼명 맞춤 (기존 title에서 수정)
+                        if (title == null) title = (String) policy.get("title"); // 혹시 모를 호환성
                         tvPolicyTitle.setText(title != null ? title : "-");
 
-                        // 카테고리
+                        // 2. 카테고리 & 서브카테고리 조합
                         String category = (String) policy.get("category");
-                        tvCategory.setText(category != null ? category : "청년정책 > 주거지원");
+                        String categorySub = (String) policy.get("category_sub");
+                        String categoryText = (category != null ? category : "청년정책");
+                        if (categorySub != null && !categorySub.isEmpty()) {
+                            categoryText += " > " + categorySub;
+                        }
+                        tvCategory.setText(categoryText);
 
-                        // 기간
-                        String period = (String) policy.get("period");
-                        tvApplyPeriod.setText("신청기간: " + (period != null ? period : "상시"));
-
-                        // 기관
-                        String org = (String) policy.get("organization");
-                        tvOrganization.setText("지원 기관: " + (org != null ? org : "-"));
-
-                        // 나이 제한
-                        Object minAgeObj = policy.get("min_age");
-                        Object maxAgeObj = policy.get("max_age");
-                        if (minAgeObj != null && maxAgeObj != null) {
-                            tvAgeRange.setText("지원 나이: " + minAgeObj + "세 ~ " + maxAgeObj + "세");
+                        // 3. 지원 혜택 금액 강조
+                        String benefit = (String) policy.get("benefit_amount");
+                        if (benefit != null && !benefit.isEmpty() && !benefit.equals("-")) {
+                            layoutBenefit.setVisibility(View.VISIBLE);
+                            tvBenefitAmount.setText(benefit);
                         } else {
-                            tvAgeRange.setText("지원 나이: 제한 없음");
+                            layoutBenefit.setVisibility(View.GONE); // 금액 정보 없으면 배너 숨김
                         }
 
-                        // 지원 내용 / 상세 정보 합쳐서 보여주기
-                        String desc = (String) policy.get("description");
-                        String support = (String) policy.get("support_content");
-                        tvDescription.setText("지원 내용:\n" + (desc != null ? desc : "-") + "\n\n상세 정보:\n" + (support != null ? support : ""));
+                        // 4. 기관 및 기간
+                        String org = (String) policy.get("organization");
+                        tvOrganization.setText("지원 기관: " + (org != null && !org.isEmpty() ? org : "-"));
 
-                        // 신청 링크 처리
+                        String startDate = (String) policy.get("start_date");
+                        String endDate = (String) policy.get("end_date");
+                        if (startDate != null || endDate != null) {
+                            String periodStr = (startDate != null ? startDate : "") + " ~ " + (endDate != null ? endDate : "상시");
+                            tvApplyPeriod.setText("신청 기간: " + periodStr);
+                        } else {
+                            tvApplyPeriod.setText("신청 기간: 상시 신청");
+                        }
+
+                        // 5. 지원 내용 및 개요
+                        String support = (String) policy.get("support_content");
+                        tvSupportContent.setText(support != null && !support.isEmpty() ? support : "지원 내용 정보가 없습니다.");
+
+                        String desc = (String) policy.get("description");
+                        tvDescription.setText(desc != null && !desc.isEmpty() ? desc : "상세 개요가 없습니다.");
+
+                        // 6. 자격 조건 (나이, 소득, 취업, 지역)
+                        Object minAge = policy.get("min_age");
+                        Object maxAge = policy.get("max_age");
+                        if (minAge != null || maxAge != null) {
+                            tvAgeRange.setText("• 연령 조건: " + (minAge != null ? minAge : "0") + "세 ~ " + (maxAge != null ? maxAge : "제한없음") + "세");
+                        } else {
+                            tvAgeRange.setText("• 연령 조건: 제한 없음");
+                        }
+
+                        String income = (String) policy.get("income_condition");
+                        if (income == null || income.isEmpty()) {
+                            Object minInc = policy.get("min_income");
+                            Object maxInc = policy.get("max_income");
+                            if (minInc != null || maxInc != null) {
+                                income = "소득 기준 충족자";
+                            }
+                        }
+                        tvIncomeCondition.setText("• 소득 조건: " + (income != null && !income.isEmpty() ? income : "제한 없음"));
+
+                        String employment = (String) policy.get("employment_condition");
+                        tvEmploymentCondition.setText("• 취업 상태: " + (employment != null && !employment.isEmpty() ? employment : "제한 없음"));
+
+                        String region = (String) policy.get("region");
+                        tvRegion.setText("• 거주 지역: " + (region != null && !region.isEmpty() ? region : "전국"));
+
+                        String applyCondition = (String) policy.get("apply_condition");
+                        tvApplyCondition.setText(applyCondition != null && !applyCondition.isEmpty() ? applyCondition : "추가 신청 자격 요건이 없습니다.");
+
+                        // 7. 신청 방법
+                        String appMethod = (String) policy.get("application_method");
+                        tvApplicationMethod.setText(appMethod != null && !appMethod.isEmpty() ? appMethod : "온라인 또는 방문 접수");
+
+                        // 8. 신청 링크 처리
                         String applyUrl = (String) policy.get("apply_url");
                         if (applyUrl != null && !applyUrl.isEmpty()) {
                             if (!applyUrl.startsWith("http://") && !applyUrl.startsWith("https://")) {
@@ -173,5 +229,4 @@ public class PolicyDetailActivity extends AppCompatActivity {
             }
         });
     }
-
 }
