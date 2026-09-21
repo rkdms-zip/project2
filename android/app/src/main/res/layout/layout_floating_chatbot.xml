@@ -10,8 +10,8 @@
     android:focusable="true">
 
     <ImageView
-        android:layout_width="45dp"
-        android:layout_height="45dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_gravity="center"
         android:contentDescription="챗봇 열기"
         android:scaleType="fitCenter"
