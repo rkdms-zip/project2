@@ -41,10 +41,6 @@ public class BookmarkActivity extends AppCompatActivity {
     private final List<Bookmark> bookmarkList =
             new ArrayList<>();
 
-    // 서버에서 가져온 전체 추천 결과
-    private final List<Recommendation> recommendationList =
-            new ArrayList<>();
-
     // 실제 찜 화면에 보여줄 추천 정책
     private final List<Recommendation> bookmarkedPolicyList =
             new ArrayList<>();
@@ -166,9 +162,8 @@ public class BookmarkActivity extends AppCompatActivity {
                                                     + bookmarkList.size()
                                     );
 
-                                    // 찜 목록을 받은 다음
-                                    // 추천 결과 조회
-                                    loadRecommendations();
+                                    // bookmarkList(진짜 찜한 정책)를 그대로 화면에 표시
+                                    buildBookmarkedList();
 
                                 } else {
 
@@ -196,110 +191,33 @@ public class BookmarkActivity extends AppCompatActivity {
                 );
     }
 
-    // 추천 결과 조회
-    private void loadRecommendations() {
-
-        ApiService apiService =
-                ApiClient.getClient()
-                        .create(ApiService.class);
-
-        apiService.getRecommendations(usersId)
-                .enqueue(
-                        new Callback<List<Recommendation>>() {
-
-                            @Override
-                            public void onResponse(
-                                    Call<List<Recommendation>> call,
-                                    Response<List<Recommendation>> response
-                            ) {
-
-                                if (response.isSuccessful()
-                                        && response.body() != null) {
-
-                                    recommendationList.clear();
-
-                                    recommendationList.addAll(
-                                            response.body()
-                                    );
-
-                                    // 점수 확인
-                                    for (Recommendation recommendation
-                                            : recommendationList) {
-
-                                        Log.d(
-                                                "BOOKMARK_SCORE",
-                                                "id="
-                                                        + recommendation.getId()
-                                                        + " / title="
-                                                        + recommendation.getTitle()
-                                                        + " / score="
-                                                        + recommendation.getScore()
-                                        );
-                                    }
-
-                                    // 찜과 추천 결과 매칭
-                                    matchBookmarks();
-
-                                } else {
-
-                                    Log.e(
-                                            "BOOKMARK",
-                                            "추천 결과 조회 실패: "
-                                                    + response.code()
-                                    );
-                                }
-                            }
-
-                            @Override
-                            public void onFailure(
-                                    Call<List<Recommendation>> call,
-                                    Throwable t
-                            ) {
-
-                                Log.e(
-                                        "BOOKMARK",
-                                        "추천 결과 서버 연결 실패",
-                                        t
-                                );
-                            }
-                        }
-                );
-    }
-
-    // 추천 결과 중 찜한 정책만 추출
-    private void matchBookmarks() {
+    // bookmarkList(진짜 찜한 정책)를 화면용 Recommendation 리스트로 변환
+    private void buildBookmarkedList() {
 
         bookmarkedPolicyList.clear();
 
-        for (Recommendation recommendation
-                : recommendationList) {
+        for (Bookmark bookmark : bookmarkList) {
 
-            for (Bookmark bookmark
-                    : bookmarkList) {
+            Recommendation policy = new Recommendation(
+                    bookmark.getPolicy_id(),
+                    bookmark.getTitle(),
+                    bookmark.getDescription(),
+                    bookmark.getRegion(),
+                    bookmark.getCategory(),
+                    bookmark.getEnd_date(),
+                    bookmark.getApply_url(),
+                    bookmark.getScore()
+            );
 
-                if (recommendation.getId() != null
-                        && recommendation.getId().equals(
-                        bookmark.getPolicy_id()
-                )) {
+            bookmarkedPolicyList.add(policy);
 
-                    bookmarkedPolicyList.add(
-                            recommendation
-                    );
-
-                    Log.d(
-                            "BOOKMARK_MATCH",
-                            "매칭 성공: "
-                                    + recommendation.getId()
-                                    + " / "
-                                    + recommendation.getTitle()
-                                    + " / "
-                                    + recommendation.getScore()
-                                    + "점"
-                    );
-
-                    break;
-                }
-            }
+            Log.d(
+                    "BOOKMARK_MATCH",
+                    "찜 목록 표시: "
+                            + policy.getId()
+                            + " / "
+                            + policy.getTitle()
+            );
         }
 
         policyAdapter.notifyDataSetChanged();
@@ -313,7 +231,8 @@ public class BookmarkActivity extends AppCompatActivity {
         );
     }
 
-    private void updateCount() {
+    // ~~추가~~ : 누락되어 있던 개수 텍스트 갱신 메서드 복구
+    private void updateCount() { // ~~추가~~
 
         txtCount.setText(
                 "찜한 정책 목록 "
@@ -321,6 +240,7 @@ public class BookmarkActivity extends AppCompatActivity {
                         + "개"
         );
     }
+    // ~~추가 끝~~
 
     // 정렬 메뉴
     private void showSortMenu() {
@@ -528,5 +448,9 @@ public class BookmarkActivity extends AppCompatActivity {
         if (hamburger != null) {
             hamburger.updateLoginState();
         }
+
+        // 다른 화면(상세페이지 등)에서 찜을 해제/추가하고 돌아왔을 때
+        // 찜 목록이 최신 상태로 보이도록 재조회
+        loadBookmarks();
     }
 }

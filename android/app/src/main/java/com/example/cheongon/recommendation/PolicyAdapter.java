@@ -189,39 +189,20 @@ public class PolicyAdapter
             );
         }
 
-        // 하트 클릭 (하트를 누를 때는 상세화면으로 넘어가지 않고 찜 기능만 동작하도록 이벤트 차단)
+        // ~~변경 시작~~ : 하트 클릭 시 addBookmark/deleteBookmark 두 개로 분기하던 로직을
+        // PolicyDetailActivity와 동일한 /api/bookmark/toggle 하나로 통일
+        // (상세페이지 하트 ↔ 목록 하트 ↔ 찜 목록화면이 전부 같은 데이터 소스를 씀)
         holder.imgBookmark.setOnClickListener(view -> {
-            // 아래 리스너를 등록하면 두 번째 클릭부터 찜 추가/취소가 실행되지 않음.
-            // view.setOnClickListener(v -> {
-            //     v.setClickable(true);
-            // });
 
-            Bookmark currentBookmark =
-                    findBookmark(
-                            policy.getId()
-                    );
+            boolean currentlyBookmarked =
+                    findBookmark(policy.getId()) != null;
 
-            if (currentBookmark != null) {
-                // 찜 해제
-                deleteBookmark(
-                        holder,
-                        currentBookmark,
-                        policy
-                );
-            } else {
-                // 찜 화면에서는 모든 정책이
-                // 이미 찜 상태이므로 추가 기능 사용 안 함
-                if (!bookmarkMode) {
-                    addBookmark(
-                            holder,
-                            policy
-                    );
-                }
-            }
+            toggleBookmarkApi(holder, policy, currentlyBookmarked); // ~~추가~~
         });
+        // ~~변경 끝~~
     }
 
-    // 정책 ID로 찜 찾기
+    // 정책 ID로 찜 찾기 (기존 그대로, 수정 없음)
     private Bookmark findBookmark(
             String policyId
     ) {
@@ -242,10 +223,13 @@ public class PolicyAdapter
         return null;
     }
 
-    // 찜 추가
-    private void addBookmark(
-            PolicyViewHolder holder,
-            Recommendation policy
+    // ~~변경 시작~~ : 기존 addBookmark(...) / deleteBookmark(...) 두 메서드를
+    // 이 메서드 하나로 통합. PolicyDetailActivity의 toggleBookmark()와 동일한 API를 호출하므로
+    // 상세페이지에서 찜해도, 목록에서 찜해도 같은 bookmark 테이블 데이터를 공유하게 됨.
+    private void toggleBookmarkApi( // ~~추가~~ (기존 addBookmark/deleteBookmark 대체)
+                                    PolicyViewHolder holder,
+                                    Recommendation policy,
+                                    boolean currentlyBookmarked
     ) {
         ApiService apiService =
                 ApiClient
@@ -267,7 +251,7 @@ public class PolicyAdapter
                 policy.getId()
         );
 
-        apiService.addBookmark(request)
+        apiService.toggleBookmark(request)
                 .enqueue(
                         new Callback<Map<String, Object>>() {
                             @Override
@@ -277,136 +261,83 @@ public class PolicyAdapter
                             ) {
                                 if (response.isSuccessful()
                                         && response.body() != null) {
-                                    Object bookmarkIdObject =
-                                            response.body()
-                                                    .get(
-                                                            "bookmark_id"
-                                                    );
 
-                                    if (bookmarkIdObject == null) {
+                                    Map<String, Object> body =
+                                            response.body();
+
+                                    boolean nowBookmarked =
+                                            Boolean.TRUE.equals(
+                                                    body.get("bookmarked")
+                                            );
+
+                                    if (nowBookmarked) {
+                                        // 찜 추가된 상태
+                                        if (findBookmark(policy.getId()) == null) {
+                                            // bookmark_id는 toggle 응답에 없으므로 0으로 두되,
+                                            // 이후 삭제도 항상 toggle API(policy_id 기준)를 쓰므로 문제 없음
+                                            bookmarkList.add(
+                                                    new Bookmark(0, policy.getId())
+                                            );
+                                        }
+
+                                        holder.imgBookmark
+                                                .setImageResource(
+                                                        R.drawable.ic_favorite
+                                                );
+
                                         Snackbar.make(
                                                 holder.itemView,
-                                                "찜 정보를 불러오지 못했습니다.",
+                                                "♥  찜 목록에 추가했어요",
                                                 Snackbar.LENGTH_SHORT
                                         ).show();
 
-                                        return;
-                                    }
-
-                                    int bookmarkId =
-                                            ((Number) bookmarkIdObject)
-                                                    .intValue();
-
-                                    Bookmark newBookmark =
-                                            new Bookmark(
-                                                    bookmarkId,
-                                                    policy.getId()
-                                            );
-
-                                    bookmarkList.add(
-                                            newBookmark
-                                    );
-
-                                    holder.imgBookmark
-                                            .setImageResource(
-                                                    R.drawable.ic_favorite
-                                            );
-
-                                    Snackbar.make(
-                                            holder.itemView,
-                                            "♥  찜 목록에 추가했어요",
-                                            Snackbar.LENGTH_SHORT
-                                    ).show();
-                                } else {
-                                    Snackbar.make(
-                                            holder.itemView,
-                                            "찜 추가에 실패했습니다.",
-                                            Snackbar.LENGTH_SHORT
-                                    ).show();
-                                }
-                            }
-
-                            @Override
-                            public void onFailure(
-                                    Call<Map<String, Object>> call,
-                                    Throwable t
-                            ) {
-                                Snackbar.make(
-                                        holder.itemView,
-                                        "서버 연결 실패",
-                                        Snackbar.LENGTH_SHORT
-                                ).show();
-                            }
-                        }
-                );
-    }
-
-    // 찜 삭제
-    private void deleteBookmark(
-            PolicyViewHolder holder,
-            Bookmark bookmark,
-            Recommendation policy
-    ) {
-        ApiService apiService =
-                ApiClient
-                        .getClient()
-                        .create(
-                                ApiService.class
-                        );
-
-        apiService.deleteBookmark(
-                        bookmark.getBookmark_id()
-                )
-                .enqueue(
-                        new Callback<Map<String, Object>>() {
-                            @Override
-                            public void onResponse(
-                                    Call<Map<String, Object>> call,
-                                    Response<Map<String, Object>> response
-                            ) {
-                                if (response.isSuccessful()) {
-                                    // 북마크 목록에서 삭제
-                                    bookmarkList.remove(
-                                            bookmark
-                                    );
-
-                                    if (bookmarkMode) {
-                                        // 찜 화면에서는 카드 자체 삭제
-                                        int currentPosition =
-                                                holder.getBindingAdapterPosition();
-
-                                        if (currentPosition
-                                                != RecyclerView.NO_POSITION) {
-                                            policyList.remove(
-                                                    currentPosition
-                                            );
-
-                                            notifyItemRemoved(
-                                                    currentPosition
-                                            );
-
-                                            // 찜 목록 개수 갱신
-                                            if (onBookmarkRemoved != null) {
-                                                onBookmarkRemoved.run();
-                                            }
-                                        }
                                     } else {
-                                        // 추천 화면에서는 빈 하트로 변경
-                                        holder.imgBookmark
-                                                .setImageResource(
-                                                        R.drawable.ic_favorite_border
+                                        // 찜 해제된 상태
+                                        Bookmark existing =
+                                                findBookmark(policy.getId());
+
+                                        if (existing != null) {
+                                            bookmarkList.remove(existing);
+                                        }
+
+                                        if (bookmarkMode) {
+                                            // 찜 목록 화면에서는 카드 자체를 삭제
+                                            int currentPosition =
+                                                    holder.getBindingAdapterPosition();
+
+                                            if (currentPosition
+                                                    != RecyclerView.NO_POSITION) {
+                                                policyList.remove(
+                                                        currentPosition
                                                 );
+
+                                                notifyItemRemoved(
+                                                        currentPosition
+                                                );
+
+                                                if (onBookmarkRemoved != null) {
+                                                    onBookmarkRemoved.run();
+                                                }
+                                            }
+                                        } else {
+                                            // 추천/목록 화면에서는 빈 하트로 변경
+                                            holder.imgBookmark
+                                                    .setImageResource(
+                                                            R.drawable.ic_favorite_border
+                                                    );
+                                        }
+
+                                        Snackbar.make(
+                                                holder.itemView,
+                                                "♥  찜에서 삭제했어요",
+                                                Snackbar.LENGTH_SHORT
+                                        ).show();
                                     }
 
-                                    Snackbar.make(
-                                            holder.itemView,
-                                            "♥  찜에서 삭제했어요",
-                                            Snackbar.LENGTH_SHORT
-                                    ).show();
                                 } else {
                                     Snackbar.make(
                                             holder.itemView,
-                                            "찜 해제에 실패했습니다.",
+                                            "찜 처리에 실패했습니다.",
                                             Snackbar.LENGTH_SHORT
                                     ).show();
                                 }
@@ -426,6 +357,7 @@ public class PolicyAdapter
                         }
                 );
     }
+    // ~~변경 끝~~ (기존 addBookmark(...), deleteBookmark(...) 메서드는 삭제합니다)
 
     @Override
     public int getItemCount() {
