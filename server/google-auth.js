@@ -2,10 +2,11 @@ const crypto = require("node:crypto");
 const { signupTerms, validateSignupConsent } = require("./signup-terms");
 
 // ID tokens are verified on BOTH lookup and completion. No pending user is stored.
-function createGoogleAuth({ query, verifyToken, hashPassword }) {
+function createGoogleAuth({ query, verifyToken, hashPassword, issueToken = () => undefined }) {
   const userResponse = user => ({
     id: user.users_id, user_id: user.name,
     email: user.email, auth_provider: "google",
+    access_token: issueToken(user.users_id),
   });
   async function identity(req) {
     if (req.body.provider !== "google" || typeof req.body.id_token !== "string") {

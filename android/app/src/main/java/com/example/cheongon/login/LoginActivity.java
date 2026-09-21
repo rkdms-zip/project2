@@ -38,6 +38,13 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         com.example.cheongon.mypage.NotificationSession.initialize(this);
+        if (getSharedPreferences("loginInfo", MODE_PRIVATE).getBoolean("isLoggedIn", false)
+                && !getIntent().getBooleanExtra("forceReauthenticate", false)) {
+            startActivity(new Intent(this, Main.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_login);
 
         etId = findViewById(R.id.etId);
@@ -103,6 +110,8 @@ public class LoginActivity extends AppCompatActivity {
                             editor.putString("notificationToken",
                                     user.get("notificationToken") instanceof String
                                             ? (String) user.get("notificationToken") : "");
+                            editor.putString("accessToken", body.get("access_token") instanceof String
+                                    ? (String) body.get("access_token") : "");
                             editor.putInt("id", userId);
                             editor.putString("userName", userName);
                             editor.putString("email", email);

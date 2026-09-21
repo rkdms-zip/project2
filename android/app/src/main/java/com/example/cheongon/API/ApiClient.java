@@ -19,7 +19,7 @@ public class ApiClient {
                     .addInterceptor(chain -> {
                         String token = com.example.cheongon.mypage.NotificationSession.token();
                         okhttp3.Request.Builder request = chain.request().newBuilder();
-                        if (!token.isEmpty()) {
+                        if (chain.request().header("Authorization") == null && !token.isEmpty()) {
                             request.header("Authorization", "Bearer " + token);
                         }
                         return chain.proceed(request.build());

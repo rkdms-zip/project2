@@ -10,6 +10,7 @@ const cors = require("cors");
 const axios = require("axios");
 const { OAuth2Client } = require("google-auth-library");
 const { signupTerms, validateSignupConsent } = require("./signup-terms");
+const { issueToken, createAuthenticate, createJobtoolAccess } = require("./jobtool-access");
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
 
@@ -39,6 +40,10 @@ const db = mysql.createConnection({
   password: "HRrewHYjcUDcFEmzoyRSKtYwNaquTyXb",
   database: "cheongon",
 });
+
+const jobtoolAccess = createJobtoolAccess(async (sql, values) => (await db.promise().query(sql, values))[0]);
+const authenticate = createAuthenticate(async (sql, values) => (await db.promise().query(sql, values))[0]);
+app.get('/api/jobtool/access', authenticate, jobtoolAccess.status);
 
 db.connect((err) => {
   if (err) {
@@ -200,6 +205,7 @@ app.post("/login", async (req, res) => {
 
       res.json({
         message: "로그인 성공",
+        access_token: issueToken(user.users_id),
         user: {
           id: user.users_id,
           user_id: user.name,
@@ -213,6 +219,7 @@ app.post("/login", async (req, res) => {
 // 일반회원과 Google 회원은 이메일이 같아도 별개 계정이다.
 const { createGoogleAuth } = require("./google-auth");
 const googleAuth = createGoogleAuth({
+  issueToken,
   query: async (sql, values) => (await db.promise().query(sql, values))[0],
   hashPassword: bcrypt.hash,
   verifyToken: async idToken => {
@@ -1687,7 +1694,7 @@ const genAI = new GoogleGenerativeAI("AQ.Ab8RN6J_qEh0O3ZKp5BssRH8iETVuRB8c4qJLT7
 
 
 // 3. AI 자소서 첨삭 엔드포인트 추가
-app.post('/api/cover-letter/review', async (req, res) => {
+app.post('/api/cover-letter/review', authenticate, jobtoolAccess.requirePurchase, async (req, res) => {
     console.log("🔥 자소서 첨삭 요청 도착");
 
     try {
