@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.example.cheongon.R;
 import com.example.cheongon.community.BoardActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
+import com.example.cheongon.jobtool.JobToolActivity;
 
 public class BottomMenu {
     private final Activity activity;
@@ -18,11 +19,7 @@ public class BottomMenu {
         bind(R.id.btnHome, view -> open(Main.class, true));
         bind(R.id.btnPolicy, view -> open(ConditionInputActivity.class, false));
         bind(R.id.btnCommunity, view -> open(BoardActivity.class, false));
-        bind(R.id.btnCalendar, view -> new AlertDialog.Builder(activity)
-                .setTitle("취업 도구")
-                .setMessage("이력서 및 면접 도구는 준비 중입니다.")
-                .setPositiveButton("확인", null)
-                .show());
+        bind(R.id.btnCalendar, view -> open(JobToolActivity.class, false));
     }
 
     private void bind(int iconId, View.OnClickListener listener) {

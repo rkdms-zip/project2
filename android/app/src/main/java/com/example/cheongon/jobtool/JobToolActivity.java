@@ -1,7 +1,7 @@
 package com.example.cheongon.jobtool;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
@@ -11,6 +11,7 @@ import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
+import com.google.android.material.snackbar.Snackbar;
 
 public class JobToolActivity extends AppCompatActivity {
 
@@ -41,16 +42,28 @@ public class JobToolActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        // 버튼 A 클릭 시 (자소서 첨삭)
+        // 버튼 A 클릭 시 (자소서 첨삭 화면으로 이동)
         cardCoverLetter.setOnClickListener(v -> {
-            Toast.makeText(this, "자소서 첨삭 기능으로 이동합니다 📝", Toast.LENGTH_SHORT).show();
-            // TODO: 나중에 자소서 첨삭 화면 Intent 이동 코드를 여기에 작성하세요.
+
+            // CoverLetterEditActivity로 이동
+            Intent intent = new Intent(JobToolActivity.this, CoverLetterEditActivity.class);
+            startActivity(intent);
         });
 
-        // 버튼 B 클릭 시 (면접 질문 생성)
+        // 버튼 B 클릭 시 (면접 질문 생성 화면으로 이동)
         cardInterview.setOnClickListener(v -> {
-            Toast.makeText(this, "면접 질문 생성 기능으로 이동합니다 🎯", Toast.LENGTH_SHORT).show();
-            // TODO: 나중에 면접 질문 화면 Intent 이동 코드를 여기에 작성하세요.
+            // 햄버거 메뉴와 동일하게 로그인 상태 확인 후 이동
+            android.content.SharedPreferences loginPrefs = getSharedPreferences("loginInfo", MODE_PRIVATE);
+            boolean isLoggedIn = loginPrefs.getBoolean("isLoggedIn", false);
+
+            if (!isLoggedIn) {
+                Snackbar.make(findViewById(android.R.id.content), "로그인 후 이용해주세요", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+
+            // InterviewQuestionActivity로 이동
+            Intent intent = new Intent(JobToolActivity.this, InterviewQuestionActivity.class);
+            startActivity(intent);
         });
     }
 

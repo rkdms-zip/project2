@@ -112,6 +112,10 @@
         <activity
             android:name=".main.EditProfileActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".jobtool.JobToolActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

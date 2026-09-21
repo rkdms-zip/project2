@@ -21,6 +21,7 @@ import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.mypage.CalendarActivity;
 import com.example.cheongon.mypage.MyPageActivity;
+import com.example.cheongon.mypage.ChatbotActivity;
 import com.example.cheongon.main.SettingsActivity;
 import com.example.cheongon.recommendation.BookmarkActivity;
 import com.example.cheongon.recommendation.ConditionInputActivity;
@@ -45,6 +46,9 @@ public class Hamburger {
 
     // 홈
     private final TextView drawerHome;
+
+    // 홈
+    private final TextView drawerChatbot;
 
     // 정책 찾기
     private final TextView drawerPolicy;
@@ -103,6 +107,10 @@ public class Hamburger {
         // 홈
         drawerHome =
                 activity.findViewById(R.id.drawerHome);
+
+        // 챗봇
+        drawerChatbot =
+                activity.findViewById(R.id.drawerChatbot);
 
         // 정책 찾기
         drawerPolicy =
@@ -207,6 +215,19 @@ public class Hamburger {
 
             drawerLayout.closeDrawers();
         });
+
+        // 챗봇
+        drawerChatbot.setOnClickListener(view -> {
+            activity.startActivity(
+                    new Intent(
+                            activity,
+                            ChatbotActivity.class
+                    )
+            );
+
+            drawerLayout.closeDrawers();
+        });
+
 
         // 조건 설정
         drawerPolicy.setOnClickListener(view -> {
