@@ -495,6 +495,8 @@ app.post("/api/user/delete", (req, res) => {
 // 정책 상세 조회
 app.get("/api/policy/:policy_id", (req, res) => {
   const { policy_id } = req.params;
+  // ~~변경~~ : 상세페이지 진입 시 로그인 유저의 찜 여부까지 함께 내려주기 위해 쿼리스트링에서 users_id를 받음
+  const { users_id } = req.query; // ~~추가~~
 
   const sql = `
     SELECT *
@@ -519,7 +521,7 @@ app.get("/api/policy/:policy_id", (req, res) => {
 
     const policy = result[0];
 
-    // 좋아요 / 싫어요 조회
+    // 좋아요 / 싫어요 조회 (기존 그대로 유지)
     const statsSql = `
       SELECT
         SUM(CASE WHEN reaction = 'like' THEN 1 ELSE 0 END) AS likes,
@@ -537,65 +539,92 @@ app.get("/api/policy/:policy_id", (req, res) => {
         });
       }
 
-      // 댓글 조회
-      const commentSql = `
+      // ~~변경 시작~~ : 커뮤니티 추천(찜) 개수 + 내 찜 여부 조회 블록 추가
+      const bookmarkSql = `
         SELECT
-          c.comment_id,
-          c.comment_text,
-          u.name AS nick
-        FROM comment c
-        JOIN users u
-          ON c.users_id = u.users_id
-        WHERE c.policy_id = ?
-        ORDER BY c.created_at DESC
+          (SELECT COUNT(*) FROM bookmark WHERE policy_id = ?) AS bookmarkCount,
+          (CASE WHEN (SELECT COUNT(*) FROM bookmark WHERE policy_id = ? AND users_id = ?) > 0 THEN true ELSE false END) AS bookmarked
       `;
 
-      db.query(commentSql, [policy_id], (commentErr, commentResult) => {
-        if (commentErr) {
-          console.error("댓글 조회 오류:", commentErr);
+      db.query(
+        bookmarkSql,
+        [policy_id, policy_id, users_id || 0],
+        (bookmarkErr, bookmarkResult) => {
+          if (bookmarkErr) {
+            console.error("찜 통계 조회 오류:", bookmarkErr);
+            return res.status(500).json({
+              message: "찜 통계 조회 실패",
+            });
+          }
+          // ~~변경 끝~~
 
-          return res.status(500).json({
-            message: "댓글 조회 실패",
+          // 댓글 조회 (기존 그대로 유지)
+          const commentSql = `
+            SELECT
+              c.comment_id,
+              c.comment_text,
+              u.name AS nick
+            FROM comment c
+            JOIN users u
+              ON c.users_id = u.users_id
+            WHERE c.policy_id = ?
+            ORDER BY c.created_at DESC
+          `;
+
+          db.query(commentSql, [policy_id], (commentErr, commentResult) => {
+            if (commentErr) {
+              console.error("댓글 조회 오류:", commentErr);
+
+              return res.status(500).json({
+                message: "댓글 조회 실패",
+              });
+            }
+
+            res.json({
+              policy: {
+                policy_id: policy.policy_id,
+
+                title: policy.policy_name || "-",
+
+                period:
+                  `${policy.start_date || "-"} ~ ${policy.end_date || "상시"}`,
+
+                organization: policy.organization || "-",
+
+                min_age: policy.min_age,
+
+                max_age: policy.max_age,
+
+                description: policy.description || "-",
+
+                support_content: policy.support_content || "-",
+
+                apply_url: policy.apply_url || "",
+
+                category: policy.category || "-",
+
+                region: policy.region || "-",
+              },
+
+              stats: {
+                likes: statsResult[0].likes || 0,
+                dislikes: statsResult[0].dislikes || 0,
+              },
+
+              // ~~변경~~ : 응답에 찜(추천) 통계 필드 추가
+              bookmarkCount: bookmarkResult[0].bookmarkCount || 0, // ~~추가~~
+              bookmarked: !!bookmarkResult[0].bookmarked,          // ~~추가~~
+
+              comments: commentResult || [],
+            });
           });
         }
-
-        res.json({
-          policy: {
-            policy_id: policy.policy_id,
-
-            title: policy.policy_name || "-",
-
-            period:
-              `${policy.start_date || "-"} ~ ${policy.end_date || "상시"}`,
-
-            organization: policy.organization || "-",
-
-            min_age: policy.min_age,
-
-            max_age: policy.max_age,
-
-            description: policy.description || "-",
-
-            support_content: policy.support_content || "-",
-
-            apply_url: policy.apply_url || "",
-
-            category: policy.category || "-",
-
-            region: policy.region || "-",
-          },
-
-          stats: {
-            likes: statsResult[0].likes || 0,
-            dislikes: statsResult[0].dislikes || 0,
-          },
-
-          comments: commentResult || [],
-        });
-      });
+      ); // ~~추가된 db.query 닫힘~~
     });
   });
 });
+
+
 
 // 사용자 조건 저장
 app.post("/api/user-conditions", (req, res) => {
@@ -1119,29 +1148,70 @@ app.delete("/api/bookmark/:bookmark_id", (req, res) => {
   });
 });
 
-// 좋아요 / 싫어요 저장
-app.post("/api/reaction", (req, res) => {
-  const { users_id, policy_id, reaction } = req.body;
+// 정책별 찜(추천) 토글 - 있으면 취소, 없으면 추가
+app.post("/api/bookmark/toggle", (req, res) => { // ~~추가~~
+  const { users_id, policy_id } = req.body;
 
-  const sql = `
-    INSERT INTO policy_reaction (users_id, policy_id, reaction)
-    VALUES (?, ?, ?)
-    ON DUPLICATE KEY UPDATE
-    reaction = VALUES(reaction)
-  `;
-
-  db.query(sql, [users_id, policy_id, reaction], (err) => {
+  const checkSql = "SELECT bookmark_id FROM bookmark WHERE users_id = ? AND policy_id = ?";
+  db.query(checkSql, [users_id, policy_id], (err, rows) => {
     if (err) {
-      console.error("리액션 저장 오류:", err);
-
-      return res.status(500).json({
-        message: "리액션 저장 실패",
-      });
+      console.error("찜 토글 조회 오류:", err);
+      return res.status(500).json({ message: "조회 실패" });
     }
 
-    res.json({
-      message: "리액션 저장 성공",
-    });
+    const wasBookmarked = rows.length > 0; // 토글 실행 전 상태 저장
+
+    const respondWithCount = () => {
+      const countSql = "SELECT COUNT(*) AS cnt FROM bookmark WHERE policy_id = ?";
+      db.query(countSql, [policy_id], (cErr, cRows) => {
+        if (cErr) {
+          console.error("찜 카운트 조회 오류:", cErr);
+          return res.status(500).json({ message: "카운트 조회 실패" });
+        }
+        res.json({
+          bookmarked: !wasBookmarked, // 토글 후 상태 (있었으면 false, 없었으면 true)
+          count: cRows[0].cnt || 0,
+        });
+      });
+    };
+
+    if (wasBookmarked) {
+      // 이미 찜한 상태 -> 삭제 (취소)
+      db.query("DELETE FROM bookmark WHERE bookmark_id = ?", [rows[0].bookmark_id], (dErr) => {
+        if (dErr) {
+          console.error("찜 취소 오류:", dErr);
+          return res.status(500).json({ message: "찜 취소 실패" });
+        }
+        respondWithCount();
+      });
+    } else {
+      // 찜 안 한 상태 -> 추가
+      db.query("INSERT INTO bookmark (users_id, policy_id) VALUES (?, ?)", [users_id, policy_id], (iErr) => {
+        if (iErr) {
+          console.error("찜 추가 오류:", iErr);
+          return res.status(500).json({ message: "찜 추가 실패" });
+        }
+        respondWithCount();
+      });
+    }
+  });
+});
+
+// 특정 정책의 찜(추천) 개수 + 로그인 유저의 찜 여부 조회
+app.get("/api/bookmark/status", (req, res) => { // ~~추가~~
+  const { policy_id, users_id } = req.query;
+
+  const sql = `
+    SELECT
+      (SELECT COUNT(*) FROM bookmark WHERE policy_id = ?) AS count,
+      (CASE WHEN (SELECT COUNT(*) FROM bookmark WHERE policy_id = ? AND users_id = ?) > 0 THEN true ELSE false END) AS bookmarked
+  `;
+  db.query(sql, [policy_id, policy_id, users_id || 0], (err, rows) => {
+    if (err) {
+      console.error("찜 상태 조회 오류:", err);
+      return res.status(500).json({ message: "조회 실패" });
+    }
+    res.json(rows[0]);
   });
 });
 

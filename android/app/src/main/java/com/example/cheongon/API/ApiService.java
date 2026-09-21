@@ -118,6 +118,19 @@ public interface ApiService {
             @Path("bookmark_id") int bookmarkId
     );
 
+    // 정책 찜(추천) 토글 - 커뮤니티 좋아요 토글과 동일 방식
+    @POST("api/bookmark/toggle") // ~~추가~~
+    Call<Map<String, Object>> toggleBookmark(
+            @Body Map<String, Object> request
+    );
+
+    // 정책 찜(추천) 개수 + 내 찜 여부 조회
+    @GET("api/bookmark/status") // ~~추가~~
+    Call<Map<String, Object>> getBookmarkStatus(
+            @Query("policy_id") String policyId,
+            @Query("users_id") int usersId
+    );
+
     // 챗봇 메시지 전송
     @POST("api/chat")
     Call<Map<String, Object>> sendChatMessage(

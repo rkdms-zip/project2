@@ -18,6 +18,7 @@ import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.HashMap; // ~~추가~~ : toggleBookmark() 요청 바디 생성을 위해 필요
 import java.util.Map;
 
 import retrofit2.Call;
@@ -30,6 +31,14 @@ public class PolicyDetailActivity extends AppCompatActivity {
     private TextView tvCategory, tvPolicyTitle, tvBenefitAmount, tvOrganization, tvApplyPeriod, tvApplyLink;
     private TextView tvSupportContent, tvDescription, tvAgeRange, tvIncomeCondition, tvEmploymentCondition, tvRegion, tvApplyCondition, tvApplicationMethod;
     private LinearLayout layoutBenefit;
+
+    // ~~변경 시작~~ : 레이아웃의 layoutLike / imgLike / txtLikeCount 를 다루기 위한 필드 추가
+    private LinearLayout layoutLike;       // ~~추가~~
+    private ImageView imgLike;             // ~~추가~~
+    private TextView txtLikeCount;         // ~~추가~~
+    private boolean isBookmarked = false;  // ~~추가~~ : 현재 로그인 유저의 찜 여부
+    private int usersId = -1;              // ~~추가~~ : 로그인 유저 id (SharedPreferences에서 가져옴)
+    // ~~변경 끝~~
 
     private String policyId;
     private Hamburger hamburger;
@@ -46,6 +55,9 @@ public class PolicyDetailActivity extends AppCompatActivity {
 
         // 챗봇 플로팅 버튼 동작 활성화
         FloatingChatbotHelper.init(this);
+
+        // ~~추가~~ : 로그인 유저 id를 SharedPreferences에서 미리 읽어둠 (앱 로그인 저장 방식에 맞춰 key 확인 필요)
+        usersId = getSharedPreferences("loginInfo", MODE_PRIVATE).getInt("id", -1); // ~~추가~~
 
         // 2. 인텐트로부터 정책 ID 받아오기
         policyId = getIntent().getStringExtra("policy_id");
@@ -73,6 +85,7 @@ public class PolicyDetailActivity extends AppCompatActivity {
         // 5. 서버 데이터 로드
         if (policyId != null && !policyId.equals("-1")) {
             loadPolicyData();
+            loadBookmarkStatus(); // ~~추가~~ : 상세페이지 진입 시 찜 개수/내 찜 여부를 바로 불러옴
         } else {
             Snackbar.make(findViewById(android.R.id.content), "정책 정보를 찾을 수 없습니다.", Snackbar.LENGTH_SHORT).show();
         }
@@ -98,12 +111,24 @@ public class PolicyDetailActivity extends AppCompatActivity {
 
         tvApplicationMethod = findViewById(R.id.tvApplicationMethod);
         layoutBenefit = findViewById(R.id.layoutBenefit);
+
+        // ~~변경 시작~~ : XML의 layoutLike / imgLike / txtLikeCount 연결
+        layoutLike = findViewById(R.id.layoutLike);       // ~~추가~~
+        imgLike = findViewById(R.id.imgLike);              // ~~추가~~
+        txtLikeCount = findViewById(R.id.txtLikeCount);    // ~~추가~~
+        // ~~변경 끝~~
     }
 
     private void setupListeners() {
         if (btnBack != null) {
             btnBack.setOnClickListener(view -> finish());
         }
+
+        // ~~변경 시작~~ : 하트 영역(layoutLike) 클릭 시 찜 토글 실행 - 커뮤니티 추천 버튼과 동일한 사용자 경험
+        if (layoutLike != null) {                          // ~~추가~~
+            layoutLike.setOnClickListener(v -> toggleBookmark()); // ~~추가~~
+        }                                                    // ~~추가~~
+        // ~~변경 끝~~
     }
 
     @Override
@@ -127,8 +152,8 @@ public class PolicyDetailActivity extends AppCompatActivity {
 
                     if (policy != null) {
                         // 1. 정책 제목
-                        String title = (String) policy.get("policy_name"); // DB 컬럼명 맞춤 (기존 title에서 수정)
-                        if (title == null) title = (String) policy.get("title"); // 혹시 모를 호환성
+                        String title = (String) policy.get("policy_name");
+                        if (title == null) title = (String) policy.get("title");
                         tvPolicyTitle.setText(title != null ? title : "-");
 
                         // 2. 카테고리 & 서브카테고리 조합
@@ -146,7 +171,7 @@ public class PolicyDetailActivity extends AppCompatActivity {
                             layoutBenefit.setVisibility(View.VISIBLE);
                             tvBenefitAmount.setText(benefit);
                         } else {
-                            layoutBenefit.setVisibility(View.GONE); // 금액 정보 없으면 배너 숨김
+                            layoutBenefit.setVisibility(View.GONE);
                         }
 
                         // 4. 기관 및 기간
@@ -217,6 +242,15 @@ public class PolicyDetailActivity extends AppCompatActivity {
                             tvApplyLink.setText("신청 링크: 링크 없음");
                             tvApplyLink.setOnClickListener(null);
                         }
+
+                        // ~~변경 시작~~ : getPolicyDetail 응답에 함께 내려오는 bookmarkCount / bookmarked 값으로도
+                        // UI를 갱신할 수 있게 처리 (loadBookmarkStatus()를 별도로 안 태워도 여기서 1차 반영됨)
+                        if (resBody.get("bookmarkCount") != null) {                         // ~~추가~~
+                            isBookmarked = Boolean.TRUE.equals(resBody.get("bookmarked"));  // ~~추가~~
+                            double cnt = ((Number) resBody.get("bookmarkCount")).doubleValue(); // ~~추가~~
+                            updateLikeUI((int) cnt);                                        // ~~추가~~
+                        }                                                                    // ~~추가~~
+                        // ~~변경 끝~~
                     }
                 } else {
                     Snackbar.make(findViewById(android.R.id.content), "정책 정보를 불러오지 못했습니다.", Snackbar.LENGTH_SHORT).show();
@@ -229,4 +263,77 @@ public class PolicyDetailActivity extends AppCompatActivity {
             }
         });
     }
+
+    // ~~변경 시작~~ : 이 메서드부터 파일 끝까지 전부 새로 추가된 부분 (찜=추천 기능)
+
+    /**
+     * 상세페이지 진입 시 서버에 현재 정책의 찜 개수와 내 찜 여부를 조회해서 하트 UI에 반영
+     */
+    private void loadBookmarkStatus() { // ~~추가~~
+        if (usersId <= 0 || policyId == null) {
+            // 비로그인 상태여도 전체 찜 개수는 보여주고 싶다면 usersId 없이도 호출 가능하도록 서버가 처리함
+        }
+
+        ApiService apiService = ApiClient.getClient().create(ApiService.class);
+        apiService.getBookmarkStatus(policyId, usersId).enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Map<String, Object> body = response.body();
+                    isBookmarked = Boolean.TRUE.equals(body.get("bookmarked"));
+                    double count = body.get("count") != null ? ((Number) body.get("count")).doubleValue() : 0;
+                    updateLikeUI((int) count);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                // 실패해도 화면은 그대로 유지 (기본값 표시)
+            }
+        });
+    }
+
+    /**
+     * 하트 아이콘 채움/빈 상태 및 찜 개수 텍스트를 갱신
+     */
+    private void updateLikeUI(int count) { // ~~추가~~
+        imgLike.setImageResource(isBookmarked ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+        txtLikeCount.setText(String.valueOf(count));
+    }
+
+    /**
+     * layoutLike 클릭 시 호출 - 커뮤니티 게시글 좋아요 토글과 동일한 방식으로
+     * 찜 추가/취소를 서버에 요청하고, 응답으로 받은 최신 개수/상태를 바로 반영
+     */
+    private void toggleBookmark() { // ~~추가~~
+        if (usersId <= 0) {
+            Snackbar.make(findViewById(android.R.id.content), "로그인이 필요합니다.", Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+
+        ApiService apiService = ApiClient.getClient().create(ApiService.class);
+        Map<String, Object> req = new HashMap<>();
+        req.put("users_id", usersId);
+        req.put("policy_id", policyId);
+
+        apiService.toggleBookmark(req).enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Map<String, Object> body = response.body();
+                    isBookmarked = Boolean.TRUE.equals(body.get("bookmarked"));
+                    double count = body.get("count") != null ? ((Number) body.get("count")).doubleValue() : 0;
+                    updateLikeUI((int) count);
+                } else {
+                    Snackbar.make(findViewById(android.R.id.content), "찜 처리에 실패했습니다.", Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                Snackbar.make(findViewById(android.R.id.content), "통신 실패: " + t.getMessage(), Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+    // ~~변경 끝~~
 }
