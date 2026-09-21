@@ -56,6 +56,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 대표 컬러: #2563EB
 배경 컬러: #F5F6F8
 흰색 컬러: #FFFFFF
+하늘 컬러: #EFF6FF
 진한 회색 컬러: #8D8D8D (= 아이콘 색)
 연한 회색 컬러: #F8F9FC (=edittext_background)
 
