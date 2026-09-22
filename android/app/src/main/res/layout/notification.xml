@@ -45,7 +45,7 @@
                     android:clickable="true"
                     android:focusable="true" />
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:text="알림"
