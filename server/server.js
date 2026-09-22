@@ -752,6 +752,18 @@ function incomeSimilarity(userIncome, maxIncome) {
   return Math.max(0, 1 - diff / max);
 }
 
+// 추천 목록과 찜 목록에서 동일한 최신 사용자 조건으로 점수를 계산한다.
+function calculatePolicyScore(p) {
+  const incomeSim = incomeSimilarity(p.income, p.max_income);
+  const householdSim =
+    !p.household_condition || p.household_condition === "무관" ||
+    (p.household_type && p.household_condition.includes(p.household_type)) ? 1 : 0;
+  const vulnerableSim =
+    !p.vulnerable_condition || p.vulnerable_condition === "무관" ||
+    p.vulnerable_condition.includes(p.vulnerable_status) ? 1 : 0;
+  return Number((50 + cosine([1, 1, 1], [incomeSim, householdSim, vulnerableSim]) * 50).toFixed(2));
+}
+
 // 점수 계산 후 추천 알고리즘
 app.get("/api/recommendations/:users_id", (req, res) => {
   const users_id = req.params.users_id;
@@ -863,33 +875,7 @@ for (const p of result) {
         !p.employment_condition.includes(p.employment_status)
     ) continue;
 
-    const baseScore = 50;
-
-    const incomeSim = incomeSimilarity(
-        p.income,
-        p.max_income
-    );
-
-    const householdSim =
-        !p.household_condition ||
-        p.household_condition === "무관" ||
-        (p.household_type && p.household_condition.includes(p.household_type))
-            ? 1 : 0;
-
-    const vulnerableSim =
-        !p.vulnerable_condition ||
-        p.vulnerable_condition === "무관" ||
-        p.vulnerable_condition.includes(p.vulnerable_status)
-            ? 1 : 0;
-
-    const similarity = cosine(
-        [1,1,1],
-        [incomeSim, householdSim, vulnerableSim]
-    );
-
-    const score = Number(
-        (baseScore + similarity * 50).toFixed(2)
-    );
+    const score = calculatePolicyScore(p);
 
     recommendations.push({
         id: p.id,
@@ -1116,13 +1102,23 @@ app.get("/api/bookmark/:users_id", (req, res) => {
       p.region,
       p.end_date,
       p.apply_url,
-      r.match_percent AS score
+      p.max_income,
+      p.household_condition,
+      p.vulnerable_condition,
+      u.condition_id,
+      u.income,
+      u.household_type,
+      u.vulnerable_status
     FROM bookmark b
     JOIN policy p
       ON b.policy_id = p.policy_id
-    LEFT JOIN recommendation r
-      ON r.policy_id = p.policy_id
-      AND r.users_id = b.users_id
+    LEFT JOIN user_conditions u
+      ON u.users_id = b.users_id
+      AND u.condition_id = (
+        SELECT MAX(condition_id)
+        FROM user_conditions
+        WHERE users_id = b.users_id
+      )
     WHERE b.users_id = ?
   `;
 
@@ -1136,7 +1132,14 @@ app.get("/api/bookmark/:users_id", (req, res) => {
       });
     }
 
-    res.json(result);
+    res.json(result.map(({ max_income, household_condition, vulnerable_condition,
+      condition_id, income, household_type, vulnerable_status, ...bookmark }) => ({
+      ...bookmark,
+      score: condition_id == null ? 0 : calculatePolicyScore({
+        max_income, household_condition, vulnerable_condition,
+        income, household_type, vulnerable_status
+      })
+    })));
   });
 });
 

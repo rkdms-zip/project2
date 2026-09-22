@@ -138,6 +138,11 @@ public class SettingsActivity extends AppCompatActivity {
                         ).show();
 
                         deleteAccount();
+                        Snackbar.make(
+                                findViewById(android.R.id.content),
+                                " 👋 회원 탈퇴가 완료되었습니다. 잘 가 안녕 ㅠㅠ",
+                                Snackbar.LENGTH_SHORT
+                        ).show();
                     })
 
                     .setNegativeButton("아니오", null)
