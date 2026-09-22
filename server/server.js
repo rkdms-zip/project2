@@ -1423,6 +1423,22 @@ app.get("/api/posts", (req, res) => {
 });
 
 // 2. 게시글 작성
+app.get("/api/posts/:post_id", (req, res) => {
+  if (!/^[1-9][0-9]*$/.test(req.params.post_id)) {
+    return res.status(400).json({ message: "잘못된 게시글 ID입니다." });
+  }
+  const sql = `SELECT p.post_id, p.title, p.content, p.users_id,
+    p.created_at AS date, u.name AS writer
+    FROM posts p LEFT JOIN users u ON p.users_id = u.users_id
+    WHERE p.post_id = ?`;
+  db.query(sql, [req.params.post_id], (err, rows) => {
+    if (err) return res.status(500).json({ message: "게시글 조회 실패" });
+    if (!rows.length) return res.status(404).json({ message: "게시글을 찾을 수 없습니다." });
+    res.json(rows[0]);
+  });
+});
+
+// 2. 게시글 작성
 app.post("/api/posts", (req, res) => {
   const { title, content, date, users_id } = req.body;
 

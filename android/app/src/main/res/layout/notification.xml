@@ -26,8 +26,8 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="16dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="12dp"
             app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -37,9 +37,8 @@
                 android:gravity="center_vertical">
                 <ImageView
                     android:id="@+id/btnBack"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/ic_back"
                     android:contentDescription="뒤로가기"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -48,25 +47,19 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
                     android:text="알림"
-                    android:textSize="26sp"
+                    android:textSize="22sp"
                     android:textStyle="bold"
-                    android:textColor="#111827" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/notificationRetry"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:text="새로고침"
-                    style="@style/Widget.MaterialComponents.Button.TextButton" />
+                    android:textColor="#191F28" />
             </LinearLayout>
             <TextView
                 android:id="@+id/notificationSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="새로운 소식을 한곳에서 확인하세요."
-                android:textColor="#64748B"
+                android:text="읽지 않은 알림 0개"
+                android:textColor="#4E5968"
                 android:textSize="14sp" />
         </LinearLayout>
         <HorizontalScrollView
@@ -87,19 +80,34 @@
                 app:singleSelection="true"
                 app:selectionRequired="true" />
         </HorizontalScrollView>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/markAllRead"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/notificationActions"
+            android:layout_width="0dp"
             android:layout_height="48dp"
-            android:text="모두 읽음"
-            android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            app:backgroundTint="#2563EB"
-            app:cornerRadius="12dp"
-            android:contentDescription="모든 알림 읽음 처리"
-            android:layout_marginEnd="16dp"
+            android:gravity="end|center_vertical"
+            android:paddingEnd="20dp"
             app:layout_constraintTop_toBottomOf="@id/notificationFilterScroll"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+            <ImageView
+                android:id="@+id/notificationRetry"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:src="@drawable/ic_refresh_notification"
+                android:contentDescription="알림 새로고침"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/markAllRead"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="모두 읽음"
+                android:textSize="13sp"
+                android:textColor="#FFFFFF"
+                app:backgroundTint="#2563EB"
+                app:cornerRadius="12dp"
+                android:contentDescription="모든 알림 읽음 처리" />
+        </LinearLayout>
         <ScrollView
             android:id="@+id/notificationScroll"
             android:layout_width="0dp"
@@ -109,7 +117,7 @@
             android:paddingHorizontal="20dp"
             android:paddingTop="16dp"
             android:paddingBottom="16dp"
-            app:layout_constraintTop_toBottomOf="@id/markAllRead"
+            app:layout_constraintTop_toBottomOf="@id/notificationActions"
             app:layout_constraintBottom_toTopOf="@id/bottomMenu"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">

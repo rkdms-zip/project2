@@ -14,8 +14,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.NotificationApi;
+import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
+import com.example.cheongon.community.Post;
+import com.example.cheongon.community.PostDetailActivity;
 import com.example.cheongon.login.LoginActivity;
+import com.example.cheongon.recommendation.PolicyDetailActivity;
 import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
@@ -45,6 +49,7 @@ public class NotificationActivity extends AppCompatActivity {
     private Call<Map<String, Object>> mutation;
     private boolean busy;
     private boolean active;
+    private int loadVersion;
     private String status = "알림을 불러오는 중이에요.";
     private final Runnable refresh = new Runnable() {
         @Override
@@ -69,12 +74,14 @@ public class NotificationActivity extends AppCompatActivity {
         new BottomMenu(this);
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         findViewById(R.id.markAllRead).setOnClickListener(view ->
-                change(api.readAll(), "모든 알림을 읽음으로 표시했어요."));
+                change(api.readAll(), "모든 알림을 읽음으로 표시했어요.", () -> {
+                    for (NotificationItem item : items) item.read = true;
+                }));
         findViewById(R.id.notificationRetry).setOnClickListener(view -> {
             if (NotificationSession.token().isEmpty()) {
                 startActivity(new Intent(this, LoginActivity.class));
             } else {
-                load();
+                load(true);
             }
         });
         addFilter("전체", null);
@@ -111,6 +118,10 @@ public class NotificationActivity extends AppCompatActivity {
     }
 
     private void load() {
+        load(false);
+    }
+
+    private void load(boolean force) {
         String token = NotificationSession.token();
         if (token.isEmpty()) {
             items.clear();
@@ -118,18 +129,19 @@ public class NotificationActivity extends AppCompatActivity {
             render();
             return;
         }
-        if (loadRequest != null && !loadRequest.isExecuted()) {
+        if (!force && loadRequest != null && !loadRequest.isExecuted()) {
             return;
         }
         if (loadRequest != null) {
             loadRequest.cancel();
         }
         loadRequest = api.list();
+        int version = ++loadVersion;
         loadRequest.enqueue(new Callback<List<NotificationItem>>() {
             @Override
             public void onResponse(Call<List<NotificationItem>> call,
                     Response<List<NotificationItem>> response) {
-                if (call.isCanceled() || !token.equals(NotificationSession.token())) {
+                if (call.isCanceled() || version != loadVersion || !token.equals(NotificationSession.token())) {
                     return;
                 }
                 if (response.isSuccessful() && response.body() != null) {
@@ -153,7 +165,7 @@ public class NotificationActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<List<NotificationItem>> call, Throwable error) {
-                if (!call.isCanceled()) {
+                if (!call.isCanceled() && version == loadVersion) {
                     status = "서버 연결을 확인하고 다시 시도해주세요.";
                     render();
                 }
@@ -161,7 +173,7 @@ public class NotificationActivity extends AppCompatActivity {
         });
     }
 
-    private void change(Call<Map<String, Object>> request, String message) {
+    private void change(Call<Map<String, Object>> request, String message, Runnable onSuccess) {
         if (busy) {
             return;
         }
@@ -185,10 +197,14 @@ public class NotificationActivity extends AppCompatActivity {
                     load();
                     return;
                 }
+                if (response.isSuccessful()) {
+                    onSuccess.run();
+                    status = "";
+                }
                 showMessage(response.isSuccessful() ? message : "처리하지 못했어요. 다시 시도해주세요.");
-                load();
-                header.refreshBadge();
                 render();
+                load(true);
+                header.refreshBadge();
             }
 
             @Override
@@ -196,7 +212,7 @@ public class NotificationActivity extends AppCompatActivity {
                 if (!isDestroyed() && !call.isCanceled()) {
                     busy = false;
                     showMessage("서버 연결을 확인해주세요. 화면을 새로고침합니다.");
-                    load();
+                    load(true);
                     render();
                 }
             }
@@ -251,13 +267,14 @@ public class NotificationActivity extends AppCompatActivity {
             card.setEnabled(!busy);
             card.setOnClickListener(view -> {
                 if (!item.read) {
-                    change(api.read(item.id), "읽음으로 표시했어요.");
+                    change(api.read(item.id), "읽음으로 표시했어요.", () -> item.read = true);
                 }
+                openTarget(item);
             });
             View delete = card.findViewById(R.id.notificationDelete);
             delete.setEnabled(!busy);
             delete.setContentDescription(item.title + " 알림 삭제");
-            delete.setOnClickListener(view -> change(api.delete(item.id), "알림을 삭제했어요."));
+            delete.setOnClickListener(view -> change(api.delete(item.id), "알림을 삭제했어요.", () -> items.remove(item)));
             list.addView(card);
         }
         findViewById(R.id.notificationEmpty).setVisibility(visible == 0 ? View.VISIBLE : View.GONE);
@@ -265,11 +282,42 @@ public class NotificationActivity extends AppCompatActivity {
                 status.isEmpty() ? "표시할 알림이 없어요." : status);
         ((TextView) findViewById(R.id.notificationSummary)).setText(status.isEmpty()
                 ? "읽지 않은 알림 " + unread + "개" : status);
-        TextView retry = findViewById(R.id.notificationRetry);
-        retry.setText(NotificationSession.token().isEmpty() ? "로그인" : "새로고침");
         View markAll = findViewById(R.id.markAllRead);
         markAll.setEnabled(!busy && unread > 0);
         markAll.setAlpha(!busy && unread > 0 ? 1f : 0.4f);
+    }
+
+    private void openTarget(NotificationItem item) {
+        if (item.targetId == null) return;
+        if (item.category == NotificationItem.Category.COMMUNITY) {
+            int postId;
+            try { postId = Integer.parseInt(item.targetId); }
+            catch (NumberFormatException error) { return; }
+            ApiClient.getClient().create(ApiService.class).getPostDetail(postId).enqueue(new Callback<Post>() {
+                @Override public void onResponse(Call<Post> call, Response<Post> response) {
+                    Post post = response.body();
+                    if (!response.isSuccessful() || post == null) {
+                        showMessage("게시글을 찾을 수 없어요.");
+                        return;
+                    }
+                    Intent intent = new Intent(NotificationActivity.this, PostDetailActivity.class);
+                    intent.putExtra("post_id", post.getPost_id());
+                    intent.putExtra("title", post.getTitle());
+                    intent.putExtra("content", post.getContent());
+                    intent.putExtra("users_id", post.getUsers_id());
+                    intent.putExtra("writer", post.getWriter());
+                    intent.putExtra("date", post.getDate());
+                    startActivity(intent);
+                }
+                @Override public void onFailure(Call<Post> call, Throwable error) {
+                    showMessage("게시글을 불러오지 못했어요.");
+                }
+            });
+        } else {
+            Intent intent = new Intent(this, PolicyDetailActivity.class);
+            intent.putExtra("policy_id", item.targetId);
+            startActivity(intent);
+        }
     }
 
     private void showMessage(String message) {

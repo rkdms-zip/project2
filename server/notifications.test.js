@@ -16,7 +16,9 @@ test('notification DB/API integration with isolated temporary tables', async () 
   const prefix = `nt_${Date.now()}_`;
   const names = ['users', 'posts', 'comment', 'post_likes', 'policy', 'bookmark', 'recommendation',
     'app_notifications', 'notification_sessions', 'cheongon_notification_comment_v1', 'cheongon_notification_like_v1'];
-  const rewrite = sql => sql.replace(new RegExp(`\\b(${names.join('|')})\\b`, 'g'), name => prefix + name);
+  const rewrite = sql => sql.replace(new RegExp(`\\b(${names.join('|')})\\b`, 'g'), name => prefix + name)
+    .replaceAll(`'${prefix}comment:`, "'comment:")
+    .replaceAll(`'${prefix}policy:`, "'policy:");
   const db = { query: (sql, args = []) => connection.query(rewrite(sql), args.map(value =>
     names.includes(value) ? prefix + value : value)) };
   let server;
@@ -67,12 +69,14 @@ test('notification DB/API integration with isolated temporary tables', async () 
     const [stored] = await db.query('SELECT COUNT(*) AS count FROM app_notifications');
     assert.equal(stored[0].count, 1); checks++;
     let list = (await request('/api/notifications', tokenA)).body;
-    assert.equal(list.length, 1); assert.match(list[0].body, /친구/); checks++;
+    assert.equal(list.length, 1); assert.match(list[0].body, /친구/);
+    assert.equal(list[0].targetId, '10'); checks++;
     assert.equal((await request('/api/notifications', tokenB)).body.length, 0); checks++;
     await db.query('INSERT INTO post_likes (post_id,users_id) VALUES (10,2)');
     await db.query('DELETE FROM post_likes WHERE post_id=10 AND users_id=2');
     await db.query('INSERT INTO post_likes (post_id,users_id) VALUES (10,2)');
     assert.equal((await request('/api/notifications/unread', tokenA)).body.count, 2); checks++;
+    assert.equal((await request('/api/notifications', tokenA)).body.find(item => item.title.includes('좋아요')).targetId, '10'); checks++;
     await connection.beginTransaction();
     await db.query("INSERT INTO comment (post_id,users_id,comment_text) VALUES (10,2,'rollback')");
     await connection.rollback();
@@ -87,12 +91,14 @@ test('notification DB/API integration with isolated temporary tables', async () 
     await request(`/api/notifications/${id}`, tokenA, 'DELETE');
     assert.equal((await request('/api/notifications', tokenA)).body.length, 1); checks++;
     await db.query(`INSERT INTO policy VALUES ('p1','테스트 정책', DATE_FORMAT(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 9 HOUR),'%Y-%m-%d')),
-      ('p2','상시 정책','상시'),('p3','먼 마감', '2099-12-31')`);
+      ('p2','상시 정책','상시'),('p3','먼 마감', '2099-12-31'),
+      ('p4','10일 후 마감', DATE_FORMAT(DATE_ADD(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 9 HOUR), INTERVAL 10 DAY),'%Y-%m-%d')),
+      ('p5','11일 후 마감', DATE_FORMAT(DATE_ADD(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 9 HOUR), INTERVAL 11 DAY),'%Y-%m-%d'))`);
     await db.query("INSERT INTO recommendation VALUES (1,'p1')");
-    await db.query("INSERT INTO bookmark VALUES (1,'p1'),(1,'p2'),(1,'p3')");
+    await db.query("INSERT INTO bookmark VALUES (1,'p1'),(1,'p2'),(1,'p3'),(1,'p4'),(1,'p5')");
     list = (await request('/api/notifications', tokenA)).body;
     assert.equal(list.filter(item => item.category === 'POLICY').length, 1); checks++;
-    assert.equal(list.filter(item => item.category === 'DEADLINE').length, 1); checks++;
+    assert.equal(list.filter(item => item.category === 'DEADLINE').length, 2); checks++;
     assert.equal(list.some(item => item.category === 'SERVICE'), false); checks++;
     const policyId = list.find(item => item.category === 'POLICY').id;
     await request(`/api/notifications/${policyId}`, tokenA, 'DELETE');

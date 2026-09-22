@@ -69,7 +69,7 @@ async function syncPolicies(db, userId) {
             WHEN p.end_date REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN STR_TO_DATE(p.end_date, '%Y-%m-%d')
             ELSE NULL END)
       BETWEEN DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 9 HOUR))
-      AND DATE_ADD(DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 9 HOUR)), INTERVAL 3 DAY)`, [userId]);
+      AND DATE_ADD(DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 9 HOUR)), INTERVAL 10 DAY)`, [userId]);
 }
 
 function installNotifications(app, db, options = {}) {
@@ -127,10 +127,20 @@ function installNotifications(app, db, options = {}) {
 
   app.get('/api/notifications', wrap(async (req, res) => {
     await syncPolicies(db, req.notificationUserId);
-    const [rows] = await db.query(`SELECT CAST(id AS CHAR) AS id, category, title, body,
-      ROUND(UNIX_TIMESTAMP(created_at) * 1000) AS createdAt, is_read AS wasRead
-      FROM app_notifications WHERE users_id = ? AND deleted = FALSE ORDER BY id DESC`, [req.notificationUserId]);
-    res.set('Cache-Control', 'no-store').json(rows.map(({ wasRead, ...row }) => ({ ...row, read: !!wasRead })));
+    const [rows] = await db.query(`SELECT CAST(n.id AS CHAR) AS id, n.category, n.title, n.body,
+      ROUND(UNIX_TIMESTAMP(n.created_at) * 1000) AS createdAt, n.is_read AS wasRead,
+      n.event_key AS eventKey, c.post_id AS commentPostId
+      FROM app_notifications n LEFT JOIN comment c
+        ON n.event_key = CONCAT('comment:', c.comment_id)
+      WHERE n.users_id = ? AND n.deleted = FALSE ORDER BY n.id DESC`, [req.notificationUserId]);
+    res.set('Cache-Control', 'no-store').json(rows.map(({ wasRead, eventKey, commentPostId, ...row }) => {
+      const parts = eventKey.split(':');
+      const targetId = parts[0] === 'comment' ? commentPostId
+        : parts[0] === 'like' ? parts[2]
+        : parts[0] === 'policy' ? parts[2]
+        : parts[0] === 'deadline' ? parts[2] : null;
+      return { ...row, read: !!wasRead, targetId: targetId == null ? null : String(targetId) };
+    }));
   }));
   app.get('/api/notifications/unread', wrap(async (req, res) => {
     await syncPolicies(db, req.notificationUserId);

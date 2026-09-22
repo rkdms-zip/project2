@@ -14,6 +14,7 @@ public final class NotificationItem {
     }
 
     public String id;
+    public String targetId;
     public String title;
     public String body;
     public Category category;
