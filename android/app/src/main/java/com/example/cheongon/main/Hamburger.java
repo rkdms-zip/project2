@@ -17,6 +17,7 @@ import com.example.cheongon.community.MyPostsActivity;
 import com.example.cheongon.jobtool.CoverLetterEditActivity;
 import com.example.cheongon.jobtool.InterviewQuestionActivity;
 import com.google.android.material.snackbar.Snackbar;
+import com.example.cheongon.jobtool.JobtoolNavigation;
 import com.example.cheongon.login.LoginActivity;
 import com.example.cheongon.login.SignupActivity;
 import com.example.cheongon.mypage.CalendarActivity;
@@ -277,15 +278,10 @@ public class Hamburger {
             drawerLayout.closeDrawers();
         });
 
-        // 취업 도구 - 자기소개서 첨삭 연결
+        // 취업 도구 - 프로 서비스 안내 후 결제 화면 이동
         drawerResume.setOnClickListener(view -> {
-            activity.startActivity(
-                    new Intent(
-                            activity,
-                            CoverLetterEditActivity.class
-                    )
-            );
             drawerLayout.closeDrawers();
+            JobtoolNavigation.confirmPayment(activity, CoverLetterEditActivity.class);
         });
 
         drawerInterview.setOnClickListener(view -> {

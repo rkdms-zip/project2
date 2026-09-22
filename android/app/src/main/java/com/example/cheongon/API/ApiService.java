@@ -25,6 +25,16 @@ public interface ApiService {
             @Body com.example.cheongon.jobtool.InterviewQuestionRequest request
     );
 
+    @GET("api/jobtool/access")
+    Call<Map<String, Object>> getJobtoolAccess(
+            @retrofit2.http.Header("Authorization") String authorization
+    );
+
+    @POST("api/jobtool/payment-order")
+    Call<Map<String, Object>> createJobtoolPaymentOrder(
+            @retrofit2.http.Header("Authorization") String authorization
+    );
+
     @GET("api/policy")
     Call<List<Map<String, Object>>> getPolicies();
 
@@ -229,5 +239,8 @@ public interface ApiService {
 
     //자소서
     @POST("/api/cover-letter/review")
-    Call<Map<String, Object>> requestAiCoverLetterReview(@Body Map<String, String> body);
+    Call<Map<String, Object>> requestAiCoverLetterReview(
+            @retrofit2.http.Header("Authorization") String authorization,
+            @Body Map<String, String> body
+    );
 }

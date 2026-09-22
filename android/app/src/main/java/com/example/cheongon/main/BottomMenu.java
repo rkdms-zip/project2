@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.view.View;
 
-import androidx.appcompat.app.AlertDialog;
+import com.example.cheongon.jobtool.JobtoolNavigation;
 
 import com.example.cheongon.R;
 import com.example.cheongon.community.BoardActivity;
@@ -19,7 +19,7 @@ public class BottomMenu {
         bind(R.id.btnHome, view -> open(Main.class, true));
         bind(R.id.btnPolicy, view -> open(ConditionInputActivity.class, false));
         bind(R.id.btnCommunity, view -> open(BoardActivity.class, false));
-        bind(R.id.btnCalendar, view -> open(JobToolActivity.class, false));
+        bind(R.id.btnCalendar, view -> JobtoolNavigation.confirmPayment(activity));
     }
 
     private void bind(int iconId, View.OnClickListener listener) {

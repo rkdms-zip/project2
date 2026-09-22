@@ -12,12 +12,14 @@ function fixture() {
   const app = { use() {}, post: (url, handler) => routes.set(url, handler),
     get() {}, delete() {}, put() {}, listen: () => ({ on() {} }) };
   const express = Object.assign(() => app, { json() {}, static() {} });
-  const db = { connect() {}, query(sql, values, callback) {
+  const db = { config: {}, connect() {}, promise() { return this; }, query(sql, values, callback) {
     queries.push({ sql, values }); callback(null, { insertId: 123 });
   } };
   const imports = {
-    dotenv: { config() {} }, express, mysql2: { createConnection: () => db },
-    bcrypt: { hash: async () => { hashes++; return "hashed-password"; } },
+    dotenv: { config() {} }, express, mysql2: { createConnection: () => db, createPool: () => db },
+    bcryptjs: { hash: async () => { hashes++; return "hashed-password"; } },
+    "./notifications": { installNotifications() {} },
+    "./toss-payments": { installTossPayments() {} },
     "google-auth-library": { OAuth2Client: class {} },
   };
   vm.runInNewContext(fs.readFileSync(require.resolve("./server"), "utf8"), {

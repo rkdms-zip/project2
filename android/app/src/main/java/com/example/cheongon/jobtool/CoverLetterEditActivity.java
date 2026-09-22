@@ -37,6 +37,8 @@ public class CoverLetterEditActivity extends AppCompatActivity {
     private TextView tvAiResult;
 
     private Hamburger hamburger;
+    private boolean purchaseVerified;
+    private boolean reviewInFlight;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +64,7 @@ public class CoverLetterEditActivity extends AppCompatActivity {
 
         // AI 첨삭 요청 버튼 클릭
         btnRequestReview.setOnClickListener(v -> {
+            if (!purchaseVerified || reviewInFlight) return;
             String content = etCoverLetter.getText().toString().trim();
 
             if (content.isEmpty()) {
@@ -78,6 +81,7 @@ public class CoverLetterEditActivity extends AppCompatActivity {
             progressBar.setVisibility(View.VISIBLE);
             cardResult.setVisibility(View.GONE);
             btnRequestReview.setEnabled(false);
+            reviewInFlight = true;
 
             // 서버로 보낼 데이터 준비
             Map<String, String> requestBody = new HashMap<>();
@@ -85,11 +89,17 @@ public class CoverLetterEditActivity extends AppCompatActivity {
 
             // Retrofit API 호출
             ApiService apiService = ApiClient.getClient().create(ApiService.class);
-            apiService.requestAiCoverLetterReview(requestBody).enqueue(new Callback<Map<String, Object>>() {
+            apiService.requestAiCoverLetterReview(JobtoolNavigation.authorization(this), requestBody).enqueue(new Callback<Map<String, Object>>() {
                 @Override
                 public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                    if (isFinishing() || isDestroyed()) return;
+                    reviewInFlight = false;
                     progressBar.setVisibility(View.GONE);
-                    btnRequestReview.setEnabled(true);
+                    btnRequestReview.setEnabled(purchaseVerified);
+                    if (response.code() == 401 || response.code() == 403) {
+                        verifyPurchase();
+                        return;
+                    }
 
                     if (response.isSuccessful() && response.body() != null) {
                         Map<String, Object> res = response.body();
@@ -116,8 +126,10 @@ public class CoverLetterEditActivity extends AppCompatActivity {
 
                 @Override
                 public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                    if (isFinishing() || isDestroyed()) return;
+                    reviewInFlight = false;
                     progressBar.setVisibility(View.GONE);
-                    btnRequestReview.setEnabled(true);
+                    btnRequestReview.setEnabled(purchaseVerified);
                     Snackbar.make(
                             findViewById(android.R.id.content),
                             "서버 연결 실패: " + t.getMessage(),
@@ -131,9 +143,20 @@ public class CoverLetterEditActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        verifyPurchase();
         if (hamburger != null) {
             hamburger.updateLoginState();
         }
     }
 
+    private void verifyPurchase() {
+        purchaseVerified = false;
+        btnRequestReview.setEnabled(false);
+        etCoverLetter.setEnabled(false);
+        JobtoolNavigation.checkAccess(this, () -> {
+            purchaseVerified = true;
+            etCoverLetter.setEnabled(true);
+            btnRequestReview.setEnabled(!reviewInFlight);
+        });
+    }
 }

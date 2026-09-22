@@ -116,6 +116,11 @@
         <activity
             android:name=".jobtool.JobToolActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".jobtool.JobtoolPaymentActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
