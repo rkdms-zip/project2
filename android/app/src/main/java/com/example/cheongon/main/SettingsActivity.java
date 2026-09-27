@@ -127,7 +127,7 @@ public class SettingsActivity extends AppCompatActivity {
 
             new AlertDialog.Builder(SettingsActivity.this)
                     .setTitle("회원탈퇴")
-                    .setMessage("회원탈퇴를 하시겠습니까?")
+                    .setMessage("회원탈퇴 시 작성한 게시글과 댓글은 삭제되지 않으며, 회원님의 개인정보는 즉시 폐기됩니다. 회원탈퇴를 하시겠습니까? ")
 
                     .setPositiveButton("예", (dialog, which) -> {
 

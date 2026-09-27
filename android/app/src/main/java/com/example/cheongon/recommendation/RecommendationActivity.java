@@ -42,9 +42,20 @@ public class RecommendationActivity extends AppCompatActivity {
     private RecyclerView recyclerPolicy;
 
     private PolicyAdapter policyAdapter;
+    private TextView categoryAll;
+    private TextView categoryEducation;
+    private TextView categoryFinance;
+    private TextView categoryHousing;
+    private TextView categoryJob;
+    private TextView categoryParticipation;
 
     private final List<Recommendation> recommendationList =
             new ArrayList<>();
+
+    private final List<Recommendation> allRecommendationList =
+            new ArrayList<>();
+
+    private String selectedCategory = "전체";
 
     private final List<Bookmark> bookmarkList =
             new ArrayList<>();
@@ -70,6 +81,16 @@ public class RecommendationActivity extends AppCompatActivity {
         txtSort = findViewById(R.id.txtSort);
         txtCount = findViewById(R.id.txtCount);
         recyclerPolicy = findViewById(R.id.recyclerPolicy);
+
+        // 정책 카테고리
+        categoryAll = findViewById(R.id.categoryAll);
+        categoryEducation = findViewById(R.id.categoryEducation);
+        categoryFinance = findViewById(R.id.categoryFinance);
+        categoryHousing = findViewById(R.id.categoryHousing);
+        categoryJob = findViewById(R.id.categoryJob);
+        categoryParticipation = findViewById(R.id.categoryParticipation);
+
+        setupCategoryListeners();
 
         // 로그인 정보
         loginPreferences =
@@ -154,10 +175,16 @@ public class RecommendationActivity extends AppCompatActivity {
                         if (response.isSuccessful()
                                 && response.body() != null) {
 
+                            allRecommendationList.clear();
+
+                            allRecommendationList.addAll(
+                                    response.body()
+                            );
+
                             recommendationList.clear();
 
                             recommendationList.addAll(
-                                    response.body()
+                                    allRecommendationList
                             );
 
                             sortScoreHigh();
@@ -226,6 +253,109 @@ public class RecommendationActivity extends AppCompatActivity {
                         // 찜 조회 실패 시 추천 목록은 그대로 표시
                     }
                 });
+    }
+    // 정책 카테고리 선택
+    private void setupCategoryListeners() {
+
+        categoryAll.setOnClickListener(v ->
+                selectCategory("전체")
+        );
+
+        categoryEducation.setOnClickListener(v ->
+                selectCategory("교육･직업훈련")
+        );
+
+        categoryFinance.setOnClickListener(v ->
+                selectCategory("금융･복지･문화")
+        );
+
+        categoryHousing.setOnClickListener(v ->
+                selectCategory("주거지원")
+        );
+
+        categoryJob.setOnClickListener(v ->
+                selectCategory("일자리")
+        );
+
+        categoryParticipation.setOnClickListener(v ->
+                selectCategory("참여･권리")
+        );
+    }
+    private void selectCategory(String category) {
+
+        selectedCategory = category;
+
+        recommendationList.clear();
+
+        if (category.equals("전체")) {
+
+            recommendationList.addAll(
+                    allRecommendationList
+            );
+
+        } else {
+
+            for (Recommendation policy :
+                    allRecommendationList) {
+
+                if (category.equals(
+                        policy.getCategory()
+                )) {
+
+                    recommendationList.add(policy);
+                }
+            }
+        }
+
+        updateCount();
+
+        policyAdapter.notifyDataSetChanged();
+
+        updateCategoryStyle();
+    }
+    private void updateCategoryStyle() {
+
+        TextView[] categories = {
+                categoryAll,
+                categoryEducation,
+                categoryFinance,
+                categoryHousing,
+                categoryJob,
+                categoryParticipation
+        };
+
+        String[] names = {
+                "전체",
+                "교육･직업훈련",
+                "금융･복지･문화",
+                "주거지원",
+                "일자리",
+                "참여·권리"
+        };
+
+        for (int i = 0; i < categories.length; i++) {
+
+            if (names[i].equals(selectedCategory)) {
+
+                categories[i].setBackgroundResource(
+                        R.drawable.bg_category2_selected
+                );
+
+                categories[i].setTextColor(
+                        Color.WHITE
+                );
+
+            } else {
+
+                categories[i].setBackgroundResource(
+                        R.drawable.bg_category2
+                );
+
+                categories[i].setTextColor(
+                        Color.parseColor("#4E5968")
+                );
+            }
+        }
     }
 
     // 정렬 선택창

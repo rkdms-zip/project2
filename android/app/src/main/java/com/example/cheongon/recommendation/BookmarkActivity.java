@@ -41,12 +41,25 @@ public class BookmarkActivity extends AppCompatActivity {
     private final List<Bookmark> bookmarkList =
             new ArrayList<>();
 
-    // 실제 찜 화면에 보여줄 추천 정책
+    // 전체 찜 정책
+    private final List<Recommendation> allBookmarkedPolicyList =
+            new ArrayList<>();
+
+    // 현재 화면에 표시할 정책
     private final List<Recommendation> bookmarkedPolicyList =
             new ArrayList<>();
 
+    private String selectedCategory = "전체";
+
     private TextView txtCount;
     private TextView txtSort;
+    // 카테고리
+    private TextView categoryAll;
+    private TextView categoryEducation;
+    private TextView categoryFinance;
+    private TextView categoryHousing;
+    private TextView categoryJob;
+    private TextView categoryParticipation;
 
     private int usersId = -1;
 
@@ -97,6 +110,24 @@ public class BookmarkActivity extends AppCompatActivity {
 
         txtSort =
                 findViewById(R.id.txtSort);
+
+        categoryAll =
+                findViewById(R.id.categoryAll);
+
+        categoryEducation =
+                findViewById(R.id.categoryEducation);
+
+        categoryFinance =
+                findViewById(R.id.categoryFinance);
+
+        categoryHousing =
+                findViewById(R.id.categoryHousing);
+
+        categoryJob =
+                findViewById(R.id.categoryJob);
+
+        categoryParticipation =
+                findViewById(R.id.categoryParticipation);
     }
 
     private void setupRecyclerView() {
@@ -128,6 +159,33 @@ public class BookmarkActivity extends AppCompatActivity {
         txtSort.setOnClickListener(view ->
                 showSortMenu()
         );
+
+        // 카테고리
+        categoryAll.setOnClickListener(v ->
+                selectCategory("전체")
+        );
+
+        categoryEducation.setOnClickListener(v ->
+                selectCategory("교육･직업훈련")
+        );
+
+        categoryFinance.setOnClickListener(v ->
+                selectCategory("금융･복지･문화")
+        );
+
+        categoryHousing.setOnClickListener(v ->
+                selectCategory("주거지원")
+        );
+
+        categoryJob.setOnClickListener(v ->
+                selectCategory("일자리")
+        );
+
+        categoryParticipation.setOnClickListener(v ->
+                selectCategory("참여･권리")
+        );
+
+        updateCategoryStyle();
     }
 
     // 찜 목록 조회
@@ -194,35 +252,30 @@ public class BookmarkActivity extends AppCompatActivity {
     // bookmarkList(진짜 찜한 정책)를 화면용 Recommendation 리스트로 변환
     private void buildBookmarkedList() {
 
-        bookmarkedPolicyList.clear();
+        allBookmarkedPolicyList.clear();
 
         for (Bookmark bookmark : bookmarkList) {
 
-            Recommendation policy = new Recommendation(
-                    bookmark.getPolicy_id(),
-                    bookmark.getTitle(),
-                    bookmark.getDescription(),
-                    bookmark.getRegion(),
-                    bookmark.getCategory(),
-                    bookmark.getEnd_date(),
-                    bookmark.getApply_url(),
-                    bookmark.getScore()
-            );
+            Recommendation policy =
+                    new Recommendation(
+                            bookmark.getPolicy_id(),
+                            bookmark.getTitle(),
+                            bookmark.getDescription(),
+                            bookmark.getRegion(),
+                            bookmark.getCategory(),
+                            bookmark.getEnd_date(),
+                            bookmark.getApply_url(),
+                            bookmark.getScore()
+                    );
 
-            bookmarkedPolicyList.add(policy);
-
-            Log.d(
-                    "BOOKMARK_MATCH",
-                    "찜 목록 표시: "
-                            + policy.getId()
-                            + " / "
-                            + policy.getTitle()
-            );
+            allBookmarkedPolicyList.add(policy);
         }
+
+        applyBookmarkCategoryFilter();
+
 
         policyAdapter.notifyDataSetChanged();
 
-        updateCount();
 
         Log.d(
                 "BOOKMARK",
@@ -241,6 +294,89 @@ public class BookmarkActivity extends AppCompatActivity {
         );
     }
     // ~~추가 끝~~
+
+    // 정책 카테고리
+    private void selectCategory(String category) {
+
+        selectedCategory = category;
+
+        applyBookmarkCategoryFilter();
+
+        updateCategoryStyle();
+
+        policyAdapter.notifyDataSetChanged();
+    }
+    private void applyBookmarkCategoryFilter() {
+
+        bookmarkedPolicyList.clear();
+
+        if (selectedCategory.equals("전체")) {
+
+            bookmarkedPolicyList.addAll(
+                    allBookmarkedPolicyList
+            );
+
+        } else {
+
+            for (Recommendation policy :
+                    allBookmarkedPolicyList) {
+
+                if (selectedCategory.equals(
+                        policy.getCategory()
+                )) {
+
+                    bookmarkedPolicyList.add(policy);
+                }
+            }
+        }
+
+        updateCount();
+    }
+
+    private void updateCategoryStyle() {
+
+        TextView[] categories = {
+                categoryAll,
+                categoryEducation,
+                categoryFinance,
+                categoryHousing,
+                categoryJob,
+                categoryParticipation
+        };
+
+        String[] names = {
+                "전체",
+                "교육･직업훈련",
+                "금융･복지･문화",
+                "주거지원",
+                "일자리",
+                "참여·권리"
+        };
+
+        for (int i = 0; i < categories.length; i++) {
+
+            if (names[i].equals(selectedCategory)) {
+
+                categories[i].setBackgroundResource(
+                        R.drawable.bg_category2_selected
+                );
+
+                categories[i].setTextColor(
+                        Color.WHITE
+                );
+
+            } else {
+
+                categories[i].setBackgroundResource(
+                        R.drawable.bg_category2
+                );
+
+                categories[i].setTextColor(
+                        Color.parseColor("#4E5968")
+                );
+            }
+        }
+    }
 
     // 정렬 메뉴
     private void showSortMenu() {
