@@ -62,7 +62,7 @@ public class PostWriteActivity extends AppCompatActivity {
             // 기존 제목과 내용 채워넣기
             if (title != null) etTitle.setText(title);
             if (content != null) etContent.setText(content);
-            if (btnSubmit != null) btnSubmit.setText("수정하기");
+            if (btnSubmit != null) btnSubmit.setText("수정");
         }
 
         // 등록 또는 수정 분기 처리

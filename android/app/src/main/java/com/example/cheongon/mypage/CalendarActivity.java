@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.cheongon.API.ApiClient;
 import com.example.cheongon.API.ApiService;
 import com.example.cheongon.R;
+import com.example.cheongon.main.TopHeader;
 import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
@@ -59,6 +60,8 @@ public class CalendarActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_calendar);
+        // 상단 헤더
+        new TopHeader(this);
 
         // 햄버거 메뉴
         hamburgerMenu = new Hamburger(this);
