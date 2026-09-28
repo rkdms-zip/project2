@@ -175,24 +175,7 @@
             android:textColor="#222222"
             android:textSize="16sp"
             android:textStyle="bold" />
-        
 
-        <!-- 챗봇 -->
-        <TextView
-            android:id="@+id/drawerChatbot"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:drawableStart="@drawable/home_g"
-            android:drawablePadding="18dp"
-            android:gravity="center_vertical"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:text="챗봇"
-            android:textColor="#222222"
-            android:textSize="16sp"
-            android:textStyle="bold" />
         <!-- 로그인 후 메뉴 -->
         <LinearLayout
             android:id="@+id/layoutLoginMenu"
@@ -380,45 +363,38 @@
                 android:text="면접 질문 생성"
                 android:textColor="#555555"
                 android:textSize="14sp" />
+
+
+            <!-- 챗봇 -->
+            <TextView
+                android:id="@+id/drawerChatbot"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="48dp"
+                android:paddingEnd="24dp"
+                android:text="챗봇"
+                android:textColor="#2563EB"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
             <!-- 설정 -->
             <TextView
                 android:id="@+id/drawerSettings"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="46dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:paddingStart="24dp"
+                android:paddingStart="48dp"
                 android:paddingEnd="24dp"
                 android:text="설정"
                 android:textColor="#2563EB"
                 android:textSize="15sp"
                 android:textStyle="bold" />
-            <!--            <TextView-->
-            <!--                android:id="@+id/drawerMyPage"-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="46dp"-->
-            <!--                android:clickable="true"-->
-            <!--                android:focusable="true"-->
-            <!--                android:gravity="center_vertical"-->
-            <!--                android:paddingStart="48dp"-->
-            <!--                android:paddingEnd="24dp"-->
-            <!--                android:text="회원정보 수정"-->
-            <!--                android:textColor="#555555"-->
-            <!--                android:textSize="14sp" />-->
-            <!--            <TextView-->
-            <!--                android:id="@+id/drawerSettings"-->
-            <!--                android:layout_width="match_parent"-->
-            <!--                android:layout_height="46dp"-->
-            <!--                android:clickable="true"-->
-            <!--                android:focusable="true"-->
-            <!--                android:gravity="center_vertical"-->
-            <!--                android:paddingStart="48dp"-->
-            <!--                android:paddingEnd="24dp"-->
-            <!--                android:text="설정"-->
-            <!--                android:textColor="#555555"-->
-            <!--                android:textSize="14sp" />-->
+
             <TextView
                 android:id="@+id/btnLogout"
                 android:layout_width="match_parent"

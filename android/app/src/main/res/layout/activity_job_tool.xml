@@ -2,59 +2,36 @@
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA">
+    android:background="#F5F6F8"
+    tools:ignore="HardcodedText">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- 상단 헤더 -->
+        <!-- 공통 상단바 -->
         <include
             android:id="@+id/topHeader"
             layout="@layout/top_header"
             android:layout_width="0dp"
             android:layout_height="52dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- 타이틀 바 -->
-        <RelativeLayout
-            android:id="@+id/toolHeader"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:background="#2563EB"
-            app:layout_constraintTop_toBottomOf="@id/topHeader"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_alignParentBottom="true"
-                android:background="#E5E8EB" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:text="취업 도구 🛠️"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-        </RelativeLayout>
-
-        <!-- 스크롤 뷰 (잘림 방지) -->
+        <!-- 스크롤 뷰 -->
         <ScrollView
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:background="#F7F8FA"
+            android:clipToPadding="false"
             android:fillViewport="true"
-            app:layout_constraintTop_toBottomOf="@id/toolHeader"
+            android:scrollbars="none"
+            app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintBottom_toTopOf="@id/bottomMenuInclude"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -63,14 +40,49 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="20dp"
+                android:background="#F5F6F8"
                 android:paddingBottom="24dp">
+
+                <!-- 통일된 타이틀 영역 (뒤로가기 버튼 + 제목) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="20dp"
+                    android:paddingTop="18dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="18dp"
+                    android:background="#F5F6F8">
+
+                    <ImageView
+                        android:id="@+id/btnBack"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:src="@drawable/ic_back"
+                        android:contentDescription="뒤로가기" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="취업 도구"
+                        android:textColor="#191F28"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
 
                 <!-- 💡 자소서 첨삭 위 / 취업도구 아래 유료 서비스 안내 설명 칸 -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
                     android:layout_marginBottom="16dp"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
@@ -93,8 +105,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="AI 분석과 맞춤형 훈련을 제공하는 유료 서비스입니다.
-                                          \n구독하시면 어쩌고 저쩌고한 다양한 기능들을 만나보실 수 있습니다."
+                            android:text="AI 분석과 맞춤형 훈련을 제공하는 유료 서비스입니다.\n구독하시면 어쩌고 저쩌고한 다양한 기능들을 만나보실 수 있습니다."
                             android:textColor="#4E5968"
                             android:textSize="12sp"
                             android:layout_marginTop="4dp" />
@@ -107,6 +118,8 @@
                     android:id="@+id/cardCoverLetter"
                     android:layout_width="match_parent"
                     android:layout_height="140dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
                     android:layout_marginBottom="16dp"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="2dp"
@@ -161,6 +174,8 @@
                     android:id="@+id/cardInterview"
                     android:layout_width="match_parent"
                     android:layout_height="140dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="2dp"
                     app:cardBackgroundColor="#FFFFFF"
@@ -217,7 +232,7 @@
             android:id="@+id/bottomMenuInclude"
             layout="@layout/bottom_menu"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="76dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -228,7 +243,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="24dp"
-            android:layout_marginBottom="80dp"
+            android:layout_marginBottom="96dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 

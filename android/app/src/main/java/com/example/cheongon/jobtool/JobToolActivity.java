@@ -2,6 +2,7 @@ package com.example.cheongon.jobtool;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
@@ -16,6 +17,7 @@ import com.google.android.material.snackbar.Snackbar;
 public class JobToolActivity extends AppCompatActivity {
 
     private Hamburger hamburgerMenu;
+    private ImageView btnBack;
     private CardView cardCoverLetter, cardInterview;
 
     @Override
@@ -37,15 +39,19 @@ public class JobToolActivity extends AppCompatActivity {
     }
 
     private void initViews() {
+        btnBack = findViewById(R.id.btnBack);                 // 상단 뒤로가기 버튼
         cardCoverLetter = findViewById(R.id.cardCoverLetter); // 버튼 A (자소서 첨삭)
         cardInterview = findViewById(R.id.cardInterview);     // 버튼 B (면접 질문 생성)
     }
 
     private void setupListeners() {
+        // 뒤로가기 버튼 클릭 시 이전 화면으로 복귀
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         // 버튼 A 클릭 시 (자소서 첨삭 화면으로 이동)
         cardCoverLetter.setOnClickListener(v -> {
-
-            // CoverLetterEditActivity로 이동
             Intent intent = new Intent(JobToolActivity.this, CoverLetterEditActivity.class);
             startActivity(intent);
         });
