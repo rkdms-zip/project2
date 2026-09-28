@@ -63,6 +63,7 @@ public class TopHeader implements DefaultLifecycleObserver {
     @Override
     public void onResume(LifecycleOwner owner) {
         active = true;
+        showCount(0);
         handler.removeCallbacks(refresh);
         handler.post(refresh);
     }
@@ -97,16 +98,21 @@ public class TopHeader implements DefaultLifecycleObserver {
                 if (response.isSuccessful() && response.body() != null) {
                     Integer count = response.body().get("count");
                     showCount(count == null ? 0 : count);
-                } else if (response.code() == 401) {
+                } else {
                     showCount(0);
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Integer>> call, Throwable error) {
-                // Keep the last known badge during a temporary network failure.
+                if (!call.isCanceled() && token.equals(NotificationSession.token())) showCount(0);
             }
         });
+    }
+
+    public void updateUnreadCount(int count) {
+        if (request != null) request.cancel();
+        showCount(count);
     }
 
     private void showCount(int count) {

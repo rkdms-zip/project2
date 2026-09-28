@@ -153,6 +153,7 @@ public class PolicyDetailActivity extends AppCompatActivity {
                     if (policy != null) {
                         // 1. 정책 제목
                         String title = (String) policy.get("policy_name");
+                        com.example.cheongon.main.RecentPolicies.record(PolicyDetailActivity.this, policyId, title);
                         if (title == null) title = (String) policy.get("title");
                         tvPolicyTitle.setText(title != null ? title : "-");
 

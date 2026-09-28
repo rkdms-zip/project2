@@ -282,6 +282,7 @@ public class NotificationActivity extends AppCompatActivity {
                 status.isEmpty() ? "표시할 알림이 없어요." : status);
         ((TextView) findViewById(R.id.notificationSummary)).setText(status.isEmpty()
                 ? "읽지 않은 알림 " + unread + "개" : status);
+        if (status.isEmpty() && header != null) header.updateUnreadCount(unread);
         View markAll = findViewById(R.id.markAllRead);
         markAll.setEnabled(!busy && unread > 0);
         markAll.setAlpha(!busy && unread > 0 ? 1f : 0.4f);

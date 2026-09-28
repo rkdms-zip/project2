@@ -26,6 +26,10 @@ async function migrate(db) {
 
 // Recover committed activity into durable inbox rows without privileged DB triggers.
 async function syncCommunity(db, userId) {
+  // Hide legacy self-like notifications as well as preventing new ones below.
+  await db.query(`UPDATE app_notifications SET deleted = TRUE, is_read = TRUE
+    WHERE users_id = ? AND deleted = FALSE
+      AND event_key LIKE CONCAT('like:', ?, ':%')`, [userId, userId]);
   await db.query(`INSERT IGNORE INTO app_notifications (users_id, category, title, body, event_key)
     SELECT p.users_id, 'COMMUNITY', '내 게시글에 새 댓글이 달렸어요',
       CONCAT(u.name, '님: ', LEFT(c.comment_text, 160)), CONCAT('comment:', c.comment_id)

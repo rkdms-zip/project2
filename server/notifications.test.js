@@ -65,8 +65,13 @@ test('notification DB/API integration with isolated temporary tables', async () 
     assert.equal((await request('/login', null, 'POST', {})).status, 400); checks++;
     await db.query("INSERT INTO comment (post_id,users_id,comment_text) VALUES (10,1,'내 댓글')");
     assert.equal((await request('/api/notifications', tokenA)).body.length, 0); checks++;
+    await db.query('INSERT INTO post_likes (post_id,users_id) VALUES (10,1)');
+    assert.equal((await request('/api/notifications/unread', tokenA)).body.count, 0); checks++;
+    await db.query("INSERT INTO app_notifications (users_id,category,title,body,event_key) VALUES (1,'COMMUNITY','legacy self like','self','like:1:10')");
+    assert.equal((await request('/api/notifications/unread', tokenA)).body.count, 0); checks++;
+    assert.equal((await request('/api/notifications', tokenA)).body.length, 0); checks++;
     await request('/api/comments', tokenB, 'POST', { users_id: 1 });
-    const [stored] = await db.query('SELECT COUNT(*) AS count FROM app_notifications');
+    const [stored] = await db.query('SELECT COUNT(*) AS count FROM app_notifications WHERE deleted = FALSE');
     assert.equal(stored[0].count, 1); checks++;
     let list = (await request('/api/notifications', tokenA)).body;
     assert.equal(list.length, 1); assert.match(list[0].body, /친구/);
