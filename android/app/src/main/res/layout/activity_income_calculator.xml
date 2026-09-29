@@ -13,7 +13,7 @@
             android:id="@+id/topHeader"
             layout="@layout/top_header"
             android:layout_width="0dp"
-            android:layout_height="52dp"
+            android:layout_height="60dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -30,39 +30,52 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingBottom="20dp" >
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="36dp"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp" >
                     <ImageView
                         android:id="@+id/btnBack"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:contentDescription="뒤로가기"
-                        android:src="@drawable/ic_back" />
+                        android:src="@drawable/ic_back"
+                        android:padding="14dp"
+                        android:scaleType="fitCenter"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tint="#191F28" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
                         android:text="소득 계산기"
                         android:textColor="#191F28"
-                        android:textSize="22sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
                 </LinearLayout>
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="0dp"
                     android:text="가구의 월 소득인정액을 예상합니다. 모든 금액은 만원 단위입니다."
                     android:textColor="#6B7684"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" />
                 <TextView
                     style="@style/IncomeSectionTitle"
-                    android:text="1. 기본 정보" />
+                    android:text="1. 기본 정보"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" />
                 <LinearLayout
-                    style="@style/IncomeSectionCard">
+                    style="@style/IncomeSectionCard"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" >
                     <TextView
                         style="@style/IncomeFieldLabel"
                         android:text="학생 결혼 여부" />
@@ -97,9 +110,13 @@
                 </LinearLayout>
                 <TextView
                     style="@style/IncomeSectionTitle"
-                    android:text="2. 월 소득" />
+                    android:text="2. 월 소득"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" />
                 <LinearLayout
-                    style="@style/IncomeSectionCard">
+                    style="@style/IncomeSectionCard"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" >
                     <TextView
                         style="@style/IncomeFieldLabel"
                         android:text="학생 근로·사업소득" />
@@ -145,9 +162,13 @@
                 </LinearLayout>
                 <TextView
                     style="@style/IncomeSectionTitle"
-                    android:text="3. 일반재산" />
+                    android:text="3. 일반재산"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" />
                 <LinearLayout
-                    style="@style/IncomeSectionCard">
+                    style="@style/IncomeSectionCard"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" >
                     <TextView
                         style="@style/IncomeFieldLabel"
                         android:text="주택·건축물·토지" />
@@ -174,9 +195,13 @@
                 </LinearLayout>
                 <TextView
                     style="@style/IncomeSectionTitle"
-                    android:text="4. 금융재산·자동차" />
+                    android:text="4. 금융재산·자동차"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" />
                 <LinearLayout
-                    style="@style/IncomeSectionCard">
+                    style="@style/IncomeSectionCard"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" >
                     <TextView
                         style="@style/IncomeFieldLabel"
                         android:text="금융재산" />
@@ -202,9 +227,13 @@
                 </LinearLayout>
                 <TextView
                     style="@style/IncomeSectionTitle"
-                    android:text="5. 인정 부채" />
+                    android:text="5. 인정 부채"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" />
                 <LinearLayout
-                    style="@style/IncomeSectionCard">
+                    style="@style/IncomeSectionCard"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" >
                     <TextView
                         style="@style/IncomeFieldLabel"
                         android:text="금융기관 대출금" />
@@ -241,7 +270,9 @@
                     android:text="월 소득인정액 계산하기"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" />
                 <LinearLayout
                     android:id="@+id/layoutIncomeResult"
                     android:layout_width="match_parent"
@@ -250,7 +281,9 @@
                     android:background="@drawable/bg_income_result"
                     android:orientation="vertical"
                     android:padding="20dp"
-                    android:visibility="gone">
+                    android:visibility="gone"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp" >
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

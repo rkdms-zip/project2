@@ -17,7 +17,7 @@
             android:id="@+id/topHeader"
             layout="@layout/top_header"
             android:layout_width="0dp"
-            android:layout_height="52dp"
+            android:layout_height="60dp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -42,31 +42,30 @@
                 <!-- 타이틀 영역 -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="36dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingStart="20dp"
-                    android:paddingTop="18dp"
-                    android:paddingEnd="18dp"
-                    android:paddingBottom="18dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:background="#F5F6F8">
                     <ImageView
                         android:id="@+id/btnBack"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
                         android:focusable="true"
                         android:src="@drawable/ic_back"
-                        android:contentDescription="뒤로가기" />
+                        android:contentDescription="뒤로가기"
+                        android:padding="14dp"
+                        android:scaleType="fitCenter"
+                        android:tint="#191F28" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:fontFamily="sans-serif-medium"
                         android:text="면접 질문 생성"
                         android:textColor="#191F28"
-                        android:textSize="22sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
                 </LinearLayout>
                 <!-- 1. 면접 준비 정보 입력 카드 -->
