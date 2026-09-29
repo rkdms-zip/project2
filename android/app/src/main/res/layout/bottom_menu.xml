@@ -30,7 +30,8 @@
             android:layout_height="24dp"
             android:scaleType="fitCenter"
             app:tint="#000000"
-            android:src="@drawable/home_g" />
+            android:contentDescription="홈"
+            android:src="@drawable/ic_nav_home" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -55,7 +56,8 @@
             android:layout_height="24dp"
             android:scaleType="fitCenter"
             app:tint="#000000"
-            android:src="@drawable/search_g" />
+            android:contentDescription="정책 찾기"
+            android:src="@drawable/ic_nav_policy_search" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -81,7 +83,8 @@
             android:layout_height="24dp"
             android:scaleType="fitCenter"
             app:tint="#000000"
-            android:src="@drawable/calender_g" />
+            android:contentDescription="취업 도구"
+            android:src="@drawable/ic_nav_job_tools" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -107,7 +110,8 @@
             android:layout_height="24dp"
             android:scaleType="fitCenter"
             app:tint="#000000"
-            android:src="@drawable/mypage_g" />
+            android:contentDescription="커뮤니티"
+            android:src="@drawable/ic_nav_community" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
