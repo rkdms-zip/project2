@@ -286,14 +286,7 @@ public class Hamburger {
 
         drawerInterview.setOnClickListener(view -> {
             drawerLayout.closeDrawers();
-            if (!loginPreferences.getBoolean("isLoggedIn", false)) {
-                Snackbar.make(activity.findViewById(android.R.id.content),
-                        "로그인 후 이용해주세요", Snackbar.LENGTH_SHORT).show();
-                return;
-            }
-            if (!(activity instanceof InterviewQuestionActivity)) {
-                activity.startActivity(new Intent(activity, InterviewQuestionActivity.class));
-            }
+            JobtoolNavigation.confirmPayment(activity, InterviewQuestionActivity.class);
         });
 
         // 로그인 프로필

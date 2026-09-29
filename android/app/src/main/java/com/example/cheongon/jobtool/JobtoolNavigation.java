@@ -149,6 +149,8 @@ public final class JobtoolNavigation {
     }
 
     private static void closeUnpaidTool(Activity activity) {
-        if (activity instanceof CoverLetterEditActivity) activity.finish();
+        if (activity instanceof CoverLetterEditActivity || activity instanceof InterviewQuestionActivity) {
+            activity.finish();
+        }
     }
 }

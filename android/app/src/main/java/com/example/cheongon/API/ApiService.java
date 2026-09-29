@@ -22,6 +22,7 @@ public interface ApiService {
 
     @POST("api/interview/questions")
     Call<com.example.cheongon.jobtool.InterviewQuestionResponse> generateInterviewQuestions(
+            @retrofit2.http.Header("Authorization") String authorization,
             @Body com.example.cheongon.jobtool.InterviewQuestionRequest request
     );
 

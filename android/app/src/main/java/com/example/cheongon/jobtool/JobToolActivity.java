@@ -12,7 +12,6 @@ import com.example.cheongon.main.BottomMenu;
 import com.example.cheongon.main.FloatingChatbotHelper;
 import com.example.cheongon.main.Hamburger;
 import com.example.cheongon.main.TopHeader;
-import com.google.android.material.snackbar.Snackbar;
 
 public class JobToolActivity extends AppCompatActivity {
 
@@ -58,15 +57,6 @@ public class JobToolActivity extends AppCompatActivity {
 
         // 버튼 B 클릭 시 (면접 질문 생성 화면으로 이동)
         cardInterview.setOnClickListener(v -> {
-            // 햄버거 메뉴와 동일하게 로그인 상태 확인 후 이동
-            android.content.SharedPreferences loginPrefs = getSharedPreferences("loginInfo", MODE_PRIVATE);
-            boolean isLoggedIn = loginPrefs.getBoolean("isLoggedIn", false);
-
-            if (!isLoggedIn) {
-                Snackbar.make(findViewById(android.R.id.content), "로그인 후 이용해주세요", Snackbar.LENGTH_SHORT).show();
-                return;
-            }
-
             // InterviewQuestionActivity로 이동
             Intent intent = new Intent(JobToolActivity.this, InterviewQuestionActivity.class);
             startActivity(intent);

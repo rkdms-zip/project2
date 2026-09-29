@@ -74,12 +74,14 @@
                         android:orientation="horizontal">
                         <RadioButton
                             android:id="@+id/rbUnmarried"
+                            app:buttonTint="@color/income_selection_tint"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
                             android:layout_weight="1"
                             android:text="미혼" />
                         <RadioButton
                             android:id="@+id/rbMarried"
+                            app:buttonTint="@color/income_selection_tint"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
                             android:layout_weight="1"
@@ -192,6 +194,7 @@
                         android:hint="보험개발원 가액 0만원" />
                     <CheckBox
                         android:id="@+id/cbDisabledVehicle"
+                        app:buttonTint="@color/income_selection_tint"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"

@@ -35,6 +35,7 @@ public class InterviewQuestionActivity extends AppCompatActivity {
     private Hamburger hamburger;
     private SharedPreferences loginInfo;
     private Call<InterviewQuestionResponse> pendingCall;
+    private boolean purchaseVerified;
     private final SharedPreferences.OnSharedPreferenceChangeListener loginListener = (prefs, key) -> {
         if ("isLoggedIn".equals(key) || key == null) {
             if (!prefs.getBoolean("isLoggedIn", false)) clearSessionResult();
@@ -76,6 +77,7 @@ public class InterviewQuestionActivity extends AppCompatActivity {
     }
 
     private void generate() {
+        if (!purchaseVerified) return;
         if (!loggedIn()) {
             showMessage("로그인 후 이용해주세요");
             return;
@@ -95,7 +97,8 @@ public class InterviewQuestionActivity extends AppCompatActivity {
         resultCard.setVisibility(View.GONE);
         resultText.setText("");
         setLoading(true);
-        pendingCall = ApiClient.getClient().create(ApiService.class).generateInterviewQuestions(request);
+        pendingCall = ApiClient.getClient().create(ApiService.class)
+                .generateInterviewQuestions(JobtoolNavigation.authorization(this), request);
         pendingCall.timeout().timeout(110, TimeUnit.SECONDS);
         pendingCall.enqueue(new Callback<InterviewQuestionResponse>() {
             @Override
@@ -103,6 +106,10 @@ public class InterviewQuestionActivity extends AppCompatActivity {
                 if (!canHandle(call)) return;
                 pendingCall = null;
                 setLoading(false);
+                if (response.code() == 401 || response.code() == 403) {
+                    verifyPurchase();
+                    return;
+                }
                 if (!loggedIn()) {
                     showMessage("로그인 후 이용해주세요");
                     return;
@@ -175,10 +182,10 @@ public class InterviewQuestionActivity extends AppCompatActivity {
 
     private void setLoading(boolean loading) {
         progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
-        generateButton.setEnabled(!loading);
+        generateButton.setEnabled(purchaseVerified && !loading);
         generateButton.setText(loading ? "자료를 찾아 질문을 생성하고 있어요…" : "AI 면접 질문 생성하기");
         for (EditText input : new EditText[]{jobRole, careerLevel, competencies, coverLetter, company}) {
-            input.setEnabled(!loading);
+            input.setEnabled(purchaseVerified && !loading);
         }
     }
 
@@ -187,6 +194,7 @@ public class InterviewQuestionActivity extends AppCompatActivity {
     }
 
     private void clearSessionResult() {
+        purchaseVerified = false;
         if (pendingCall != null) pendingCall.cancel();
         pendingCall = null;
         setLoading(false);
@@ -199,6 +207,16 @@ public class InterviewQuestionActivity extends AppCompatActivity {
         super.onResume();
         if (hamburger != null) hamburger.updateLoginState();
         if (loginInfo != null && !loggedIn()) clearSessionResult();
+        verifyPurchase();
+    }
+
+    private void verifyPurchase() {
+        purchaseVerified = false;
+        setLoading(pendingCall != null);
+        JobtoolNavigation.checkAccess(this, () -> {
+            purchaseVerified = true;
+            setLoading(pendingCall != null);
+        });
     }
 
     @Override
