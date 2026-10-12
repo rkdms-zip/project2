@@ -29,6 +29,8 @@ app.use(express.json());
 
 const { createInterviewHandler } = require('./interview');
 
+const { createCoverLetterHandler } = require('./edit');
+
 app.use(express.static(path.join(__dirname, "../화면")));
 
 // DB 연결
@@ -44,6 +46,8 @@ const jobtoolAccess = createJobtoolAccess(async (sql, values) => (await db.promi
 const authenticate = createAuthenticate(async (sql, values) => (await db.promise().query(sql, values))[0]);
 app.get('/api/jobtool/access', authenticate, jobtoolAccess.status);
 app.post('/api/interview/questions', authenticate, jobtoolAccess.requirePurchase, createInterviewHandler());
+app.post('/api/cover-letter/review', authenticate, jobtoolAccess.requirePurchase, createCoverLetterHandler());
+
 
 // Use the same cloud DB configuration as this server, with dedicated transactional connections.
 const paymentPool = mysql.createPool({
