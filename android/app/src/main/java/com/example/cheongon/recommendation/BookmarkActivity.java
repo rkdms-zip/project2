@@ -145,6 +145,12 @@ public class BookmarkActivity extends AppCompatActivity {
                         true,
                         this::updateCount
                 );
+        // 찜 목록에서 정책 카드를 눌렀을 때 상세 페이지 이동
+        policyAdapter.setOnItemClickListener(policy -> {
+            android.content.Intent intent = new android.content.Intent(BookmarkActivity.this, PolicyDetailActivity.class);
+            intent.putExtra("policy_id", policy.getId()); // 정책 ID 전달
+            startActivity(intent);
+        });
 
         recyclerBookmark.setAdapter(
                 policyAdapter
