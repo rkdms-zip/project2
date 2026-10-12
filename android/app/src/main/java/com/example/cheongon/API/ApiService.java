@@ -130,13 +130,13 @@ public interface ApiService {
     );
 
     // 정책 찜(추천) 토글 - 커뮤니티 좋아요 토글과 동일 방식
-    @POST("api/bookmark/toggle") // ~~추가~~
+    @POST("api/bookmark/toggle")
     Call<Map<String, Object>> toggleBookmark(
-            @Body Map<String, Object> request
+            @Body Map<String, Object> body
     );
 
     // 정책 찜(추천) 개수 + 내 찜 여부 조회
-    @GET("api/bookmark/status") // ~~추가~~
+    @GET("api/bookmark/status")
     Call<Map<String, Object>> getBookmarkStatus(
             @Query("policy_id") String policyId,
             @Query("users_id") int usersId
@@ -236,7 +236,9 @@ public interface ApiService {
     //상세 정보
     @GET("api/policy/{policy_id}")
     Call<Map<String, Object>> getPolicyDetail(
-            @Path("policy_id") String policyId);
+            @Path("policy_id") String policyId,
+            @Query("users_id") int usersId
+    );
 
     //자소서
     @POST("/api/cover-letter/review")

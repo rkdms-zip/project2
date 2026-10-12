@@ -511,10 +511,12 @@ app.post("/api/user/delete", (req, res) => {
 });
 
 // 정책 상세 조회
+// 정책 상세 조회
 app.get("/api/policy/:policy_id", (req, res) => {
   const { policy_id } = req.params;
-  // ~~변경~~ : 상세페이지 진입 시 로그인 유저의 찜 여부까지 함께 내려주기 위해 쿼리스트링에서 users_id를 받음
-  const { users_id } = req.query; // ~~추가~~
+  const { users_id } = req.query;
+
+  const userId = Number(users_id) || 0;
 
   const sql = `
     SELECT *
@@ -539,7 +541,6 @@ app.get("/api/policy/:policy_id", (req, res) => {
 
     const policy = result[0];
 
-    // 좋아요 / 싫어요 조회 (기존 그대로 유지)
     const statsSql = `
       SELECT
         SUM(CASE WHEN reaction = 'like' THEN 1 ELSE 0 END) AS likes,
@@ -557,26 +558,29 @@ app.get("/api/policy/:policy_id", (req, res) => {
         });
       }
 
-      // ~~변경 시작~~ : 커뮤니티 추천(찜) 개수 + 내 찜 여부 조회 블록 추가
       const bookmarkSql = `
         SELECT
           (SELECT COUNT(*) FROM bookmark WHERE policy_id = ?) AS bookmarkCount,
-          (CASE WHEN (SELECT COUNT(*) FROM bookmark WHERE policy_id = ? AND users_id = ?) > 0 THEN true ELSE false END) AS bookmarked
+          EXISTS(
+            SELECT 1
+            FROM bookmark
+            WHERE policy_id = ?
+              AND users_id = ?
+          ) AS bookmarked
       `;
 
       db.query(
         bookmarkSql,
-        [policy_id, policy_id, users_id || 0],
+        [policy_id, policy_id, userId],
         (bookmarkErr, bookmarkResult) => {
           if (bookmarkErr) {
             console.error("찜 통계 조회 오류:", bookmarkErr);
+
             return res.status(500).json({
               message: "찜 통계 조회 실패",
             });
           }
-          // ~~변경 끝~~
 
-          // 댓글 조회 (기존 그대로 유지)
           const commentSql = `
             SELECT
               c.comment_id,
@@ -598,10 +602,13 @@ app.get("/api/policy/:policy_id", (req, res) => {
               });
             }
 
+            const bookmarkRow = bookmarkResult[0] || {};
+
             res.json({
               policy: {
                 policy_id: policy.policy_id,
 
+                policy_name: policy.policy_name || "-",
                 title: policy.policy_name || "-",
 
                 period:
@@ -610,37 +617,53 @@ app.get("/api/policy/:policy_id", (req, res) => {
                 organization: policy.organization || "-",
 
                 min_age: policy.min_age,
-
                 max_age: policy.max_age,
 
                 description: policy.description || "-",
-
                 support_content: policy.support_content || "-",
 
                 apply_url: policy.apply_url || "",
 
                 category: policy.category || "-",
+                category_main: policy.category_main || "",
+                category_sub: policy.category_sub || "",
 
                 region: policy.region || "-",
+
+                benefit_amount: policy.benefit_amount || "-",
+
+                start_date: policy.start_date || "",
+                end_date: policy.end_date || "",
+
+                income_condition: policy.income_condition || "",
+                min_income: policy.min_income,
+                max_income: policy.max_income,
+
+                employment_condition: policy.employment_condition || "",
+
+                apply_condition: policy.apply_condition || "",
+                application_method: policy.application_method || "",
               },
 
               stats: {
-                likes: statsResult[0].likes || 0,
-                dislikes: statsResult[0].dislikes || 0,
+                likes: Number(statsResult[0].likes) || 0,
+                dislikes: Number(statsResult[0].dislikes) || 0,
               },
 
-              // ~~변경~~ : 응답에 찜(추천) 통계 필드 추가
-              bookmarkCount: bookmarkResult[0].bookmarkCount || 0, // ~~추가~~
-              bookmarked: !!bookmarkResult[0].bookmarked,          // ~~추가~~
+              bookmarkCount: Number(bookmarkRow.bookmarkCount) || 0,
+              bookmarked:
+                bookmarkRow.bookmarked === 1 ||
+                bookmarkRow.bookmarked === true,
 
               comments: commentResult || [],
             });
           });
         }
-      ); // ~~추가된 db.query 닫힘~~
+      );
     });
   });
 });
+
 
 
 
@@ -1170,127 +1193,152 @@ app.delete("/api/bookmark/:bookmark_id", (req, res) => {
 });
 
 // 정책별 찜(추천) 토글 - 있으면 취소, 없으면 추가
-app.post("/api/bookmark/toggle", (req, res) => { // ~~추가~~
+// 정책별 찜 토글
+// 이미 찜한 상태면 삭제, 아니면 추가
+app.post("/api/bookmark/toggle", (req, res) => {
   const { users_id, policy_id } = req.body;
 
-  const checkSql = "SELECT bookmark_id FROM bookmark WHERE users_id = ? AND policy_id = ?";
-  db.query(checkSql, [users_id, policy_id], (err, rows) => {
+  const userId = Number(users_id);
+
+  if (!userId || !policy_id) {
+    return res.status(400).json({
+      message: "users_id와 policy_id가 필요합니다.",
+    });
+  }
+
+  const checkSql = `
+    SELECT bookmark_id
+    FROM bookmark
+    WHERE users_id = ?
+      AND policy_id = ?
+    LIMIT 1
+  `;
+
+  const sendLatestStatus = () => {
+    const statusSql = `
+      SELECT
+        (SELECT COUNT(*) FROM bookmark WHERE policy_id = ?) AS count,
+        EXISTS(
+          SELECT 1
+          FROM bookmark
+          WHERE policy_id = ?
+            AND users_id = ?
+        ) AS bookmarked
+    `;
+
+    db.query(statusSql, [policy_id, policy_id, userId], (statusErr, rows) => {
+      if (statusErr) {
+        console.error("찜 최신 상태 조회 오류:", statusErr);
+
+        return res.status(500).json({
+          message: "찜 최신 상태 조회 실패",
+        });
+      }
+
+      const row = rows[0] || {};
+
+      res.json({
+        count: Number(row.count) || 0,
+        bookmarked: row.bookmarked === 1 || row.bookmarked === true,
+      });
+    });
+  };
+
+  db.query(checkSql, [userId, policy_id], (err, rows) => {
     if (err) {
       console.error("찜 토글 조회 오류:", err);
-      return res.status(500).json({ message: "조회 실패" });
+
+      return res.status(500).json({
+        message: "조회 실패",
+      });
     }
 
-    const wasBookmarked = rows.length > 0; // 토글 실행 전 상태 저장
+    const alreadyBookmarked = rows.length > 0;
 
-    const respondWithCount = () => {
-      const countSql = "SELECT COUNT(*) AS cnt FROM bookmark WHERE policy_id = ?";
-      db.query(countSql, [policy_id], (cErr, cRows) => {
-        if (cErr) {
-          console.error("찜 카운트 조회 오류:", cErr);
-          return res.status(500).json({ message: "카운트 조회 실패" });
-        }
-        res.json({
-          bookmarked: !wasBookmarked, // 토글 후 상태 (있었으면 false, 없었으면 true)
-          count: cRows[0].cnt || 0,
-        });
-      });
-    };
+    if (alreadyBookmarked) {
+      const deleteSql = `
+        DELETE FROM bookmark
+        WHERE users_id = ?
+          AND policy_id = ?
+      `;
 
-    if (wasBookmarked) {
-      // 이미 찜한 상태 -> 삭제 (취소)
-      db.query("DELETE FROM bookmark WHERE bookmark_id = ?", [rows[0].bookmark_id], (dErr) => {
-        if (dErr) {
-          console.error("찜 취소 오류:", dErr);
-          return res.status(500).json({ message: "찜 취소 실패" });
+      db.query(deleteSql, [userId, policy_id], (deleteErr) => {
+        if (deleteErr) {
+          console.error("찜 취소 오류:", deleteErr);
+
+          return res.status(500).json({
+            message: "찜 취소 실패",
+          });
         }
-        respondWithCount();
+
+        sendLatestStatus();
       });
+
     } else {
-      // 찜 안 한 상태 -> 추가
-      db.query("INSERT INTO bookmark (users_id, policy_id) VALUES (?, ?)", [users_id, policy_id], (iErr) => {
-        if (iErr) {
-          console.error("찜 추가 오류:", iErr);
-          return res.status(500).json({ message: "찜 추가 실패" });
+      const insertSql = `
+        INSERT INTO bookmark (users_id, policy_id)
+        VALUES (?, ?)
+      `;
+
+      db.query(insertSql, [userId, policy_id], (insertErr) => {
+        if (insertErr) {
+          console.error("찜 추가 오류:", insertErr);
+
+          return res.status(500).json({
+            message: "찜 추가 실패",
+          });
         }
-        respondWithCount();
+
+        sendLatestStatus();
       });
     }
   });
 });
 
+
 // 특정 정책의 찜(추천) 개수 + 로그인 유저의 찜 여부 조회
-app.get("/api/bookmark/status", (req, res) => { // ~~추가~~
+ // ~~추가~~
+// 특정 정책의 찜 개수 + 로그인 유저의 찜 여부 조회
+app.get("/api/bookmark/status", (req, res) => {
   const { policy_id, users_id } = req.query;
+
+  if (!policy_id) {
+    return res.status(400).json({
+      message: "policy_id가 필요합니다.",
+    });
+  }
+
+  const userId = Number(users_id) || 0;
 
   const sql = `
     SELECT
       (SELECT COUNT(*) FROM bookmark WHERE policy_id = ?) AS count,
-      (CASE WHEN (SELECT COUNT(*) FROM bookmark WHERE policy_id = ? AND users_id = ?) > 0 THEN true ELSE false END) AS bookmarked
+      EXISTS(
+        SELECT 1
+        FROM bookmark
+        WHERE policy_id = ?
+          AND users_id = ?
+      ) AS bookmarked
   `;
-  db.query(sql, [policy_id, policy_id, users_id || 0], (err, rows) => {
+
+  db.query(sql, [policy_id, policy_id, userId], (err, rows) => {
     if (err) {
       console.error("찜 상태 조회 오류:", err);
-      return res.status(500).json({ message: "조회 실패" });
-    }
-    res.json(rows[0]);
-  });
-});
-
-// 댓글 저장
-app.post("/api/comment", (req, res) => {
-  const { users_id, policy_id, comment_text } = req.body;
-
-  const sql = `
-    INSERT INTO comment (users_id, policy_id, comment_text)
-    VALUES (?, ?, ?)
-  `;
-
-  db.query(sql, [users_id, policy_id, comment_text], (err) => {
-    if (err) {
-      console.error("댓글 저장 오류:", err);
 
       return res.status(500).json({
-        message: "댓글 저장 실패",
+        message: "조회 실패",
       });
     }
 
+    const row = rows[0] || {};
+
     res.json({
-      message: "댓글 저장 성공",
+      count: Number(row.count) || 0,
+      bookmarked: row.bookmarked === 1 || row.bookmarked === true,
     });
   });
 });
 
-// 댓글 삭제
-app.delete("/api/comment/:comment_id", (req, res) => {
-
-  const { comment_id } = req.params;
-
-  const sql = `
-    DELETE FROM comment
-    WHERE comment_id = ?
-  `;
-
-  db.query(sql, [comment_id], (err, result) => {
-
-    if (err) {
-      console.error("댓글 삭제 오류:", err);
-
-      return res.status(500).json({
-        message: "댓글 삭제 실패",
-      });
-    }
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({
-        message: "댓글 없음",
-      });
-    }
-
-    res.json({
-      message: "댓글 삭제 성공",
-    });
-  });
-});
 
 // ==========================================
 // 챗봇 API
