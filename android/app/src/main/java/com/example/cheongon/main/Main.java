@@ -3,6 +3,7 @@ package com.example.cheongon.main;
 import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,11 +28,35 @@ public class Main extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_main);
+        setupSection(R.id.recentHeader, R.id.recentContent, R.id.recentArrow, "최근 기록", state);
+        setupSection(R.id.recommendationHeader, R.id.recommendationContent, R.id.recommendationArrow, "오늘의 추천 정책", state);
+        setupSection(R.id.deadlineHeader, R.id.deadlineContent, R.id.deadlineArrow, "디데이", state);
+        setupSection(R.id.communityHeader, R.id.communityContent, R.id.communityArrow, "커뮤니티", state);
         hamburgerMenu = new Hamburger(this);
         new TopHeader(this);
         new BottomMenu(this);
         FloatingChatbotHelper.init(this);
         findViewById(R.id.bannerLayout).setOnClickListener(v -> open(ChatbotActivity.class));
+    }
+    private void setupSection(int headerId, int contentId, int arrowId, String title, Bundle state) {
+        View header = findViewById(headerId);
+        View content = findViewById(contentId);
+        View arrow = findViewById(arrowId);
+        setSectionExpanded(header, content, arrow, title,
+            state != null && state.getBoolean("section_" + contentId, false));
+        header.setOnClickListener(v -> setSectionExpanded(header, content, arrow, title,
+            content.getVisibility() != View.VISIBLE));
+    }
+    private void setSectionExpanded(View header, View content, View arrow, String title, boolean expanded) {
+        content.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        arrow.setRotation(expanded ? 180f : 0f);
+        header.setContentDescription(title + (expanded ? ", 펼쳐짐, 접기" : ", 접힘, 펼치기"));
+    }
+    @Override protected void onSaveInstanceState(Bundle state) {
+        for (int id : new int[]{R.id.recentContent, R.id.recommendationContent, R.id.deadlineContent, R.id.communityContent}) {
+            state.putBoolean("section_" + id, findViewById(id).getVisibility() == View.VISIBLE);
+        }
+        super.onSaveInstanceState(state);
     }
     @Override protected void onResume() {
         super.onResume();

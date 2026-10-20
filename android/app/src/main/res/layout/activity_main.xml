@@ -48,7 +48,7 @@
                 <androidx.cardview.widget.CardView
                     android:id="@+id/bannerLayout"
                     android:layout_width="match_parent"
-                    android:layout_height="180dp"
+                    android:layout_height="140dp"
                     android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#3B6EF6"
                     app:cardCornerRadius="24dp"
@@ -96,8 +96,8 @@
                         <!-- 배너 캐릭터 -->
                         <ImageView
                             android:id="@+id/bannerCharacter"
-                            android:layout_width="150dp"
-                            android:layout_height="165dp"
+                            android:layout_width="120dp"
+                            android:layout_height="130dp"
                             android:layout_gravity="end|bottom"
                             android:adjustViewBounds="true"
                             android:contentDescription="청온 캐릭터"
@@ -113,13 +113,47 @@
                     android:id="@+id/recentLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="1dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="최근 기록" android:textSize="18sp" android:textStyle="bold" android:textColor="#111827" />
-                        <LinearLayout android:id="@+id/recentContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+                        <LinearLayout
+                            android:id="@+id/recentHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="56dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true">
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_home_section_icon"
+                                android:src="@drawable/ic_home_recent"
+                                android:importantForAccessibility="no"
+                                app:tint="#3B6EF6" />
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:text="최근 기록"
+                                android:textSize="17sp"
+                                android:textStyle="bold"
+                                android:textColor="#111827" />
+                            <ImageView
+                                android:id="@+id/recentArrow"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:src="@drawable/ic_home_expand"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+                        <LinearLayout android:visibility="gone" android:divider="@drawable/home_row_divider" android:showDividers="beginning|middle" android:id="@+id/recentContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
@@ -127,13 +161,47 @@
                     android:id="@+id/recommendationLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="1dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="오늘의 추천 정책" android:textSize="18sp" android:textStyle="bold" android:textColor="#111827" />
-                        <LinearLayout android:id="@+id/recommendationContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+                        <LinearLayout
+                            android:id="@+id/recommendationHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="56dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true">
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_home_section_icon"
+                                android:src="@drawable/ic_home_star"
+                                android:importantForAccessibility="no"
+                                app:tint="#3B6EF6" />
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:text="오늘의 추천 정책"
+                                android:textSize="17sp"
+                                android:textStyle="bold"
+                                android:textColor="#111827" />
+                            <ImageView
+                                android:id="@+id/recommendationArrow"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:src="@drawable/ic_home_expand"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+                        <LinearLayout android:visibility="gone" android:divider="@drawable/home_row_divider" android:showDividers="beginning|middle" android:id="@+id/recommendationContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
@@ -141,13 +209,47 @@
                     android:id="@+id/deadlineLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="1dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="디데이" android:textSize="18sp" android:textStyle="bold" android:textColor="#111827" />
-                        <LinearLayout android:id="@+id/deadlineContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+                        <LinearLayout
+                            android:id="@+id/deadlineHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="56dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true">
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_home_section_icon"
+                                android:src="@drawable/ic_home_calendar"
+                                android:importantForAccessibility="no"
+                                app:tint="#3B6EF6" />
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:text="디데이"
+                                android:textSize="17sp"
+                                android:textStyle="bold"
+                                android:textColor="#111827" />
+                            <ImageView
+                                android:id="@+id/deadlineArrow"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:src="@drawable/ic_home_expand"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+                        <LinearLayout android:visibility="gone" android:divider="@drawable/home_row_divider" android:showDividers="beginning|middle" android:id="@+id/deadlineContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
@@ -155,13 +257,47 @@
                     android:id="@+id/communityLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="1dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="커뮤니티" android:textSize="18sp" android:textStyle="bold" android:textColor="#111827" />
-                        <LinearLayout android:id="@+id/communityContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+                        <LinearLayout
+                            android:id="@+id/communityHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="56dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true">
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:padding="8dp"
+                                android:background="@drawable/bg_home_section_icon"
+                                android:src="@drawable/ic_nav_community"
+                                android:importantForAccessibility="no"
+                                app:tint="#3B6EF6" />
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:text="커뮤니티"
+                                android:textSize="17sp"
+                                android:textStyle="bold"
+                                android:textColor="#111827" />
+                            <ImageView
+                                android:id="@+id/communityArrow"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:src="@drawable/ic_home_expand"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+                        <LinearLayout android:visibility="gone" android:divider="@drawable/home_row_divider" android:showDividers="beginning|middle" android:id="@+id/communityContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
