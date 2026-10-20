@@ -140,13 +140,12 @@
                     android:textColor="#777777"
                     android:textSize="14sp" />
             </LinearLayout>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
                 android:layout_marginTop="28dp"
-                android:text="간편 로그인 · 회원가입"
-                android:textColor="#777777"
-                android:textSize="13sp"
+                android:layout_marginBottom="12dp"
+                android:background="#E5E8EB"
                 android:layout_marginStart="32dp"
                 android:layout_marginEnd="32dp" />
             <androidx.appcompat.widget.AppCompatButton
