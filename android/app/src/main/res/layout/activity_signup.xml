@@ -48,7 +48,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="청온과 함께 맞춤 정책을 찾아보세요"
+                android:text="청년의 오늘을 응원하는 청년 플랫폼"
                 android:textColor="#555555"
                 android:textSize="15sp"
                 android:layout_marginStart="32dp"

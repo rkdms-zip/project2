@@ -63,7 +63,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="청년의 오늘을 응원하는 정책 플랫폼"
+                android:text="청년의 오늘을 응원하는 청년 플랫폼"
                 android:textColor="#333333"
                 android:textSize="16sp"
                 android:layout_marginStart="32dp"
