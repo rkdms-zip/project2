@@ -80,6 +80,7 @@ public class JobtoolPaymentActivity extends AppCompatActivity {
                 }
                 if (Boolean.TRUE.equals(response.body().get("purchased"))) {
                     purchased = true;
+                    JobtoolNavigation.rememberPurchase(token, true);
                     resetButton();
                     openTools();
                     return;
@@ -123,9 +124,12 @@ public class JobtoolPaymentActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (!active(token) || call.isCanceled()) return;
-                if (response.isSuccessful() && response.body() != null) {
+                if (response.isSuccessful() && response.body() != null
+                        && response.body().get("purchased") instanceof Boolean) {
                     purchased = Boolean.TRUE.equals(response.body().get("purchased"));
+                    JobtoolNavigation.rememberPurchase(token, purchased);
                     resetButton();
+                    if (purchased) openTools();
                 }
             }
 

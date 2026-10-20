@@ -17,6 +17,18 @@ import retrofit2.Response;
 
 public final class JobtoolNavigation {
     private static final Set<Activity> checking = Collections.newSetFromMap(new WeakHashMap<>());
+    private static String checkedToken;
+    private static Boolean checkedPurchase;
+
+    static void rememberPurchase(String token, boolean purchased) {
+        checkedToken = token;
+        checkedPurchase = purchased;
+    }
+
+    static void invalidatePurchase() {
+        checkedToken = null;
+        checkedPurchase = null;
+    }
 
     private JobtoolNavigation() { }
 
@@ -44,12 +56,19 @@ public final class JobtoolNavigation {
         if (activity.isFinishing() || activity.isDestroyed() || checking.contains(activity)) return;
 
         String token = authorization(activity);
+        if (!token.equals(checkedToken)) invalidatePurchase();
         if (token.equals("Bearer ")) {
             if (activity.getSharedPreferences("loginInfo", 0).getBoolean("isLoggedIn", false)) {
                 showLogin(activity);
             } else {
                 showPurchasePrompt(activity);
             }
+            return;
+        }
+
+        if (checkedPurchase != null) {
+            if (checkedPurchase) onPurchased.run();
+            else showPurchasePrompt(activity);
             return;
         }
 
@@ -87,6 +106,7 @@ public final class JobtoolNavigation {
                     showLogin(activity);
                 } else if (response.isSuccessful() && response.body() != null
                         && response.body().get("purchased") instanceof Boolean) {
+                    rememberPurchase(token, Boolean.TRUE.equals(response.body().get("purchased")));
                     if (Boolean.TRUE.equals(response.body().get("purchased"))) {
                         onPurchased.run();
                     } else {

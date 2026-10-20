@@ -107,6 +107,7 @@ public class InterviewQuestionActivity extends AppCompatActivity {
                 pendingCall = null;
                 setLoading(false);
                 if (response.code() == 401 || response.code() == 403) {
+                        JobtoolNavigation.invalidatePurchase();
                     verifyPurchase();
                     return;
                 }

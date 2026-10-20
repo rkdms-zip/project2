@@ -97,6 +97,7 @@ public class CoverLetterEditActivity extends AppCompatActivity {
                     progressBar.setVisibility(View.GONE);
                     btnRequestReview.setEnabled(purchaseVerified);
                     if (response.code() == 401 || response.code() == 403) {
+                        JobtoolNavigation.invalidatePurchase();
                         verifyPurchase();
                         return;
                     }
