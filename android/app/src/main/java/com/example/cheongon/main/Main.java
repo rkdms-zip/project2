@@ -25,55 +25,87 @@ public class Main extends AppCompatActivity {
     private int generation;
     private interface Loaded<T> { void accept(T value); }
 
+    // 홈 화면(로고 등)을 다시 눌러서 진입해도 접힘/펼침 상태를 유지하기 위한 static 변수 (기본값: true - 펼침)
+    private static boolean recentExpanded = true;
+    private static boolean recommendationExpanded = true;
+    private static boolean deadlineExpanded = true;
+    private static boolean communityExpanded = true;
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_main);
-        setupSection(R.id.recentHeader, R.id.recentContent, R.id.recentArrow, "최근 기록", state);
-        setupSection(R.id.recommendationHeader, R.id.recommendationContent, R.id.recommendationArrow, "오늘의 추천 정책", state);
-        setupSection(R.id.deadlineHeader, R.id.deadlineContent, R.id.deadlineArrow, "디데이", state);
-        setupSection(R.id.communityHeader, R.id.communityContent, R.id.communityArrow, "커뮤니티", state);
+
+        // 저장된 상태나 static 기억 값을 활용하여 섹션 초기화
+        setupSection(R.id.recentHeader, R.id.recentContent, R.id.recentArrow, "최근 기록", state, recentExpanded, 1);
+        setupSection(R.id.recommendationHeader, R.id.recommendationContent, R.id.recommendationArrow, "오늘의 추천 정책", state, recommendationExpanded, 2);
+        setupSection(R.id.deadlineHeader, R.id.deadlineContent, R.id.deadlineArrow, "디데이", state, deadlineExpanded, 3);
+        setupSection(R.id.communityHeader, R.id.communityContent, R.id.communityArrow, "커뮤니티", state, communityExpanded, 4);
+
         hamburgerMenu = new Hamburger(this);
         new TopHeader(this);
         new BottomMenu(this);
         FloatingChatbotHelper.init(this);
         findViewById(R.id.bannerLayout).setOnClickListener(v -> open(ChatbotActivity.class));
     }
-    private void setupSection(int headerId, int contentId, int arrowId, String title, Bundle state) {
+
+    private void setupSection(int headerId, int contentId, int arrowId, String title, Bundle state, boolean memoryExpanded, int sectionIndex) {
         View header = findViewById(headerId);
         View content = findViewById(contentId);
         View arrow = findViewById(arrowId);
-        setSectionExpanded(header, content, arrow, title,
-            state != null && state.getBoolean("section_" + contentId, false));
-        header.setOnClickListener(v -> setSectionExpanded(header, content, arrow, title,
-            content.getVisibility() != View.VISIBLE));
+
+        // Bundle state가 있으면 우선하고, 없으면 static 기억값(memoryExpanded)을 적용
+        boolean expanded = state != null ? state.getBoolean("section_" + contentId, memoryExpanded) : memoryExpanded;
+
+        setSectionExpanded(header, content, arrow, title, expanded, sectionIndex);
+
+        header.setOnClickListener(v -> {
+            boolean nextState = content.getVisibility() != View.VISIBLE;
+            setSectionExpanded(header, content, arrow, title, nextState, sectionIndex);
+        });
     }
-    private void setSectionExpanded(View header, View content, View arrow, String title, boolean expanded) {
+
+    private void setSectionExpanded(View header, View content, View arrow, String title, boolean expanded, int sectionIndex) {
         content.setVisibility(expanded ? View.VISIBLE : View.GONE);
         arrow.setRotation(expanded ? 180f : 0f);
         header.setContentDescription(title + (expanded ? ", 펼쳐짐, 접기" : ", 접힘, 펼치기"));
+
+        // 사용자가 누를 때마다 static 변수 값도 동기화해서 기억
+        switch (sectionIndex) {
+            case 1: recentExpanded = expanded; break;
+            case 2: recommendationExpanded = expanded; break;
+            case 3: deadlineExpanded = expanded; break;
+            case 4: communityExpanded = expanded; break;
+        }
     }
+
     @Override protected void onSaveInstanceState(Bundle state) {
         for (int id : new int[]{R.id.recentContent, R.id.recommendationContent, R.id.deadlineContent, R.id.communityContent}) {
             state.putBoolean("section_" + id, findViewById(id).getVisibility() == View.VISIBLE);
         }
         super.onSaveInstanceState(state);
     }
+
     @Override protected void onResume() {
         super.onResume();
         hamburgerMenu.updateLoginState();
         loadWidgets();
     }
+
     @Override protected void onPause() {
         generation++;
         for (Call<?> call : requests) call.cancel();
         requests.clear();
         super.onPause();
     }
+
     private void open(Class<?> screen) { startActivity(new Intent(this, screen)); }
+
     private void policy(String id) {
         startActivity(new Intent(this, PolicyDetailActivity.class).putExtra("policy_id", id));
     }
+
     private void clear(int id) { ((LinearLayout) findViewById(id)).removeAllViews(); }
+
     private void row(int id, String text, Runnable action) {
         TextView view = new TextView(this);
         view.setText(text);
@@ -89,6 +121,7 @@ public class Main extends AppCompatActivity {
         }
         ((LinearLayout) findViewById(id)).addView(view);
     }
+
     private <T> void fetch(Call<T> call, int container, Loaded<T> loaded) {
         requests.add(call);
         int version = generation;
@@ -106,6 +139,7 @@ public class Main extends AppCompatActivity {
             }
         });
     }
+
     private void loadWidgets() {
         generation++;
         for (Call<?> call : requests) call.cancel();
@@ -128,7 +162,7 @@ public class Main extends AppCompatActivity {
                     row(R.id.recommendationContent, p.getTitle(), () -> policy(p.getId()));
                 }
                 row(R.id.recommendationContent, policies.isEmpty() ? "조건을 설정하고 추천받기 →" : "추천 정책 더보기 →",
-                    () -> open(policies.isEmpty() ? ConditionInputActivity.class : RecommendationActivity.class));
+                        () -> open(policies.isEmpty() ? ConditionInputActivity.class : RecommendationActivity.class));
             });
             row(R.id.deadlineContent, "찜한 정책의 마감일을 확인하고 있어요.", null);
             fetch(api.getBookmarks(user), R.id.deadlineContent, bookmarks -> {
@@ -154,7 +188,7 @@ public class Main extends AppCompatActivity {
                 row(R.id.communityContent, p.getTitle() + "\n좋아요 " + p.getLikeCount() + " · 댓글 " + p.getCommentCount(), () -> {
                     Intent intent = new Intent(this, PostDetailActivity.class);
                     intent.putExtra("post_id", p.getPost_id()).putExtra("title", p.getTitle()).putExtra("content", p.getContent())
-                        .putExtra("users_id", p.getUsers_id()).putExtra("writer", p.getWriter()).putExtra("date", p.getDate());
+                            .putExtra("users_id", p.getUsers_id()).putExtra("writer", p.getWriter()).putExtra("date", p.getDate());
                     startActivity(intent);
                 });
             }
@@ -162,6 +196,7 @@ public class Main extends AppCompatActivity {
             row(R.id.communityContent, "커뮤니티 더보기 →", () -> open(BoardActivity.class));
         });
     }
+
     private long days(String value) {
         value = PolicyDeadline.date(value);
         if (value == null) return -1;
