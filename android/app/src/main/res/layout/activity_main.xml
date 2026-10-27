@@ -48,7 +48,7 @@
                 <androidx.cardview.widget.CardView
                     android:id="@+id/bannerLayout"
                     android:layout_width="match_parent"
-                    android:layout_height="140dp"
+                    android:layout_height="180dp"
                     android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#3B6EF6"
                     app:cardCornerRadius="24dp"
@@ -96,8 +96,8 @@
                         <!-- 배너 캐릭터 -->
                         <ImageView
                             android:id="@+id/bannerCharacter"
-                            android:layout_width="120dp"
-                            android:layout_height="130dp"
+                            android:layout_width="150dp"
+                            android:layout_height="165dp"
                             android:layout_gravity="end|bottom"
                             android:adjustViewBounds="true"
                             android:contentDescription="청온 캐릭터"

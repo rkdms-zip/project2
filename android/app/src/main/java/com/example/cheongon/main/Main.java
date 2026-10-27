@@ -110,6 +110,7 @@ public class Main extends AppCompatActivity {
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextSize(14);
+        view.setTypeface(null, android.graphics.Typeface.BOLD);
         view.setTextColor(Color.parseColor(action == null ? "#64748B" : "#4C1D95"));
         int padding = Math.round(12 * getResources().getDisplayMetrics().density);
         view.setPadding(0, padding, 0, padding);
