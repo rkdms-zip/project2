@@ -15,7 +15,7 @@ const { issueToken, createAuthenticate, createJobtoolAccess } = require("./jobto
 const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
 
 const { isPolicyQuestion } = require("./chatbot/intent");
-const { searchPolicies } = require("./chatbot/policySearch");
+const { searchPolicies, extractRequestedCount } = require("./chatbot/policySearch");
 
 const {
   generateCasualReply,
@@ -1348,109 +1348,117 @@ app.get("/api/bookmark/status", (req, res) => {
 // 챗봇 API
 // ==========================================
 
-app.post("/api/chat", async (req, res) => {
-  const userMessage = req.body.message?.trim();
+// shortcut: 서버 메모리에 저장해서 재시작하면 초기화되고 서버가 여러 대면 따로 셈, 서버를 늘릴 때 DB/Redis로 옮기기
+const chatUsage = new Map();
+const CHAT_LIMIT_PER_MINUTE = 10;
+const CHAT_LIMIT_PER_DAY = 100;
 
-  if (!userMessage) {
+function isChatLimited(userId) {
+  const now = Date.now();
+  const today = new Date().toDateString();
+  let usage = chatUsage.get(userId);
+  if (!usage || usage.day !== today) usage = { day: today, count: 0, recent: [] };
+  usage.recent = usage.recent.filter((time) => now - time < 60 * 1000);
+  chatUsage.set(userId, usage);
+
+  if (usage.count >= CHAT_LIMIT_PER_DAY || usage.recent.length >= CHAT_LIMIT_PER_MINUTE) return true;
+  usage.count += 1;
+  usage.recent.push(now);
+  return false;
+}
+
+// 앱이 보낸 이전 대화는 그대로 믿지 않고 최근 10개, 정해진 형식만 남긴다.
+function cleanChatHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter((item) => ["user", "assistant"].includes(item?.role) && typeof item.content === "string")
+    .slice(-10)
+    .map((item) => ({ role: item.role, content: item.content.slice(0, 1000) }));
+}
+
+app.post("/api/chat", authenticate, async (req, res) => {
+  const userMessage = typeof req.body.message === "string" ? req.body.message.trim() : "";
+
+  if (!userMessage || userMessage.length > 500) {
     return res.status(400).json({
       success: false,
-      message: "질문을 입력해주세요.",
+      message: userMessage ? "질문은 500자 이내로 입력해주세요." : "질문을 입력해주세요.",
       data: null,
       error: null,
     });
   }
 
+  if (isChatLimited(req.authUserId)) {
+    return res.status(429).json({
+      success: false,
+      message: "질문이 너무 많아요. 잠시 후 다시 시도해주세요.",
+      data: null,
+      error: { code: "CHAT_RATE_LIMIT" },
+    });
+  }
+
+  const history = cleanChatHistory(req.body.history);
+
   try {
-    // 1. 질문 유형 판단
-    const policyQuestion = isPolicyQuestion(userMessage);
-
-
-    // ======================================
-    // 일반 대화
-    // ======================================
-    if (!policyQuestion) {
-      const reply = await generateCasualReply(userMessage);
+    // 정책 키워드가 없으면 일반 대화 (이전 대화를 보고 이어지는 질문에도 답한다)
+    if (!isPolicyQuestion(userMessage)) {
+      const reply = await generateCasualReply(userMessage, history);
 
       return res.status(200).json({
         success: true,
         message: "일반 대화 응답 성공",
-
-        data: {
-          reply,
-          policies: [],
-        },
-
+        data: { reply, policies: [] },
         error: null,
       });
     }
 
+    const count = extractRequestedCount(userMessage);
+    const policies = await searchPolicies(db, userMessage, count);
 
-    // ======================================
-    // 정책 질문
-    // ======================================
+    // "그거 신청 방법은?"처럼 새로 찾을 정책이 없는 이어지는 질문은 이전 대화로 답한다.
+    if (policies.length === 0 && history.length > 0) {
+      const reply = await generateCasualReply(userMessage, history);
 
-    const policies = await searchPolicies(db, userMessage);
+      return res.status(200).json({
+        success: true,
+        message: "이어지는 대화 응답 성공",
+        data: { reply, policies: [] },
+        error: null,
+      });
+    }
 
-
-    // 관련 정책을 찾지 못한 경우
     if (policies.length === 0) {
       return res.status(200).json({
         success: true,
         message: "검색 결과 없음",
-
         data: {
           reply:
-            "음, 지금은 그 질문에 딱 맞는 정책을 안내하기 어렵다냥. 다른 조건이나 궁금한 정책이 있다면 물어봐줘!",
+            "음, 지금 신청할 수 있는 정책 중에 딱 맞는 걸 못 찾았다냥. 분야(주거, 교육·직업훈련, 일자리, 금융·복지·문화, 참여·권리)나 지역을 같이 말해주면 다시 찾아볼게!",
           policies: [],
         },
-
         error: null,
       });
     }
 
-
-    // AI에게 정책 정보를 전달해 답변 생성
-    const result = await generatePolicyReply(
-      userMessage,
-      policies
-    );
-
+    const result = await generatePolicyReply(userMessage, history, policies, count);
 
     return res.status(200).json({
       success: true,
       message: "챗봇 응답 성공",
-
-      data: {
-        reply: result.reply,
-        policies: result.policies,
-      },
-
+      data: result,
       error: null,
     });
+  } catch (error) {
+    // 자세한 원인은 서버 로그에만 남기고 앱에는 보내지 않는다.
+    console.error("챗봇 오류:", error.response?.status, error.response?.data || error.message);
 
-} catch (error) {
-
-  console.error("===== 챗봇 오류 상세 =====");
-  console.error("상태 코드:", error.response?.status);
-  console.error("에러 데이터:", error.response?.data);
-  console.error("에러 메시지:", error.message);
-  console.error("==========================");
-
-  return res.status(500).json({
-    success: false,
-    message: "챗봇 처리 실패",
-    data: null,
-
-    error: {
-      code: "CHATBOT_ERROR",
-
-      detail:
-        error.response?.data?.error?.message ||
-        error.message ||
-        "알 수 없는 오류",
-    },
-  });
-}
+    return res.status(500).json({
+      success: false,
+      message: "챗봇 처리 실패",
+      data: null,
+      error: { code: "CHATBOT_ERROR" },
+    });
+  }
 });
 
 // 서버 실행

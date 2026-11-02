@@ -145,7 +145,8 @@ public interface ApiService {
     // 챗봇 메시지 전송
     @POST("api/chat")
     Call<Map<String, Object>> sendChatMessage(
-            @Body Map<String, String> request
+            @retrofit2.http.Header("Authorization") String authorization,
+            @Body Map<String, Object> request
     );
 
 
