@@ -23,7 +23,7 @@
         <RelativeLayout
             android:id="@+id/chatHeader"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="50dp"
             android:background="#2960CF"
             app:layout_constraintTop_toBottomOf="@id/topHeader"
             app:layout_constraintStart_toStartOf="parent"
@@ -33,8 +33,8 @@
             android:gravity="center_vertical" >
             <ImageView
                 android:id="@+id/btnBack"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="36dp"
+                android:layout_height="42dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
                 android:focusable="true"
@@ -43,15 +43,18 @@
                 android:padding="8dp"
                 android:scaleType="fitCenter"
                 app:tint="#FFFFFF" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="0dp"
+                android:layout_toEndOf="@id/btnBack"
+                android:translationY="-4dp"
                 android:text="청온 정책 챗봇 🐾"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_centerVertical="true"
-                android:layout_toEndOf="@id/btnBack" />
+                android:textSize="18dp"
+                android:textStyle="bold" />
         </RelativeLayout>
         <!-- 채팅 메시지 영역 -->
         <ScrollView
